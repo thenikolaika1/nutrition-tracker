@@ -1,10 +1,21 @@
 import { loadState, saveState, generateId } from "./storage.js";
 
-import { dateKeyFromDate, todayKey } from "../logic/dateUtils.js";
+import { addDaysToKey, dateKeyFromDate, editableDateRange, isValidDateKey, todayKey } from "../logic/dateUtils.js";
+import { isHistoryHabit } from "../logic/progress.js";
+import { normalizeSchedule, normalizeTarget, TIME_OF_DAY, withRuleFrom, habitRules } from "../logic/habitRules.js";
 
 export function getHabits({ includeArchived = false, includeDeleted = false } = {}) {
   const state = loadState();
   return state.habits.filter((h) => (includeArchived || !h.archived) && (includeDeleted || !h.deletedAt));
+}
+
+/**
+ * Every habit whose past counts in history totals (mountain, month
+ * summaries, challenges): active, deleted (up to its deletion day) and
+ * archived-by-stage-1 (up to its archiving day) — see isHistoryHabit().
+ */
+export function getHistoryHabits() {
+  return loadState().habits.filter(isHistoryHabit);
 }
 
 export function getHabit(id) {
@@ -21,8 +32,22 @@ export function getHabit(id) {
 // progulka.png/meditaciya.png regardless of what the habit is actually about.
 const DEFAULT_ICONS = ["⭐", "🌱", "🎯", "☀️", "🔥", "🎨", "🌍", "🧠"];
 
-export function addHabit({ name, type, unit = "", target = null, color = null, icon = null, description = "" }) {
+export function addHabit({
+  name,
+  type,
+  unit = "",
+  target = null,
+  color = null,
+  icon = null,
+  description = "",
+  schedule = { kind: "daily" },
+  dailyTarget = null,
+  timeOfDay = "any",
+  time = "",
+  quickStep = 1,
+}) {
   const state = loadState();
+  const createdAt = new Date().toISOString();
   const habit = {
     id: generateId("hb"),
     name: name.trim(),
@@ -31,8 +56,9 @@ export function addHabit({ name, type, unit = "", target = null, color = null, i
     target: type === "numeric" && target ? Number(target) : null,
     color: color || pickColor(state.habits.length),
     icon: icon || DEFAULT_ICONS[state.habits.length % DEFAULT_ICONS.length],
-    createdAt: new Date().toISOString(),
+    createdAt,
     archived: false,
+    archivedAt: null,
     // Free-text note the user can optionally add ("why this habit
     // matters", extra detail) — shown on the habit's own detail screen
     // (calendarView.js) when non-empty. Always a string, never omitted
@@ -45,6 +71,18 @@ export function addHabit({ name, type, unit = "", target = null, color = null, i
     // but only a soft delete is meant to be surfaced elsewhere (Настройки's
     // "Удалённые привычки", the day-summary popup) with a "(удалена)" tag.
     deletedAt: null,
+    // Stage 1 (see js/logic/habitRules.js and js/state/storage.js).
+    rules: [
+      {
+        from: dateKeyFromDate(new Date(createdAt)),
+        schedule: normalizeSchedule(schedule),
+        target: type === "numeric" ? normalizeTarget(dailyTarget) : null,
+      },
+    ],
+    timeOfDay: TIME_OF_DAY.includes(timeOfDay) ? timeOfDay : "any",
+    time: typeof time === "string" ? time : "",
+    quickStep: normalizeTarget(quickStep) ?? 1,
+    pauses: [],
   };
   if (state.meta.firstAscentStart === null && state.habits.length === 0) {
     state.meta.firstAscentStart = dateKeyFromDate(new Date(habit.createdAt));
@@ -63,8 +101,114 @@ export function updateHabit(id, patch) {
   return habit;
 }
 
+/**
+ * Changes a habit's schedule and/or daily norm from today on. Days already
+ * lived through keep the rule they had (see withRuleFrom()), so past days,
+ * streaks and the mountain don't change retroactively.
+ */
+export function setHabitRule(id, { schedule, target }) {
+  const state = loadState();
+  const habit = state.habits.find((h) => h.id === id);
+  if (!habit) return null;
+  const next = withRuleFrom(habitRules(habit), todayKey(), schedule, habit.type === "numeric" ? target : null);
+  if (next === habit.rules) return habit;
+  habit.rules = next;
+  saveState(state);
+  return habit;
+}
+
+/**
+ * Archives a habit: it leaves every active list, its history up to today
+ * stays in the past months, and it can be brought back from Настройки →
+ * «Архив привычек».
+ */
 export function archiveHabit(id) {
-  return updateHabit(id, { archived: true });
+  return updateHabit(id, { archived: true, archivedAt: new Date().toISOString() });
+}
+
+/** Brings an archived habit back. The days it spent in the archive are a gap that doesn't count against it. */
+export function unarchiveHabit(id) {
+  const habit = getHabit(id);
+  if (!habit?.archived) return habit;
+  const deletionGaps = Array.isArray(habit.deletionGaps) ? [...habit.deletionGaps] : [];
+  if (habit.archivedAt) {
+    const after = dateKeyFromDate(new Date(habit.archivedAt));
+    const before = todayKey();
+    if (after < before) deletionGaps.push({ after, before });
+  }
+  return updateHabit(id, { archived: false, archivedAt: null, deletionGaps });
+}
+
+// ---------- Pauses ----------
+
+/**
+ * Validates a pause period: both real dates, from <= to, and not starting
+ * before the editable window (a pause can't rewrite older history — the
+ * same 3-day rule as marks). Returns an error text, or null if fine.
+ */
+export function pauseError(from, to) {
+  if (!isValidDateKey(from) || !isValidDateKey(to)) return "Укажите даты начала и окончания";
+  if (from > to) return "Дата окончания раньше даты начала";
+  if (from < editableDateRange().minKey) return "Паузу можно начать не раньше чем позавчера";
+  return null;
+}
+
+function addPauseTo(list, from, to) {
+  return [...(list || []), { id: generateId("pause"), from, to }];
+}
+
+/**
+ * Ends a pause early: if it already started, it now ends yesterday (the
+ * days already paused stay paused — no retroactive change); a pause that
+ * hasn't started yet is simply removed.
+ */
+function endPauseIn(list, pauseId) {
+  const today = todayKey();
+  return (list || [])
+    .map((p) => {
+      if (p.id !== pauseId) return p;
+      if (p.from >= today) return null;
+      return { ...p, to: p.to < today ? p.to : addDaysToKey(today, -1) };
+    })
+    .filter(Boolean);
+}
+
+export function addHabitPause(id, from, to) {
+  const error = pauseError(from, to);
+  if (error) return { ok: false, error };
+  const state = loadState();
+  const habit = state.habits.find((h) => h.id === id);
+  if (!habit) return { ok: false, error: "Привычка не найдена" };
+  habit.pauses = addPauseTo(habit.pauses, from, to);
+  saveState(state);
+  return { ok: true };
+}
+
+export function endHabitPause(id, pauseId) {
+  const state = loadState();
+  const habit = state.habits.find((h) => h.id === id);
+  if (!habit) return;
+  habit.pauses = endPauseIn(habit.pauses, pauseId);
+  saveState(state);
+}
+
+export function addGlobalPause(from, to) {
+  const error = pauseError(from, to);
+  if (error) return { ok: false, error };
+  const state = loadState();
+  state.meta.pauses = addPauseTo(state.meta.pauses, from, to);
+  saveState(state);
+  return { ok: true };
+}
+
+export function endGlobalPause(pauseId) {
+  const state = loadState();
+  state.meta.pauses = endPauseIn(state.meta.pauses, pauseId);
+  saveState(state);
+}
+
+export function getGlobalPauses() {
+  return loadState().meta.pauses || [];
 }
 
 /**

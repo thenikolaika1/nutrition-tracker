@@ -36,6 +36,8 @@ const APP_SHELL = [
   "./js/logic/schedule.js",
   "./js/logic/goals.js",
   "./js/logic/events.js",
+  "./js/state/goals.js",
+  "./js/state/events.js",
   "./js/logic/streaks.js",
   "./js/logic/points.js",
   "./js/logic/achievements.js",

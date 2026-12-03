@@ -178,6 +178,9 @@ export function createScheduler(entriesByHabit, { globalPauses = [], today = tod
       const w = windowOf(habit, key, rules, index);
       if (w.required === 0) return { status: "skip", credit: 0, mark: false };
       const mark = w.countedKeys.has(key);
+      // A day that hasn't come yet is never credited early, even in a week
+      // whose norm is already met.
+      if (key > today) return { status: "pending", credit: 0, mark: false, window: w };
       if (w.met) return { status: "due", credit: 1, mark, window: w };
       if (w.finished) return { status: "due", credit: Math.min(w.done, w.required) / w.required, mark, window: w };
       return { status: "pending", credit: 0, mark, window: w };

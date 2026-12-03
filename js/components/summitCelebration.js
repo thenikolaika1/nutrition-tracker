@@ -12,8 +12,8 @@
 // only) — this needs to re-fire every month, so it tracks its own
 // "YYYY-MM already shown" flag instead (state.meta.summitCelebrationShownMonth).
 import { loadState, saveState } from "../state/storage.js";
-import { getHabits } from "../state/habits.js";
-import { getEntriesByHabit } from "../state/derive.js";
+import { getHistoryHabits } from "../state/habits.js";
+import { getEntriesByHabit, scheduleOptions } from "../state/derive.js";
 import { computeMonthMountainProgress } from "../logic/progress.js";
 import { todayParts, monthKey } from "../logic/dateUtils.js";
 
@@ -35,7 +35,7 @@ let dismissTimer = null;
 export function checkSummitCelebration() {
   if (active) return;
 
-  const habits = getHabits({ includeDeleted: true });
+  const habits = getHistoryHabits();
   if (habits.length === 0) return;
 
   const state = loadState();
@@ -44,7 +44,7 @@ export function checkSummitCelebration() {
   if (state.meta.summitCelebrationShownMonth === currentKey) return;
 
   const entriesByHabit = getEntriesByHabit(habits);
-  const progress = computeMonthMountainProgress(t.year, t.month, habits, entriesByHabit, state.meta.firstAscentStart);
+  const progress = computeMonthMountainProgress(t.year, t.month, habits, entriesByHabit, state.meta.firstAscentStart, scheduleOptions());
   if (progress < 1) return;
 
   // Persisted BEFORE showCelebration() runs: saveState() below

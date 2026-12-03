@@ -6,8 +6,8 @@
 // month transition, not on every render.
 
 import { loadState, saveState } from "../state/storage.js";
-import { getHabits } from "../state/habits.js";
-import { getEntriesByHabit } from "../state/derive.js";
+import { getHistoryHabits } from "../state/habits.js";
+import { getEntriesByHabit, scheduleOptions } from "../state/derive.js";
 import { computeMonthMountainProgress, computeMonthStats, stageForProgress } from "../logic/progress.js";
 import { archiveEndedMonthChallenges } from "../logic/challenges.js";
 import { todayParts, prevMonth, monthKey, monthLabel } from "../logic/dateUtils.js";
@@ -42,19 +42,19 @@ export function maybeShowMonthRecap() {
  * either way, and keeps this the one place month-end bookkeeping happens.
  */
 function archiveEndedMonthChallengesFor({ year, month }) {
-  const habits = getHabits({ includeDeleted: true });
+  const habits = getHistoryHabits();
   if (habits.length === 0) return;
   const entriesByHabit = getEntriesByHabit(habits);
-  const endedMonthStats = computeMonthStats(year, month, habits, entriesByHabit, loadState().meta.firstAscentStart);
+  const endedMonthStats = computeMonthStats(year, month, habits, entriesByHabit, loadState().meta.firstAscentStart, scheduleOptions());
   archiveEndedMonthChallenges(endedMonthStats, monthKey(year, month));
 }
 
 function showRecap({ year, month }) {
-  const habits = getHabits({ includeDeleted: true });
+  const habits = getHistoryHabits();
   if (habits.length === 0) return; // nothing was tracked last month, nothing to recap
 
   const entriesByHabit = getEntriesByHabit(habits);
-  const progress = computeMonthMountainProgress(year, month, habits, entriesByHabit, loadState().meta.firstAscentStart);
+  const progress = computeMonthMountainProgress(year, month, habits, entriesByHabit, loadState().meta.firstAscentStart, scheduleOptions());
   const pct = Math.round(progress * 100);
   const stage = stageForProgress(progress);
   const reachedSummit = progress >= 1;

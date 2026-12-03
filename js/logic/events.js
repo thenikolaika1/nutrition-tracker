@@ -38,7 +38,10 @@ function normalizeHistoryItem(raw) {
     if (!isValidDateKey(raw.movedTo)) return null;
     item.movedTo = raw.movedTo;
   }
-  if (isValidDateKey(raw.nextDate)) item.nextDate = raw.nextDate;
+  // What the event looked like before this action — lets it be undone.
+  if (isValidDateKey(raw.prevDate)) item.prevDate = raw.prevDate;
+  if (isValidDateKey(raw.prevSlot)) item.prevSlot = raw.prevSlot;
+  if (typeof raw.prevCompletedAt === "string") item.prevCompletedAt = raw.prevCompletedAt;
   return item;
 }
 
