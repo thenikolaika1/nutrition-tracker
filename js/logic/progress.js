@@ -54,6 +54,8 @@ export function computeMonthDayResults(year, month, habits, entriesByHabit, opti
       // Marks made this day that count (a periodic habit's marks only up to
       // its norm) — the "отметки" challenges count.
       completedCount: marks,
+      // Habits that existed (alive) this day, expected or not.
+      habitsAlive: alive,
       // How many habits were expected THIS day — not habits.length: a habit
       // added mid-month, paused, or off its weekdays isn't expected. Callers
       // drawing a progress ring use `ratio`, never completedCount / total.
@@ -168,7 +170,7 @@ export function computeAppStats(habits, entriesByHabit, firstAscentStart, option
     };
   });
 
-  const perHabit = historyPerHabit.filter(({ habit }) => !habit.deletedAt);
+  const perHabit = historyPerHabit.filter(({ habit }) => !habit.deletedAt && !habit.archived);
   const totalPoints = historyPerHabit.reduce((sum, p) => sum + p.totalPoints, 0);
   const totalCompletedDays = historyPerHabit.reduce((sum, p) => sum + p.completedDays, 0);
   const bestStreakOverall = historyPerHabit.reduce((max, p) => Math.max(max, p.bestStreak), 0);

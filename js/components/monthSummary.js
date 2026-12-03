@@ -1,5 +1,6 @@
 import { allKeysInMonth, habitDayFilter } from "../logic/dateUtils.js";
 import { isDayComplete, getNumericTotal } from "../logic/completion.js";
+import { ruleForDay, pluralRu } from "../logic/habitRules.js";
 import { todayAvatarIcon } from "../illustrations.js";
 
 /**
@@ -26,7 +27,11 @@ function monthSummaryValueText(habit, entries, year, month) {
     const unit = habit.unit ? ` ${habit.unit}` : "";
     return `${sum}${unit}`;
   }
-  const done = keys.filter((key) => isDayComplete(habit, entries[key])).length;
+  const done = keys.filter((key) => isDayComplete(habit, entries[key], key)).length;
+  // A habit that isn't expected every day (weekdays / N times a period):
+  // just the number of marks — "X из 31" would read as misses.
+  const { schedule } = ruleForDay(habit, keys.at(-1)).rule;
+  if (schedule.kind !== "daily") return `${done} ${pluralRu(done, "раз", "раза", "раз")}`;
   return `${done} из ${keys.length} дней`;
 }
 

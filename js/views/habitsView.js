@@ -1,4 +1,4 @@
-import { getHabits, addHabit, updateHabit, archiveHabit, deleteHabit } from "../state/habits.js";
+import { getHabits, addHabit, updateHabit, archiveHabit, deleteHabit, setHabitRule, addHabitPause, endHabitPause } from "../state/habits.js";
 import { getEntriesForHabit } from "../state/entries.js";
 import { computeCurrentStreak } from "../logic/streaks.js";
 import { openModal, closeModal, openConfirm } from "../components/modal.js";
@@ -7,6 +7,15 @@ import { loadState } from "../state/storage.js";
 import { sproutIllustration, statusRing, heroIllustrationForHabit, wirePhotoFallback, iconSearch } from "../illustrations.js";
 import { isDayComplete } from "../logic/completion.js";
 import { todayKey } from "../logic/dateUtils.js";
+import { currentRule, describeSchedule, TIME_OF_DAY } from "../logic/habitRules.js";
+import { currentOrNextPause, createScheduler, pauseOn } from "../logic/schedule.js";
+import { scheduleOptions } from "../state/derive.js";
+import { scheduleFieldsHtml, wireScheduleFields } from "../components/scheduleFields.js";
+import { openPauseModal, pauseText } from "../components/pauseModal.js";
+import { showToast } from "../components/toast.js";
+import { renderSectionSwitch } from "../components/sectionSwitch.js";
+
+const TIME_OF_DAY_SHORT = { morning: "Утро", day: "День", evening: "Вечер", any: "Любое" };
 
 const POPULAR_HABITS = [
   { name: "Пить воду", type: "boolean", icon: "💧", color: "#3a7bd5" },
@@ -27,6 +36,7 @@ export function renderHabitsView(container) {
           <h1>Привычки</h1>
         </div>
       </div>
+      ${renderSectionSwitch("habits")}
 
       <div class="field habit-search-field">
         ${iconSearch()}
@@ -116,15 +126,21 @@ function popularHabitsHtml() {
 
 function habitsListHtml(habits) {
   const tKey = todayKey();
+  const options = scheduleOptions();
+  const globalPause = pauseOn(options.globalPauses, tKey);
   const items = habits
     .map((habit) => {
       const entries = getEntriesForHabit(habit.id);
-      const streak = computeCurrentStreak(habit, entries);
-      const meta =
+      const scheduler = createScheduler({ [habit.id]: entries }, options);
+      const streak = computeCurrentStreak(habit, entries, scheduler);
+      const rule = currentRule(habit);
+      const typeText =
         habit.type === "numeric"
-          ? `Числовая${habit.unit ? " · " + escapeHtml(habit.unit) : ""}`
-          : "Простая · галочка";
-      const doneToday = isDayComplete(habit, entries[tKey]);
+          ? `Числовая${habit.unit ? " · " + escapeHtml(habit.unit) : ""}${rule.target ? ` · норма ${rule.target}` : ""}`
+          : "Простая";
+      const pause = pauseOn(habit.pauses, tKey) || globalPause;
+      const meta = `${typeText} · ${describeSchedule(rule.schedule)}${pause ? " · ⏸ пауза" : ""}`;
+      const doneToday = isDayComplete(habit, entries[tKey], tKey);
       return `
         <li>
           <div class="habit-card media-card" role="button" tabindex="0" data-habit-id="${habit.id}">
@@ -146,9 +162,13 @@ function habitFormHtml(habit) {
   const type = habit?.type || "boolean";
   const defaultUnit = loadState().meta.settings.defaultUnit;
   const unit = habit?.unit || defaultUnit;
+  const customUnit = !UNITS.includes(unit);
+  const rule = habit ? currentRule(habit) : { schedule: { kind: "daily" }, target: null };
+  const timeOfDay = habit?.timeOfDay || "any";
+  const pause = habit ? currentOrNextPause(habit.pauses) : null;
 
   return `
-    <form id="habit-form">
+    <form id="habit-form" novalidate>
       <div class="field">
         <label for="habit-name">Название</label>
         <input type="text" id="habit-name" required maxlength="60" value="${habit ? escapeHtml(habit.name) : ""}" placeholder="Например, Отжимания" />
@@ -161,22 +181,64 @@ function habitFormHtml(habit) {
           <button type="button" data-value="numeric" class="${type === "numeric" ? "is-active" : ""}">Числовая #</button>
         </div>
       </div>
-      <div class="field" id="habit-unit-field" style="display:${type === "numeric" ? "block" : "none"}">
-        <label>Единица измерения</label>
-        <div class="unit-picker" id="habit-unit-picker">
-          ${UNITS.map((u) => `<button type="button" class="unit-picker-item ${u === unit ? "is-active" : ""}" data-value="${u}"><span class="unit-picker-item-icon">${UNIT_ICONS[u] || ""}</span>${u}</button>`).join("")}
+      <div id="habit-numeric-fields" style="display:${type === "numeric" ? "block" : "none"}">
+        <div class="field" id="habit-unit-field">
+          <label>Единица измерения</label>
+          <div class="unit-picker" id="habit-unit-picker">
+            ${UNITS.map((u) => `<button type="button" class="unit-picker-item ${!customUnit && u === unit ? "is-active" : ""}" data-value="${u}"><span class="unit-picker-item-icon">${UNIT_ICONS[u] || ""}</span>${u}</button>`).join("")}
+            <button type="button" class="unit-picker-item ${customUnit ? "is-active" : ""}" data-value="__custom">✎ своя</button>
+          </div>
+          <input type="text" id="habit-unit-custom" class="habit-unit-custom" maxlength="20" placeholder="Например, стаканов" value="${customUnit ? escapeHtml(unit) : ""}" ${customUnit ? "" : "hidden"} />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="habit-target">Норма за день</label>
+            <input type="number" id="habit-target" min="0" step="any" inputmode="decimal" placeholder="Не задана" value="${rule.target ?? ""}" />
+          </div>
+          <div class="field">
+            <label for="habit-step">Шаг кнопки «+»</label>
+            <input type="number" id="habit-step" min="0" step="any" inputmode="decimal" value="${habit?.quickStep ?? 1}" />
+          </div>
+        </div>
+        <p class="form-hint">Без нормы день засчитывается при любом значении больше нуля.</p>
+      </div>
+
+      ${scheduleFieldsHtml(rule.schedule)}
+
+      <div class="field">
+        <label>Время суток</label>
+        <div class="segmented" id="habit-time-of-day">
+          ${TIME_OF_DAY.map((t) => `<button type="button" data-value="${t}" class="${t === timeOfDay ? "is-active" : ""}">${TIME_OF_DAY_SHORT[t]}</button>`).join("")}
         </div>
       </div>
+      <div class="field">
+        <label for="habit-time">Точное время (необязательно)</label>
+        <input type="time" id="habit-time" value="${habit?.time || ""}" />
+      </div>
+
       <div class="field">
         <label for="habit-description">Описание</label>
         <textarea id="habit-description" maxlength="300" placeholder="Добавьте описание (необязательно)">${habit?.description ? escapeHtml(habit.description) : ""}</textarea>
       </div>
+      ${habit ? `<p class="form-hint">Новая периодичность и норма действуют с сегодняшнего дня — прошлые дни и заработанный прогресс не пересчитываются.</p>` : ""}
+      <p class="form-hint is-error" data-role="form-error" hidden></p>
       <div class="modal-actions">
         <button type="submit" class="btn btn-primary btn-block">${habit ? "Сохранить" : "Добавить привычку"}</button>
       </div>
       ${
         habit
-          ? `<div class="modal-actions">
+          ? `<div class="card habit-pause-card">
+              <div class="settings-row-title">Пауза</div>
+              <p class="settings-row-desc" data-role="pause-status">${pause ? pauseText(pause) : "Отпуск, болезнь, перерыв — дни паузы не учитываются и серия не прерывается."}</p>
+              <div class="modal-actions">
+                ${
+                  pause
+                    ? `<button type="button" id="habit-pause-end" class="btn btn-block" data-pause-id="${pause.id}">${pause.from <= todayKey() ? "Завершить паузу сейчас" : "Отменить паузу"}</button>`
+                    : `<button type="button" id="habit-pause" class="btn btn-block">Поставить на паузу</button>`
+                }
+              </div>
+            </div>
+            <div class="modal-actions">
               <button type="button" id="habit-archive" class="btn btn-block">Архивировать</button>
               <button type="button" id="habit-delete" class="btn btn-danger btn-block">Удалить</button>
             </div>`
@@ -189,48 +251,109 @@ function wireHabitForm(sheet, close, { habit } = {}) {
   let currentType = habit?.type || "boolean";
   const defaultUnit = loadState().meta.settings.defaultUnit;
   let currentUnit = habit?.unit || defaultUnit;
+  let currentTimeOfDay = habit?.timeOfDay || "any";
   const typeGroup = sheet.querySelector("#habit-type");
-  const unitField = sheet.querySelector("#habit-unit-field");
+  const numericFields = sheet.querySelector("#habit-numeric-fields");
   const unitPicker = sheet.querySelector("#habit-unit-picker");
+  const customUnitInput = sheet.querySelector("#habit-unit-custom");
+  const errorEl = sheet.querySelector('[data-role="form-error"]');
+  const schedule = wireScheduleFields(sheet);
 
   typeGroup.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", () => {
       currentType = btn.dataset.value;
       typeGroup.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b === btn));
-      unitField.style.display = currentType === "numeric" ? "block" : "none";
+      numericFields.style.display = currentType === "numeric" ? "block" : "none";
     });
   });
 
   unitPicker.querySelectorAll(".unit-picker-item").forEach((btn) => {
     btn.addEventListener("click", () => {
-      currentUnit = btn.dataset.value;
+      const custom = btn.dataset.value === "__custom";
+      if (!custom) currentUnit = btn.dataset.value;
+      customUnitInput.hidden = !custom;
+      if (custom) customUnitInput.focus();
       unitPicker.querySelectorAll(".unit-picker-item").forEach((b) => b.classList.toggle("is-active", b === btn));
     });
   });
 
+  const todGroup = sheet.querySelector("#habit-time-of-day");
+  todGroup.querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentTimeOfDay = btn.dataset.value;
+      todGroup.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b === btn));
+    });
+  });
+
+  const showError = (text) => {
+    errorEl.textContent = text;
+    errorEl.hidden = !text;
+  };
+
   sheet.querySelector("#habit-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const name = sheet.querySelector("#habit-name").value.trim();
-    if (!name) return;
+    if (!name) return showError("Введите название привычки");
     const description = sheet.querySelector("#habit-description").value.trim();
+    const scheduleResult = schedule.read();
+    if (scheduleResult.error) return showError(scheduleResult.error);
+    const unit = customUnitInput.hidden ? currentUnit : customUnitInput.value.trim();
+    if (currentType === "numeric" && !customUnitInput.hidden && !unit) return showError("Введите свою единицу измерения");
+    const targetRaw = sheet.querySelector("#habit-target").value.trim();
+    const stepRaw = sheet.querySelector("#habit-step").value.trim();
+    const target = targetRaw === "" ? null : Number(targetRaw);
+    const step = stepRaw === "" ? 1 : Number(stepRaw);
+    if (currentType === "numeric" && target !== null && !(target > 0)) return showError("Норма — число больше нуля (или оставьте поле пустым)");
+    if (currentType === "numeric" && !(step > 0)) return showError("Шаг кнопки «+» — число больше нуля");
+    const time = sheet.querySelector("#habit-time").value;
 
     if (habit) {
       updateHabit(habit.id, {
         name,
         type: currentType,
-        unit: currentType === "numeric" ? currentUnit : "",
+        unit: currentType === "numeric" ? unit : "",
         description,
+        timeOfDay: currentTimeOfDay,
+        time,
+        quickStep: currentType === "numeric" ? step : habit.quickStep,
       });
+      setHabitRule(habit.id, { schedule: scheduleResult.schedule, target: currentType === "numeric" ? target : null });
     } else {
-      addHabit({ name, type: currentType, unit: currentUnit, description });
+      addHabit({
+        name,
+        type: currentType,
+        unit,
+        description,
+        schedule: scheduleResult.schedule,
+        dailyTarget: target,
+        timeOfDay: currentTimeOfDay,
+        time,
+        quickStep: step,
+      });
     }
     close();
   });
 
   if (habit) {
-    sheet.querySelector("#habit-archive").addEventListener("click", () => {
-      archiveHabit(habit.id);
+    sheet.querySelector("#habit-pause")?.addEventListener("click", () => {
+      openPauseModal({
+        title: `Пауза: ${escapeHtml(habit.name)}`,
+        intro: "Выберите период. Дни паузы не учитываются в горе, сериях и испытаниях, отметки за эти дни сохраняются. После последнего дня привычка продолжится сама.",
+        onSave: (from, to) => addHabitPause(habit.id, from, to),
+      });
+    });
+    sheet.querySelector("#habit-pause-end")?.addEventListener("click", (e) => {
+      endHabitPause(habit.id, e.currentTarget.dataset.pauseId);
       close();
+      showToast("Пауза завершена");
+    });
+    sheet.querySelector("#habit-archive").addEventListener("click", () => {
+      openConfirm({
+        title: "Архивировать привычку?",
+        message: `«${escapeHtml(habit.name)}» уйдёт из списков, но её история за прошлые дни останется в статистике. Вернуть привычку можно в Настройках → «Архив привычек».`,
+        confirmLabel: "Архивировать",
+        onConfirm: () => archiveHabit(habit.id),
+      });
     });
     sheet.querySelector("#habit-delete").addEventListener("click", () => {
       openConfirm({

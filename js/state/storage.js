@@ -348,6 +348,50 @@ export function startOverFromUnreadableSave({ withoutBackup = false } = {}) {
   return { ok: true, backupKey };
 }
 
+/**
+ * "Импорт данных": replaces the whole state with an already-migrated
+ * import — but first keeps the CURRENT save, byte for byte, under a new
+ * backup key (never overwriting an existing one) and verifies it. If that
+ * copy can't be stored, nothing is replaced. Returns
+ *   { ok: true, backupKey }            (backupKey null when there was no save yet)
+ *   { ok: false, reason: "backup-failed" | "protected" | "save-failed" }
+ */
+export function replaceStateFromImport(imported) {
+  loadState();
+  if (storageProblem || storageUnreadable) return { ok: false, reason: "protected" };
+  let backupKey = null;
+  let current = null;
+  try {
+    current = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return { ok: false, reason: "backup-failed" };
+  }
+  if (current) {
+    let created = false;
+    try {
+      backupKey = unusedKey(`${BACKUP_KEY_PREFIX}before-import-${Date.now()}`);
+      localStorage.setItem(backupKey, current);
+      created = true;
+      if (localStorage.getItem(backupKey) !== current) throw new Error("Backup read-back mismatch");
+    } catch (err) {
+      console.warn("Habit Mountain: could not back up the current data before import.", err);
+      if (created) {
+        try {
+          localStorage.removeItem(backupKey);
+        } catch {
+          // Nothing more to clean up.
+        }
+      }
+      return { ok: false, reason: "backup-failed" };
+    }
+  }
+  const error = persistState(imported);
+  if (error) return { ok: false, reason: "save-failed", backupKey };
+  cachedState = imported;
+  notifySubscribers();
+  return { ok: true, backupKey };
+}
+
 /** `base`, or `base-2`, `base-3`, ... — the first key not present in storage. */
 function unusedKey(base) {
   if (localStorage.getItem(base) === null) return base;

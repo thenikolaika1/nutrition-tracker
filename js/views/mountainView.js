@@ -1,8 +1,16 @@
 import { getAppStats } from "../state/derive.js";
-import { setEntry } from "../state/entries.js";
+import { setEntry, getEntriesForHabit } from "../state/entries.js";
+import { loadState } from "../state/storage.js";
 import { POINTS_PER_DAY } from "../logic/points.js";
 import { todayKey, todayParts, monthLabel, weekdayHeader, buildMonthGrid, prevMonth, nextMonth } from "../logic/dateUtils.js";
-import { isDayComplete } from "../logic/completion.js";
+import { isDayComplete, getNumericTotal, targetForDay } from "../logic/completion.js";
+import { currentRule, describeSchedule, windowLabel } from "../logic/habitRules.js";
+import { pauseOn } from "../logic/schedule.js";
+import { pauseText } from "../components/pauseModal.js";
+import { getEvents } from "../state/events.js";
+import { getGoals } from "../state/goals.js";
+import { upcomingEventsHtml, wireEventCards } from "./eventsView.js";
+import { goalsSummaryHtml } from "./goalsView.js";
 import { buildMountainSvg, buildProgressTrailPaths, MILESTONES } from "../mountainSvg.js";
 import { stageForProgress, computeMonthStats } from "../logic/progress.js";
 import { CHALLENGE_POOL } from "../logic/challenges.js";
@@ -80,6 +88,7 @@ const dayForms = new Intl.PluralRules("ru");
 const dayWords = { one: "день", few: "дня", many: "дней" };
 
 function monthSubtitle(current, monthStats) {
+  if (monthStats.restMonth) return "Месяц на паузе — без штрафов";
   if (!current) return "Архив — только просмотр";
   if (!monthStats.shortened) return "1-го числа обновляется";
   const remaining = monthStats.remainingDays;
@@ -127,6 +136,7 @@ function renderFreshMountainView(container, stats, tKey, vm, viewedData) {
             <button type="button" class="progress-month-nav-btn" data-dir="prev" aria-label="Предыдущий месяц">${iconChevronLeft()}</button>
             <span class="progress-month-nav-label" id="progress-month-label">Гора за ${monthLabel(vm.year, vm.month)}</span>
             <button type="button" class="progress-month-nav-btn" data-dir="next" id="progress-month-next-btn" aria-label="Следующий месяц" ${atCurrent ? "disabled" : ""}>${iconChevronRight()}</button>
+            <a class="year-link" href="#/year/${vm.year}" id="progress-year-link" aria-label="Обзор года">Год</a>
           </div>
           <p class="mountain-month-subtitle" id="progress-month-subtitle">${monthSubtitle(atCurrent, viewedData.monthStats)}</p>
         </div>
@@ -160,8 +170,12 @@ function renderFreshMountainView(container, stats, tKey, vm, viewedData) {
       <div id="today-section">
         ${stats.activeHabits.length === 0 ? emptyTodayHtml() : todayListHtml(stats, tKey)}
       </div>
+
+      <div id="progress-events-section">${upcomingEventsHtml(getEvents(), tKey)}</div>
+      <div id="progress-goals-section">${goalsSummaryHtml(getGoals())}</div>
     </section>
   `;
+  wireEventCards(container.querySelector("#progress-events-section"));
 
   wireTodayList(container, stats, tKey);
   wireProgressCalendar(container, stats);
@@ -212,6 +226,18 @@ function patchMountainView(container, stats, tKey, vm, viewedData) {
   const todaySection = container.querySelector("#today-section");
   todaySection.innerHTML = stats.activeHabits.length === 0 ? emptyTodayHtml() : todayListHtml(stats, tKey);
   wireTodayList(container, stats, tKey);
+
+  const eventsSection = container.querySelector("#progress-events-section");
+  eventsSection.innerHTML = upcomingEventsHtml(getEvents(), tKey);
+  wireEventCards(eventsSection);
+  container.querySelector("#progress-goals-section").innerHTML = goalsSummaryHtml(getGoals());
+  container.querySelector("#progress-year-link").setAttribute("href", `#/year/${vm.year}`);
+}
+
+/** Opens the Прогресс screen on a given month (from the year overview). */
+export function showMonthOnProgress(year, month) {
+  viewedMonth = clampToNotFuture({ year, month });
+  location.hash = "#/progress";
 }
 
 function wireMonthNav(container) {
@@ -256,6 +282,8 @@ function progressCellHtml(cell, dayResultByKey) {
   const classes = ["calendar-day"];
   if (cell.isToday) classes.push("is-today");
   if (result && result.counted) classes.push("is-done");
+  // Nothing was expected that day (pause / off-schedule): not a miss.
+  if (result && result.neutral) classes.push("is-rest");
   if (cell.isFuture) classes.push("is-future");
   if (cell.dateKey === selectedDateKey) classes.push("is-selected");
 
@@ -266,7 +294,7 @@ function progressCellHtml(cell, dayResultByKey) {
   // computeMonthDayResults in progress.js), not the current total active
   // habit count — otherwise a day fully completed before a later habit
   // was even added would render as a partial ring instead of a full one.
-  const pct = !cell.isFuture && result && result.habitsCount > 0 ? result.completedCount / result.habitsCount : 0;
+  const pct = !cell.isFuture && result ? result.ratio : 0;
   const ring = pct > 0 ? dayProgressRing(pct) : "";
 
   return `
@@ -286,7 +314,7 @@ function wireProgressCalendar(container, stats) {
         if (el !== btn) el.classList.remove("is-selected");
       });
       btn.classList.add("is-selected");
-      openDaySummary(btn.dataset.dateKey, stats.historyPerHabit);
+      openDaySummary(btn.dataset.dateKey, stats.historyPerHabit, stats.scheduler);
     });
   });
 }
@@ -328,7 +356,7 @@ function todayListHtml(stats, tKey) {
 
   const currentDoneIds = new Set();
   stats.perHabit.forEach(({ habit, entries }) => {
-    if (isDayComplete(habit, entries[tKey])) currentDoneIds.add(habit.id);
+    if (isDayComplete(habit, entries[tKey], tKey)) currentDoneIds.add(habit.id);
   });
   const justCompleted = new Set([...currentDoneIds].filter((id) => !previouslyDoneToday.has(id)));
 
@@ -342,37 +370,126 @@ function todayListHtml(stats, tKey) {
     });
   }
 
-  const items = stats.perHabit
-    .map(({ habit, entries, currentStreak }) => {
-      const value = entries[tKey];
-      const done = isDayComplete(habit, value);
-      const checkClass = `today-check${justCompleted.has(habit.id) ? " just-completed" : ""}`;
-      const avatar = todayAvatarIcon(habit);
-      if (habit.type === "boolean") {
-        return `
-          <li class="today-item ${done ? "is-done" : ""}" data-habit-id="${habit.id}" data-type="boolean">
-            ${avatar}
-            <div class="today-item-body">
-              <div class="today-item-name">${escapeHtml(habit.name)}</div>
-              <div class="today-item-streak">${currentStreak > 0 ? `🔥 ${currentStreak} дн. подряд` : "Отметьте сегодня"}</div>
-            </div>
-            <button type="button" class="${checkClass}" data-action="toggle">${done ? "✓" : ""}</button>
-          </li>`;
-      }
-      return `
-        <li class="today-item ${done ? "is-done" : ""}" data-habit-id="${habit.id}" data-type="numeric">
-          ${avatar}
-          <div class="today-item-body">
-            <div class="today-item-name">${escapeHtml(habit.name)}</div>
-            <div class="today-item-streak">${currentStreak > 0 ? `🔥 ${currentStreak} дн. подряд` : habit.unit || "Введите число"}</div>
-          </div>
-          <input class="today-item-input" type="number" min="0" inputmode="numeric" data-action="number" value="${typeof value === "number" ? value : ""}" placeholder="0" />
-          <button type="button" class="${checkClass}" data-action="toggle" aria-hidden="true">${done ? "✓" : ""}</button>
-        </li>`;
-    })
-    .join("");
+  const scheduler = stats.scheduler;
+  const groups = { morning: [], day: [], evening: [], any: [], off: [], paused: [] };
+  for (const p of stats.perHabit) {
+    const r = scheduler.day(p.habit, tKey);
+    const info = { ...p, day: r, window: scheduler.window(p.habit, tKey) };
+    if (r.paused) groups.paused.push(info);
+    else if (r.offDay) groups.off.push(info);
+    else groups[p.habit.timeOfDay in groups ? p.habit.timeOfDay : "any"].push(info);
+  }
+  const byTime = (a, b) => (a.habit.time || "99:99").localeCompare(b.habit.time || "99:99");
+  const renderItems = (list) => list.sort(byTime).map((info) => todayItemHtml(info, tKey, justCompleted)).join("");
 
-  return `<ul class="today-list">${items}</ul>`;
+  // Everyone on "в любое время" and nothing paused/off today: the plain
+  // list exactly as before, no headings.
+  const onlyAny = groups.any.length === stats.perHabit.length;
+  if (onlyAny) return `<ul class="today-list">${renderItems(groups.any)}</ul>`;
+
+  const sections = [
+    ["morning", "🌅 Утро"],
+    ["day", "☀️ День"],
+    ["evening", "🌙 Вечер"],
+    ["any", "🕐 В любое время"],
+    ["off", "Сегодня не по расписанию"],
+    ["paused", "⏸ На паузе"],
+  ];
+  return sections
+    .filter(([key]) => groups[key].length)
+    .map(
+      ([key, title]) => `
+        <div class="today-group" data-group="${key}">
+          <h4 class="today-group-title">${title}</h4>
+          <ul class="today-list ${key === "off" || key === "paused" ? "is-muted" : ""}">${renderItems(groups[key])}</ul>
+        </div>`,
+    )
+    .join("");
+}
+
+function todayStatusLine(info, tKey) {
+  const { habit, currentStreak, day, window: w } = info;
+  if (day.paused) return pauseText(pauseOn(habit.pauses, tKey) || pauseOn(loadState().meta.pauses, tKey));
+  if (day.offDay) return `${describeSchedule(currentRule(habit).schedule)} — отметка по желанию`;
+  const parts = [];
+  if (habit.time) parts.push(habit.time);
+  if (w) {
+    const left = Math.max(0, w.required - w.done);
+    parts.push(
+      w.required === 0
+        ? describeSchedule(w.schedule)
+        : left === 0
+          ? `Норма выполнена: ${w.done} из ${w.required} ${windowLabel(w.schedule)}`
+          : `${w.done} из ${w.required} ${windowLabel(w.schedule)} · осталось ${left}`,
+    );
+  } else if (currentStreak > 0) {
+    parts.push(`🔥 ${currentStreak} дн. подряд`);
+  } else if (habit.type === "numeric") {
+    parts.push(habit.unit || "Введите число");
+  } else {
+    parts.push("Отметьте сегодня");
+  }
+  if (w && currentStreak > 0) parts.push(`🔥 ${currentStreak}`);
+  return parts.join(" · ");
+}
+
+function todayItemHtml(info, tKey, justCompleted) {
+  const { habit, entries } = info;
+  const value = entries[tKey];
+  const done = isDayComplete(habit, value, tKey);
+  const checkClass = `today-check${justCompleted.has(habit.id) ? " just-completed" : ""}`;
+  const avatar = todayAvatarIcon(habit);
+  const status = escapeHtml(todayStatusLine(info, tKey));
+  if (habit.type === "boolean") {
+    return `
+      <li class="today-item ${done ? "is-done" : ""}" data-habit-id="${habit.id}" data-type="boolean">
+        ${avatar}
+        <div class="today-item-body">
+          <div class="today-item-name">${escapeHtml(habit.name)}</div>
+          <div class="today-item-streak">${status}</div>
+        </div>
+        <button type="button" class="${checkClass}" data-action="toggle" aria-label="${done ? "Снять отметку" : "Отметить выполненной"}">${done ? "✓" : ""}</button>
+      </li>`;
+  }
+  const total = getNumericTotal(value);
+  const target = targetForDay(habit, tKey);
+  const shown = value === undefined ? "" : formatNumber(total);
+  const step = habit.quickStep || 1;
+  const normLine = target ? `<div class="today-item-norm">${formatNumber(total)} / ${formatNumber(target)}${habit.unit ? ` ${escapeHtml(habit.unit)}` : ""}</div>` : "";
+  return `
+    <li class="today-item ${done ? "is-done" : ""}" data-habit-id="${habit.id}" data-type="numeric" data-step="${step}">
+      ${avatar}
+      <div class="today-item-body">
+        <div class="today-item-name">${escapeHtml(habit.name)}</div>
+        <div class="today-item-streak">${status}</div>
+        ${normLine}
+      </div>
+      <div class="quick-stepper">
+        <button type="button" class="quick-btn" data-action="minus" aria-label="Уменьшить на ${formatNumber(step)}" ${total > 0 ? "" : "disabled"}>−</button>
+        <input class="today-item-input" type="number" min="0" step="any" inputmode="decimal" data-action="number" value="${shown}" data-initial="${shown}" placeholder="0" aria-label="Значение за сегодня"${Array.isArray(value) ? ` title="Подходы: ${value.join(" + ")}"` : ""} />
+        <button type="button" class="quick-btn quick-btn-plus" data-action="plus" aria-label="Добавить ${formatNumber(step)}">+${formatNumber(step)}</button>
+      </div>
+      <button type="button" class="${checkClass}" data-action="toggle" aria-hidden="true" tabindex="-1">${done ? "✓" : ""}</button>
+    </li>`;
+}
+
+function formatNumber(n) {
+  return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+}
+
+/**
+ * New value after a quick-button tap: per-set entries ("подходы") get a new
+ * set (+) or lose their last one (−); a single number moves by the step,
+ * never below zero.
+ */
+export function quickStepValue(value, step, direction) {
+  if (Array.isArray(value)) {
+    if (direction > 0) return [...value, step];
+    return value.slice(0, -1);
+  }
+  const current = typeof value === "number" ? value : 0;
+  const next = Math.round((current + direction * step) * 1000) / 1000;
+  return next > 0 ? next : null;
 }
 
 function wireTodayList(container, stats, tKey) {
@@ -387,8 +504,17 @@ function wireTodayList(container, stats, tKey) {
       });
     } else {
       const input = item.querySelector('[data-action="number"]');
+      const step = Number(item.dataset.step) || 1;
+      const current = () => getEntriesForHabit(habitId)[tKey];
+      item.querySelector('[data-action="plus"]').addEventListener("click", () => setEntry(habitId, tKey, quickStepValue(current(), step, 1)));
+      item.querySelector('[data-action="minus"]').addEventListener("click", () => setEntry(habitId, tKey, quickStepValue(current(), step, -1)));
+      // Only an actual edit is saved: focusing and leaving the field must
+      // never touch the stored value (it may be a list of sets shown as
+      // their total).
       const commit = () => {
         const raw = input.value.trim();
+        if (raw === input.dataset.initial) return;
+        input.dataset.initial = raw;
         if (raw === "") {
           setEntry(habitId, tKey, null);
           return;

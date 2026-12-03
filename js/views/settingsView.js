@@ -1,5 +1,8 @@
-import { loadState, saveState, migrate, isNewerSchema, resetAppData } from "../state/storage.js";
-import { getHabits, restoreHabit, deleteHabitPermanently } from "../state/habits.js";
+import { loadState, saveState, migrate, isNewerSchema, resetAppData, replaceStateFromImport } from "../state/storage.js";
+import { getHabits, restoreHabit, deleteHabitPermanently, unarchiveHabit, addGlobalPause, endGlobalPause, getGlobalPauses } from "../state/habits.js";
+import { currentOrNextPause } from "../logic/schedule.js";
+import { openPauseModal, pauseText } from "../components/pauseModal.js";
+import { todayKey } from "../logic/dateUtils.js";
 import { openConfirm } from "../components/modal.js";
 import { showToast } from "../components/toast.js";
 import { startOnboarding } from "../components/onboarding.js";
@@ -23,6 +26,8 @@ export function renderSettingsView(container) {
   const deletedHabits = getHabits({ includeDeleted: true })
     .filter((h) => h.deletedAt)
     .sort((a, b) => (a.deletedAt < b.deletedAt ? 1 : -1));
+  const archivedHabits = getHabits({ includeArchived: true }).filter((h) => h.archived);
+  const globalPause = currentOrNextPause(getGlobalPauses());
 
   container.innerHTML = `
     <section class="view">
@@ -71,6 +76,21 @@ export function renderSettingsView(container) {
         </div>
       </div>
 
+      <div class="card settings-row">
+        <span class="settings-row-icon" aria-hidden="true">⏸</span>
+        <div class="settings-row-label">
+          <div class="settings-row-title">Пауза для всех привычек</div>
+          <div class="settings-row-desc">${globalPause ? pauseText(globalPause) : "Отпуск или болезнь: дни паузы не учитываются в горе, сериях и испытаниях"}</div>
+        </div>
+        ${
+          globalPause
+            ? `<button type="button" class="btn" id="global-pause-end" data-pause-id="${globalPause.id}">${globalPause.from <= todayKey() ? "Завершить" : "Отменить"}</button>`
+            : `<button type="button" class="btn" id="global-pause-btn">Пауза</button>`
+        }
+      </div>
+
+      ${archivedHabits.length > 0 ? archivedHabitsSectionHtml(archivedHabits) : ""}
+
       ${deletedHabits.length > 0 ? deletedHabitsSectionHtml(deletedHabits) : ""}
 
       <h3 class="section-heading">Уведомления</h3>
@@ -90,7 +110,7 @@ export function renderSettingsView(container) {
         <span class="settings-row-icon">${iconDownload()}</span>
         <div class="settings-row-label">
           <div class="settings-row-title">Экспорт данных</div>
-          <div class="settings-row-desc">Скачать все привычки и отметки в файле .json</div>
+          <div class="settings-row-desc">Скачать привычки, отметки, цели, события и паузы в файле .json</div>
         </div>
         <button type="button" class="btn" id="export-data-btn">Скачать</button>
       </div>
@@ -99,7 +119,7 @@ export function renderSettingsView(container) {
         <span class="settings-row-icon">${iconUpload()}</span>
         <div class="settings-row-label">
           <div class="settings-row-title">Импорт данных</div>
-          <div class="settings-row-desc">Загрузить ранее экспортированный .json — заменит текущие данные на этом устройстве</div>
+          <div class="settings-row-desc">Загрузить ранее экспортированный .json — заменит текущие данные; перед заменой они сохраняются копией на устройстве</div>
         </div>
         <button type="button" class="btn" id="import-data-btn">Загрузить</button>
         <input type="file" id="import-file-input" accept="application/json,.json" hidden />
@@ -170,7 +190,47 @@ function deletedHabitsSectionHtml(deletedHabits) {
     ${rows}`;
 }
 
+/** "Архив привычек": archived habits can be brought back at any time. */
+function archivedHabitsSectionHtml(habits) {
+  const rows = habits
+    .map(
+      (habit) => `
+      <div class="card settings-archived-habit-row" data-habit-id="${habit.id}">
+        <div class="settings-row" style="margin-bottom: 0">
+          ${todayAvatarIcon(habit)}
+          <div class="settings-row-label">
+            <div class="settings-row-title">${escapeHtml(habit.name)}</div>
+            <div class="settings-row-desc">${habit.archivedAt ? `В архиве с ${new Date(habit.archivedAt).toLocaleDateString("ru-RU")} — история сохранена` : "В архиве"}</div>
+          </div>
+          <button type="button" class="btn" data-action="unarchive">Вернуть</button>
+        </div>
+      </div>`,
+    )
+    .join("");
+  return `
+    <h3 class="section-heading">Архив привычек</h3>
+    ${rows}`;
+}
+
 function wireSettings(container) {
+  container.querySelector("#global-pause-btn")?.addEventListener("click", () => {
+    openPauseModal({
+      title: "Пауза для всех привычек",
+      intro: "На время паузы ни одна привычка не ждёт отметки: гора, серии и испытания не учитывают эти дни. Отметки, если захотите, сохранятся. После последнего дня всё продолжится само.",
+      onSave: (from, to) => addGlobalPause(from, to),
+    });
+  });
+  container.querySelector("#global-pause-end")?.addEventListener("click", (e) => {
+    endGlobalPause(e.currentTarget.dataset.pauseId);
+    showToast("Пауза завершена");
+  });
+  container.querySelectorAll(".settings-archived-habit-row").forEach((row) => {
+    row.querySelector('[data-action="unarchive"]').addEventListener("click", () => {
+      unarchiveHabit(row.dataset.habitId);
+      showToast("Привычка возвращена из архива");
+    });
+  });
+
   container.querySelectorAll("#theme-picker button").forEach((btn) => {
     btn.addEventListener("click", () => updateSettings({ theme: btn.dataset.value }));
   });
@@ -235,19 +295,33 @@ function wireSettings(container) {
     // fields fall back to safe defaults instead of crashing or silently
     // wiping something) — an uploaded file is no more trustworthy than
     // whatever was already on disk.
-    const imported = migrate(parsed);
-    if (imported.habits.length === 0 && Object.keys(imported.entries).length === 0) {
-      showToast("В файле не нашлось ни одной привычки — импорт отменён");
+    let imported;
+    try {
+      imported = migrate(parsed);
+    } catch {
+      showToast("Файл повреждён — импорт отменён, текущие данные не изменены");
+      return;
+    }
+    if (imported.habits.length === 0 && Object.keys(imported.entries).length === 0 && imported.goals.length === 0 && imported.events.length === 0) {
+      showToast("В файле не нашлось ни привычек, ни целей, ни событий — импорт отменён");
       return;
     }
 
     openConfirm({
       title: "Заменить текущие данные?",
-      message: `Импорт заменит ВСЁ, что сейчас есть в приложении на этом устройстве (привычек в файле: ${imported.habits.length}), содержимым выбранного файла. Текущие данные будут потеряны, если вы не экспортировали их отдельно. Это нельзя отменить.`,
+      message: `Импорт заменит всё, что сейчас есть в приложении на этом устройстве, содержимым файла (привычек: ${imported.habits.length}, целей: ${imported.goals.length}, событий: ${imported.events.length}). Текущие данные перед заменой будут сохранены отдельной копией на этом устройстве.`,
       confirmLabel: "Заменить",
       danger: true,
       onConfirm: () => {
-        saveState(imported);
+        const result = replaceStateFromImport(imported);
+        if (!result.ok) {
+          showToast(
+            result.reason === "backup-failed"
+              ? "Не удалось сохранить копию текущих данных — импорт отменён. Сначала экспортируйте их"
+              : "Импорт не выполнен — текущие данные не изменены",
+          );
+          return;
+        }
         showToast("Данные импортированы");
         location.reload();
       },

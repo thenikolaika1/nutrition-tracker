@@ -2,7 +2,11 @@ import { getHabit } from "../state/habits.js";
 import { getEntriesForHabit } from "../state/entries.js";
 import { computeCurrentStreak } from "../logic/streaks.js";
 import { isDayComplete, getNumericTotal } from "../logic/completion.js";
-import { buildMonthGrid, monthLabel, prevMonth, nextMonth, todayParts, earliestRelevantDateKey } from "../logic/dateUtils.js";
+import { buildMonthGrid, monthLabel, prevMonth, nextMonth, todayParts, earliestRelevantDateKey, todayKey } from "../logic/dateUtils.js";
+import { createScheduler, currentOrNextPause } from "../logic/schedule.js";
+import { currentRule, describeSchedule, windowLabel } from "../logic/habitRules.js";
+import { scheduleOptions } from "../state/derive.js";
+import { pauseText } from "../components/pauseModal.js";
 import { renderMonthSummary } from "../components/monthSummary.js";
 import { openDayDetail } from "./dayDetailView.js";
 import { heroIllustrationForHabit, wirePhotoFallback, statusRing } from "../illustrations.js";
@@ -21,7 +25,13 @@ export function renderCalendarView(container, { habitId }) {
   }
 
   const entries = getEntriesForHabit(habitId);
-  const streak = computeCurrentStreak(habit, entries);
+  const scheduler = createScheduler({ [habitId]: entries }, scheduleOptions());
+  const streak = computeCurrentStreak(habit, entries, scheduler);
+  const rule = currentRule(habit);
+  const tKey = todayKey();
+  const pause = currentOrNextPause(habit.pauses) || currentOrNextPause(scheduleOptions().globalPauses);
+  const window = scheduler.window(habit, tKey);
+  const readOnly = !!habit.deletedAt || !!habit.archived;
 
   if (!viewMonthByHabit.has(habitId)) {
     const t = todayParts();
@@ -44,7 +54,10 @@ export function renderCalendarView(container, { habitId }) {
   // vertical list of real days, so the filler cells are simply dropped.
   const days = buildMonthGrid(current.year, current.month).filter(Boolean);
   const meta =
-    habit.type === "numeric" ? `Числовая${habit.unit ? " · " + escapeHtml(habit.unit) : ""}` : "Простая · галочка";
+    habit.type === "numeric"
+      ? `Числовая${habit.unit ? " · " + escapeHtml(habit.unit) : ""}${rule.target ? ` · норма ${rule.target}` : ""}`
+      : "Простая · галочка";
+  const streakUnit = rule.schedule.kind === "period" ? "период. подряд" : "подряд";
 
   container.innerHTML = `
     <section class="view view--habit-detail">
@@ -55,8 +68,10 @@ export function renderCalendarView(container, { habitId }) {
           <h1 class="habit-hero-title">${escapeHtml(habit.name)}</h1>
           <div class="habit-hero-badges">
             <span class="habit-hero-badge">${meta}</span>
-            ${streak > 0 ? `<span class="habit-hero-badge">🔥 ${streak} дн. подряд</span>` : ""}
+            <span class="habit-hero-badge">${describeSchedule(rule.schedule)}</span>
+            ${streak > 0 ? `<span class="habit-hero-badge">🔥 ${streak} ${rule.schedule.kind === "period" ? streakUnit : "дн. подряд"}</span>` : ""}
             ${habit.deletedAt ? `<span class="habit-hero-badge">Удалена — доступна только для просмотра</span>` : ""}
+            ${habit.archived && !habit.deletedAt ? `<span class="habit-hero-badge">В архиве — только просмотр</span>` : ""}
           </div>
         </div>
       </div>
@@ -67,6 +82,19 @@ export function renderCalendarView(container, { habitId }) {
           : ""
       }
 
+      ${
+        !readOnly && (pause || window)
+          ? `<div class="card habit-schedule-card">
+               ${pause ? `<p class="settings-row-desc">⏸ ${escapeHtml(pauseText(pause))}</p>` : ""}
+               ${
+                 window && window.required > 0
+                   ? `<p class="settings-row-desc">${window.done} из ${window.required} ${windowLabel(window.schedule)}${window.met ? " — норма выполнена ✓" : ` · осталось ${window.required - window.done}`}</p>`
+                   : ""
+               }
+             </div>`
+          : ""
+      }
+
       <div class="calendar-header">
         <button type="button" class="calendar-nav-btn" id="cal-prev" aria-label="Предыдущий месяц">‹</button>
         <span class="calendar-title">${monthLabel(current.year, current.month)}</span>
@@ -74,7 +102,7 @@ export function renderCalendarView(container, { habitId }) {
       </div>
 
       <div class="day-pill-list" id="day-pill-list" data-habit-id="${habitId}">
-        ${days.map((cell) => dayPillHtml(habit, entries, cell)).join("")}
+        ${days.map((cell) => dayPillHtml(habit, entries, cell, scheduler, readOnly)).join("")}
       </div>
       <p class="calendar-swipe-hint">Свайп или стрелки — соседний месяц</p>
 
@@ -97,9 +125,10 @@ export function renderCalendarView(container, { habitId }) {
   }
 }
 
-function dayPillHtml(habit, entries, cell) {
+function dayPillHtml(habit, entries, cell, scheduler, readOnly) {
   const value = entries[cell.dateKey];
-  const done = isDayComplete(habit, value);
+  const done = isDayComplete(habit, value, cell.dateKey);
+  const dayInfo = scheduler.day(habit, cell.dateKey);
   // A day before the habit existed (earliestRelevantDateKey() — its
   // createdAt, or an earlier backfilled entry, see dateUtils.js) is locked
   // just like a too-old or future day: there's nothing to show or edit, and
@@ -108,8 +137,9 @@ function dayPillHtml(habit, entries, cell) {
   // have logged a habit that didn't exist yet. A soft-deleted habit
   // (state/habits.js's deleteHabit()) locks EVERY day, past or present —
   // this whole screen is read-only history once a habit has been removed.
-  const locked = cell.isFuture || cell.isTooOld || cell.dateKey < earliestRelevantDateKey(habit, entries) || !!habit.deletedAt;
+  const locked = cell.isFuture || cell.isTooOld || cell.dateKey < earliestRelevantDateKey(habit, entries) || readOnly;
   const classes = ["day-pill"];
+  if (dayInfo.status === "skip") classes.push("is-rest");
   if (cell.isToday) classes.push("is-today");
   if (locked) classes.push("is-locked");
   if (done) classes.push("is-done");
@@ -120,7 +150,14 @@ function dayPillHtml(habit, entries, cell) {
   const [dy, dm, dd] = cell.dateKey.split("-").map(Number);
   const weekday = WEEKDAY_SHORT[new Date(dy, dm - 1, dd).getDay()];
   const numericTotal = habit.type === "numeric" ? getNumericTotal(value) : 0;
-  const valueLabel = numericTotal > 0 ? `${numericTotal}${habit.unit ? ` ${escapeHtml(habit.unit)}` : ""}` : "";
+  const valueLabel =
+    numericTotal > 0
+      ? `${numericTotal}${habit.unit ? ` ${escapeHtml(habit.unit)}` : ""}`
+      : dayInfo.paused
+        ? "пауза"
+        : dayInfo.offDay
+          ? "не по плану"
+          : "";
 
   // `locked` only means "not editable right now" (outside the 3-day
   // window, in the future, or before the habit existed) — it must not hide

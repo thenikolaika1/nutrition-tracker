@@ -9,7 +9,11 @@ const TABS = [
 ];
 
 export function renderTabBar(activeHash) {
-  const isActive = (hash) => activeHash === hash || (hash === "#/habits" && activeHash.startsWith("#/habits/"));
+  // Goals and events live under Привычки, the year overview under Прогресс.
+  const isActive = (hash) =>
+    activeHash === hash ||
+    (hash === "#/habits" && (activeHash.startsWith("#/habits/") || activeHash === "#/goals" || activeHash === "#/events")) ||
+    (hash === "#/progress" && activeHash.startsWith("#/year"));
 
   return `
     <nav class="tabbar">

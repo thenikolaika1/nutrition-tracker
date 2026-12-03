@@ -6,6 +6,9 @@ import { renderCalendarView } from "./views/calendarView.js";
 import { renderAchievementsView } from "./views/achievementsView.js";
 import { renderChallengesView } from "./views/challengesView.js";
 import { renderSettingsView } from "./views/settingsView.js";
+import { renderGoalsView } from "./views/goalsView.js";
+import { renderEventsView } from "./views/eventsView.js";
+import { renderYearView } from "./views/yearView.js";
 import { maybeShowMonthRecap } from "./components/monthRecap.js";
 import { startOnboarding, onOnboardingTick } from "./components/onboarding.js";
 import { checkSummitCelebration } from "./components/summitCelebration.js";
@@ -27,6 +30,9 @@ function parseRoute(hash) {
   if (parts[0] === "challenges") return { name: "challenges" };
   if (parts[0] === "achievements") return { name: "achievements" };
   if (parts[0] === "settings") return { name: "settings" };
+  if (parts[0] === "goals") return { name: "goals" };
+  if (parts[0] === "events") return { name: "events" };
+  if (parts[0] === "year") return { name: "year", year: /^\d{4}$/.test(parts[1] || "") ? parts[1] : null };
   return { name: "progress" };
 }
 
@@ -42,7 +48,7 @@ function render() {
 
   const hash = location.hash || "#/progress";
   const route = parseRoute(hash);
-  const routeKey = route.name + (route.habitId || "");
+  const routeKey = route.name + (route.habitId || "") + (route.year || "");
 
   tabbarContainer.innerHTML = renderTabBar(hash.startsWith("#") ? hash : `#${hash}`);
 
@@ -61,6 +67,15 @@ function render() {
       break;
     case "settings":
       renderSettingsView(viewContainer);
+      break;
+    case "goals":
+      renderGoalsView(viewContainer);
+      break;
+    case "events":
+      renderEventsView(viewContainer);
+      break;
+    case "year":
+      renderYearView(viewContainer, route.year);
       break;
     default:
       renderMountainView(viewContainer);

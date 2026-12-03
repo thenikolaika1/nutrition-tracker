@@ -704,3 +704,36 @@ export function buildMountainSvg(overallProgress) {
       ${milestoneMarkup(overallProgress)}
     </svg>`;
 }
+
+/**
+ * Small, lightweight mountain for the year overview (stage 1): the same
+ * ridge silhouette as the big mountain, with the walked part of the trail
+ * in gold up to `progress`. `state` "future" draws it faded (a month that
+ * hasn't come yet is never shown as failed); "empty" draws it greyed.
+ */
+export function buildMiniMountainSvg(progress, state = "normal") {
+  const pts = RIDGE.filter((r) => r.p >= 0 && r.p <= 1);
+  const outline = `M0,600 L${RIDGE.map((r) => `${r.x},${r.y}`).join(" L")} L400,600 Z`;
+  const p = Math.max(0, Math.min(1, progress || 0));
+  const walked = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i];
+    if (a.p <= p) walked.push(`${a.x},${a.y}`);
+    else {
+      const prev = pts[i - 1];
+      if (prev) {
+        const t = (p - prev.p) / (a.p - prev.p);
+        walked.push(`${prev.x + (a.x - prev.x) * t},${prev.y + (a.y - prev.y) * t}`);
+      }
+      break;
+    }
+  }
+  const trail = pts.map((r) => `${r.x},${r.y}`).join(" ");
+  return `
+    <svg class="mini-mountain is-${state}" viewBox="0 60 400 540" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+      <path class="mini-mountain-body" d="${outline}" />
+      <polyline class="mini-mountain-trail" points="${trail}" />
+      ${p > 0 && walked.length > 1 ? `<polyline class="mini-mountain-walked" points="${walked.join(" ")}" />` : ""}
+      ${p >= 1 ? `<circle class="mini-mountain-flag" cx="378" cy="85" r="16" />` : ""}
+    </svg>`;
+}

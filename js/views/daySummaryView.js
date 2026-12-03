@@ -2,6 +2,8 @@ import { isDayComplete, getNumericTotal } from "../logic/completion.js";
 import { habitDayFilter } from "../logic/dateUtils.js";
 import { openModal } from "../components/modal.js";
 import { todayAvatarIcon } from "../illustrations.js";
+import { getEvents } from "../state/events.js";
+import { eventsOnDay } from "./eventsView.js";
 
 const MONTH_GENITIVE = [
   "января", "февраля", "марта", "апреля", "мая", "июня",
@@ -27,7 +29,7 @@ function formatDateLong(dateKey) {
  * since-deleted habit doesn't just lose that record — see mountainView.js's
  * wireProgressCalendar(). Eligibility follows the same dates as the mountain.
  */
-export function openDaySummary(dateKey, perHabit) {
+export function openDaySummary(dateKey, perHabit, scheduler = null) {
   // Skip any habit that didn't exist yet on this date (earliestRelevantDateKey()
   // — its createdAt, or an earlier backfilled entry, see dateUtils.js) —
   // otherwise a habit added mid-month would show as "not done" on every
@@ -36,12 +38,14 @@ export function openDaySummary(dateKey, perHabit) {
     .filter(({ habit, entries }) => habitDayFilter(habit, entries)(dateKey))
     .map(({ habit, entries }) => {
       const value = entries[dateKey];
-      const done = isDayComplete(habit, value);
+      const done = isDayComplete(habit, value, dateKey);
       const valueLabel =
         habit.type === "numeric" && done ? `${getNumericTotal(value)}${habit.unit ? ` ${escapeHtml(habit.unit)}` : ""}` : "";
+      const info = scheduler ? scheduler.day(habit, dateKey) : null;
+      const note = info?.paused ? "пауза" : info?.offDay ? "не по плану" : info?.status === "pending" || info?.window ? "по периоду" : "";
       const nameLabel = habit.deletedAt
         ? `${escapeHtml(habit.name)} <span class="today-item-deleted-tag">(удалена)</span>`
-        : escapeHtml(habit.name);
+        : `${escapeHtml(habit.name)}${note ? ` <span class="today-item-deleted-tag">(${note})</span>` : ""}`;
       return `
         <li class="today-item ${done ? "is-done" : ""}">
           ${todayAvatarIcon(habit)}
@@ -59,8 +63,25 @@ export function openDaySummary(dateKey, perHabit) {
     bodyHtml: `
       <p class="day-detail-date">${formatDateLong(dateKey)}</p>
       <ul class="today-list">${rows || `<li class="empty-state"><p>Нет активных привычек.</p></li>`}</ul>
+      ${eventsHtml(dateKey)}
     `,
   });
+}
+
+// Planned events of that day, and ones actually done that day.
+function eventsHtml(dateKey) {
+  const list = eventsOnDay(getEvents(), dateKey);
+  if (!list.length) return "";
+  return `
+    <h4 class="today-group-title">События</h4>
+    <ul class="event-history">
+      ${list
+        .map((e) => {
+          const done = e.history.some((h) => h.status === "done" && h.doneDate === dateKey);
+          return `<li>${done ? "✓" : "📅"} ${escapeHtml(e.title)}</li>`;
+        })
+        .join("")}
+    </ul>`;
 }
 
 function escapeHtml(str) {

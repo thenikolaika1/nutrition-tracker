@@ -1,0 +1,532 @@
+/* Stage 1 components: schedules, pauses, quick buttons, time-of-day groups,
+ * goals, events and the year overview. Built only from the existing design
+ * tokens in variables.css — no new colors, fonts or illustrations. */
+
+/* ---------- Forms ---------- */
+.form-hint {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+}
+
+.form-hint.is-error {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.field input[type="date"],
+.field input[type="time"],
+.field-select {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  min-height: 46px;
+}
+
+.field input[type="date"]:focus,
+.field input[type="time"]:focus,
+.field-select:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.habit-unit-custom {
+  margin-top: var(--space-2);
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.schedule-detail {
+  margin-top: var(--space-3);
+}
+
+.schedule-detail[hidden] {
+  display: none;
+}
+
+.schedule-presets .unit-picker-item {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.schedule-unit {
+  margin-top: var(--space-2);
+}
+
+.weekday-picker {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.weekday-toggle {
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px 0;
+}
+
+.weekday-toggle.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-accent-dark);
+}
+
+.inline-number {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.inline-number input {
+  width: 76px;
+  padding: 10px 8px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+#schedule-field .form-hint {
+  margin: var(--space-2) 0 0;
+}
+
+.date-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.pause-quick {
+  margin-top: var(--space-3);
+}
+
+.habit-pause-card,
+.habit-schedule-card {
+  margin: var(--space-4) 0;
+}
+
+.habit-pause-card .modal-actions {
+  margin-top: var(--space-3);
+}
+
+.habit-schedule-card .settings-row-desc + .settings-row-desc {
+  margin-top: var(--space-1);
+}
+
+/* ---------- Привычки | Цели | События ---------- */
+.section-switch {
+  margin-bottom: var(--space-4);
+}
+
+.section-switch a {
+  flex: 1;
+  text-align: center;
+  text-decoration: none;
+  border-radius: calc(var(--radius-sm) - 2px);
+  padding: 10px 8px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.section-switch a.is-active {
+  background: var(--color-surface);
+  color: var(--color-accent-dark);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- "Сегодня": time-of-day groups, norms, quick buttons ---------- */
+.today-group + .today-group {
+  margin-top: var(--space-4);
+}
+
+.today-group-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-2);
+}
+
+.today-list.is-muted .today-item {
+  opacity: 0.72;
+}
+
+.today-item-norm {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-accent-dark);
+}
+
+.quick-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.quick-stepper .today-item-input {
+  width: 58px;
+}
+
+.quick-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: var(--radius-round);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-accent-dark);
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: transform 150ms ease;
+}
+
+.quick-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.quick-btn:disabled {
+  opacity: 0.35;
+}
+
+.quick-btn-plus {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+/* Narrow phones: the stepper drops onto its own line under the name. */
+@media (max-width: 420px) {
+  .today-item[data-type="numeric"] {
+    flex-wrap: wrap;
+  }
+
+  .today-item[data-type="numeric"] .today-item-body {
+    flex-basis: calc(100% - 90px);
+  }
+
+  .today-item[data-type="numeric"] .quick-stepper {
+    order: 3;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* ---------- Calendars: paused / off-schedule days ---------- */
+.calendar-day.is-rest:not(.is-today):not(.is-done) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.day-pill.is-rest:not(.is-done) .day-pill-body {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* ---------- Year overview ---------- */
+.year-link {
+  margin-left: auto;
+  padding: 5px 12px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface-alt);
+  color: var(--color-accent-dark);
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+@media (min-width: 560px) {
+  .year-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.year-month {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: linear-gradient(180deg, var(--mountain-sky-mid), var(--color-surface));
+  color: var(--color-text);
+  font: inherit;
+  text-align: center;
+}
+
+.year-month.is-current {
+  border: 2px solid var(--color-accent);
+}
+
+.year-month.is-summit {
+  box-shadow: 0 0 0 2px rgba(247, 201, 72, 0.6);
+}
+
+.year-month.is-future {
+  background: var(--color-surface);
+  opacity: 0.55;
+}
+
+.year-month-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.year-month-caption {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.mini-mountain {
+  width: 100%;
+  height: 64px;
+}
+
+.mini-mountain-body {
+  fill: var(--mountain-forest);
+}
+
+.mini-mountain-trail {
+  fill: none;
+  stroke: #fff8e6;
+  stroke-width: 6;
+  stroke-dasharray: 4 14;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.mini-mountain-walked {
+  fill: none;
+  stroke: #f7c948;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mini-mountain-flag {
+  fill: #f7c948;
+}
+
+.mini-mountain.is-future .mini-mountain-body,
+.mini-mountain.is-empty .mini-mountain-body {
+  fill: var(--mountain-rocks);
+  opacity: 0.45;
+}
+
+/* ---------- Goals & events ---------- */
+.goal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.goal-card {
+  padding: var(--space-3);
+}
+
+.goal-card-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.goal-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.goal-title {
+  font-weight: 700;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.goal-meta {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.goal-card.is-done .goal-title {
+  color: var(--color-accent-dark);
+}
+
+.goal-card.is-done .goal-check {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.goal-status {
+  flex-shrink: 0;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 4px;
+  border-radius: var(--radius-round);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--color-surface-alt);
+  color: var(--color-accent-dark);
+  border: 2px solid var(--color-accent);
+}
+
+.goal-card.is-done .goal-status {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.goal-bar {
+  margin-top: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface-alt);
+  overflow: hidden;
+}
+
+.goal-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-dark));
+}
+
+.goal-more {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.goal-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.goal-set-btn {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.goal-add-inline,
+.goals-history-toggle {
+  border: 1px dashed var(--color-border);
+  background: transparent;
+  color: var(--color-accent-dark);
+}
+
+.goals-history-toggle {
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-3);
+}
+
+.goal-list.is-history {
+  margin-bottom: var(--space-4);
+}
+
+.goal-list.is-history .goal-card {
+  box-shadow: none;
+}
+
+.event-card.is-overdue .event-when {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.event-card.is-today .event-when {
+  color: var(--color-accent-dark);
+  font-weight: 700;
+}
+
+.event-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.event-history.card {
+  padding: var(--space-3) var(--space-4);
+}
+
+.summary-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.summary-more {
+  display: inline-block;
+  margin-top: var(--space-2);
+  color: var(--color-accent-dark);
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.goal-mini-status {
+  flex-shrink: 0;
+  min-width: 34px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--color-accent-dark);
+}
+
+.settings-archived-habit-row {
+  margin-bottom: var(--space-3);
+}
