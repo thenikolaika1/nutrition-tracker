@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>Habit Mountain — трекер привычек</title>
+    <meta name="description" content="Трекер привычек с игровыми элементами: календарь, стрики, очки, ачивки и гора, по которой вы поднимаетесь." />
+
+    <meta name="theme-color" content="#2f9e6e" />
+    <link rel="manifest" href="./manifest.json" />
+
+    <!-- iOS home-screen install support -->
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Habit Mountain" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png" />
+
+    <!-- Accent display font for headings/stats/mountain captions only —
+         see --font-display in css/variables.css. Regular UI text stays on
+         the system font stack for readability.
+         Loaded as non-render-blocking CSS (media="print" swapped to "all"
+         on load — the standard loadCSS pattern): a plain
+         <link rel="stylesheet"> here would make the browser hold off
+         parsing/running the module script below until this external
+         request finishes, so a slow or unreachable Google Fonts would
+         delay the whole app rather than just the accent typeface. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700;800&display=swap" />
+    </noscript>
+
+    <link rel="stylesheet" href="./css/variables.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/mountain.css" />
+    <link rel="stylesheet" href="./css/calendar.css" />
+    <link rel="stylesheet" href="./css/illustrations.css" />
+    <link rel="stylesheet" href="./css/onboarding.css" />
+    <link rel="stylesheet" href="./css/celebration.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="app-shell">
+        <main id="view-container"></main>
+        <div id="tabbar-container"></div>
+      </div>
+    </div>
+    <div id="onboarding-root"></div>
+    <div id="celebration-root"></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

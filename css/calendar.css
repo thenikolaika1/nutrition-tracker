@@ -1,0 +1,395 @@
+/* ---------- Habit detail: hero photo banner + vertical day-pill list ----------
+ * (js/views/calendarView.js). Replaces the old 7-column grid for this
+ * screen only — the grid classes above stay untouched, the "Прогресс"
+ * screen's cross-habit month calendar still uses them. */
+.habit-hero {
+  position: relative;
+  /* Bleeds to the screen edges by canceling .view's own padding, so the
+   * banner reads as a full-width photo like the reference instead of an
+   * inset card. Taller than a typical 16:9 banner (closer to the
+   * reference's near-portrait hero) so the photo dominates the top of the
+   * screen instead of reading as a strip. */
+  margin: calc(-1 * (var(--space-4) + env(safe-area-inset-top))) calc(-1 * var(--space-4)) var(--space-4);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--stage-base);
+}
+
+.habit-hero-back {
+  position: absolute;
+  top: calc(var(--space-3) + env(safe-area-inset-top));
+  left: var(--space-3);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 180ms ease;
+}
+
+.habit-hero-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: var(--space-6) var(--space-4) var(--space-3);
+  background: linear-gradient(to top, rgba(12, 23, 16, 0.78), rgba(12, 23, 16, 0));
+}
+
+.habit-hero-title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Badge row overlaid on the hero photo, under the title — replaces the
+ * old separate .habit-detail-stats card under the photo (same info: type/
+ * unit + current streak) with a "difficulty badge"-style pill on the
+ * image itself, closer to the reference's ⚡⚡⚡ ПРОДВИНУТЫЙ badge. */
+.habit-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.habit-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: var(--radius-round);
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Optional per-habit description/note (habit.description, set in the add/
+ * edit form) — shown between the hero photo and the calendar, only when
+ * present (habits without one render nothing here, see calendarView.js). */
+.habit-note {
+  margin-bottom: var(--space-4);
+}
+
+.habit-note-text {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  /* Preserves the line breaks/wrapping the user typed in the textarea —
+   * escapeHtml() only neutralizes markup, it doesn't collapse whitespace
+   * itself, so a plain <p> would otherwise run every line together. */
+  white-space: pre-wrap;
+}
+
+.day-pill-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  touch-action: pan-y;
+}
+
+.day-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-round);
+  padding: var(--space-2) var(--space-4);
+  box-shadow: var(--shadow-sm);
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.day-pill-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 44px;
+  flex-shrink: 0;
+}
+
+.day-pill-daynum {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.day-pill-weekday {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  letter-spacing: 0.02em;
+}
+
+.day-pill-body {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.day-pill-status {
+  flex-shrink: 0;
+}
+
+.day-pill.is-today {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+  border-color: transparent;
+}
+
+.day-pill.is-today .day-pill-daynum,
+.day-pill.is-today .day-pill-weekday,
+.day-pill.is-today .day-pill-body {
+  color: var(--color-accent-contrast);
+}
+
+.day-pill.is-locked {
+  opacity: 0.62;
+}
+
+/* A locked (non-editable) day that was actually completed still has real
+ * status to show — don't wash it out to the same "nothing here" opacity
+ * as a locked day with no data. The status ring's own muted green
+ * (statusRing's `muted` flag) already carries the "past, not today"
+ * distinction. */
+.day-pill.is-locked.is-done {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .day-pill:not(:disabled):hover {
+    transform: scale(1.02);
+    box-shadow: var(--shadow-md), 0 8px 20px rgba(var(--color-accent-rgb), 0.3);
+  }
+
+  .habit-hero-back:hover {
+    transform: scale(1.1);
+  }
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.calendar-nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-accent-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.calendar-nav-btn:active {
+  background: var(--color-surface-alt);
+}
+
+.calendar-title {
+  font-size: 17px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: var(--space-2);
+}
+
+.calendar-weekdays span {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-transform: uppercase;
+}
+
+/* Sat/Sun get a visibly darker shade of the same green identity — a
+ * distinct-but-related shade, not an unrelated color, so weekends read
+ * differently from weekdays without breaking the accent theme. */
+.calendar-weekdays span.is-weekend {
+  color: var(--color-accent-dark);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.calendar-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calendar-day {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-lg);
+  border: none;
+  background: linear-gradient(160deg, var(--color-surface), var(--color-surface-alt));
+  box-shadow: var(--shadow-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, opacity 180ms ease;
+}
+
+/* Mini progress ring (js/illustrations.js's dayProgressRing()) — absolutely
+ * positioned behind the day number, only rendered by the caller for a past
+ * or current day with at least one completed habit (pct > 0). */
+.calendar-day-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.calendar-day-ring-track {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
+  opacity: 0.6;
+}
+
+.calendar-day-ring-progress {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dasharray 240ms ease;
+}
+
+.calendar-day-value {
+  position: relative;
+  z-index: 1;
+}
+
+/* Today — filled with the exact same green as the "done" checkmark button
+ * (.today-item.is-done .today-check in components.css: solid
+ * var(--color-accent) + var(--color-accent-contrast) text), for one
+ * consistent accent color across the app instead of a paler ad-hoc tint. */
+.calendar-day.is-today {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Selected (tapped) day — a clearly different treatment than "today":
+ * a solid accent-dark ring plus a pale neutral fill, not a green tint. */
+.calendar-day.is-selected {
+  box-shadow: inset 0 0 0 2px var(--color-accent-dark), var(--shadow-md);
+  background: var(--color-surface-alt);
+}
+
+/* Selected AND today at once: keep today's green tint, layer the
+ * selection ring on top so both states stay legible. */
+.calendar-day.is-today.is-selected {
+  box-shadow: inset 0 0 0 2px var(--color-accent-dark), var(--shadow-md);
+}
+
+.calendar-day.is-done {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+/* On a solid accent background the default green ring would vanish —
+ * recolor it to the same contrast token already used for the day number. */
+.calendar-day.is-done .calendar-day-ring-track {
+  stroke: var(--color-accent-contrast);
+  opacity: 0.3;
+}
+
+.calendar-day.is-done .calendar-day-ring-progress {
+  stroke: var(--color-accent-contrast);
+  opacity: 0.9;
+}
+
+/* Future days (after today) — muted, visually inert. */
+.calendar-day.is-future {
+  background: var(--color-surface);
+  box-shadow: none;
+  color: var(--color-text-muted);
+  opacity: 0.45;
+}
+
+.calendar-day.is-locked {
+  background: transparent;
+  color: var(--color-text-muted);
+  opacity: 0.4;
+}
+
+.calendar-day .day-value {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-size: 8px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.calendar-swipe-hint {
+  text-align: center;
+  font-size: 11px;
+  color: var(--color-text-muted);
+  margin-top: var(--space-2);
+}
+
+/* Gated to real pointer devices — see the matching comment in
+ * components.css. :not(:disabled) keeps locked/future days from looking
+ * interactive on hover, matching their disabled/unclickable state. */
+@media (hover: hover) and (pointer: fine) {
+  .calendar-nav-btn:hover {
+    transform: scale(1.08);
+    background: var(--color-surface-alt);
+  }
+
+  .calendar-day:not(:disabled):hover {
+    transform: scale(1.06);
+    box-shadow: var(--shadow-md);
+  }
+
+  .calendar-day.is-done:not(:disabled):hover {
+    background: var(--color-accent-dark);
+  }
+}
+
+/* Tap feedback for touch devices (no :hover there) — a light press-down,
+ * matching the hover scale-up above in spirit. */
+.calendar-day:not(:disabled):active {
+  transform: scale(0.94);
+}

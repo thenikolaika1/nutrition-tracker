@@ -1,0 +1,471 @@
+/* Hand-authored hero illustrations (js/illustrations.js) — colored via CSS
+ * so they follow the light/dark theme automatically, same as everything
+ * else in the app. Each screen's header illustration sits in a soft
+ * rounded frame that echoes .mountain-wrap's card treatment. */
+.illustration-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-alt);
+  box-shadow: var(--shadow-sm);
+}
+
+/* "Настройки" screen only — same green gradient .settings-row-icon and
+ * .day-pill.is-today already use, instead of the neutral background
+ * .illustration-frame's other user (Испытания) keeps. */
+.illustration-frame--accent {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+}
+
+.illustration {
+  width: 72px;
+  height: 72px;
+}
+
+/* Full-width photo banner (js/illustrations.js's achievementsBannerHtml())
+ * on the "Достижения" screen header — same rounded-corner language as
+ * .illustration-frame above and .media-card's shared card shell
+ * (components.css), but its own simpler wrapper: no crop/aspect-ratio
+ * forcing like .media-card's object-fit:cover, since the photo needs to
+ * stay whole (five medals in a row, cropping could lose one at an edge).
+ * width:100%; height:auto on the <img> keeps the source's own aspect
+ * ratio at any viewport width instead. Purely decorative — no click
+ * handler, no interactive states. */
+.achievements-banner {
+  display: block;
+  width: 100%;
+  margin: 0 auto var(--space-4);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.achievements-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Status ring (habit list, challenges, day pills) ---------- */
+.status-ring {
+  flex-shrink: 0;
+  display: block;
+}
+
+.status-ring-track {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 3;
+}
+
+.status-ring-fill {
+  fill: var(--color-accent);
+}
+
+.status-ring-check {
+  fill: none;
+  stroke: var(--color-accent-contrast);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.status-ring-dot {
+  fill: var(--color-border);
+}
+
+/* Partial-fill arc for an in-progress (not yet done) challenge — drawn
+ * over .status-ring-track via stroke-dasharray, see statusRing()'s `pct`
+ * parameter. */
+.status-ring-progress {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dasharray 240ms ease;
+}
+
+/* ---------- Challenge progress "donut" badge (challengeProgressBadge()) ----------
+ * An opaque light disc + ring, unlike .status-ring (which sits directly on
+ * whatever's behind it, fine for a small outline) — this one carries a
+ * percentage number, so it needs its own backing to stay legible over any
+ * part of a photo/illustration. */
+.challenge-progress-badge {
+  display: block;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25));
+}
+
+.challenge-progress-badge-bg {
+  fill: rgba(255, 255, 255, 0.92);
+}
+
+.challenge-progress-badge-bg--done {
+  fill: var(--color-accent);
+}
+
+.challenge-progress-badge-track {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 3;
+}
+
+.challenge-progress-badge-arc {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dasharray 240ms ease;
+}
+
+.challenge-progress-badge-text {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 800;
+  fill: var(--color-ink);
+}
+
+.challenge-progress-badge-check {
+  fill: none;
+  stroke: var(--color-accent-contrast);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.status-ring--locked .status-ring-track {
+  opacity: 0.5;
+}
+
+/* A completed *past* day (statusRing({ state: "done", muted: true }))
+ * — same green identity, paler fill so it reads as "done, but not
+ * today" rather than competing with a vivid "done today" ring. The
+ * check itself switches to the darker accent shade for contrast against
+ * the lighter fill (the default check color is a near-white contrast
+ * token, which would wash out against a pale fill instead of a solid
+ * one). */
+.status-ring--done.status-ring--muted .status-ring-fill {
+  fill: rgba(var(--color-accent-rgb), 0.35);
+}
+
+.status-ring--done.status-ring--muted .status-ring-check {
+  stroke: var(--color-accent-dark);
+}
+
+/* ---------- Medal (Испытания) ---------- */
+.illustration-ribbon-a,
+.illustration-ribbon-b {
+  fill: var(--color-accent);
+}
+
+.illustration-medal-disc {
+  fill: var(--stage-base);
+}
+
+.illustration-medal-ring {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3;
+}
+
+.illustration-medal-star {
+  fill: var(--color-ink);
+}
+
+/* ---------- Trophy (Достижения) ---------- */
+.illustration-trophy-handle {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.illustration-trophy-cup {
+  fill: var(--color-accent);
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.illustration-trophy-stem,
+.illustration-trophy-base {
+  fill: var(--color-ink);
+}
+
+.illustration-trophy-star {
+  fill: #ffffff;
+}
+
+/* ---------- Sprout (Привычки empty state) ---------- */
+.illustration-sprout-leaf-a,
+.illustration-sprout-leaf-b {
+  fill: var(--color-accent);
+}
+
+.illustration-sprout-stem {
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.illustration-sprout-pot {
+  fill: var(--color-ink);
+}
+
+.illustration-sprout-pot-rim {
+  stroke: var(--color-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* ---------- Gear (Настройки) ---------- */
+.illustration-gear-glyph {
+  fill: var(--color-accent-contrast);
+}
+
+/* ---------- Habit detail hero (js/illustrations.js heroXxx functions) ----------
+ * Two background rects (bg-a below, bg-b with a diagonal-cut clip on top)
+ * stand in for a gradient wash without needing an SVG <linearGradient>
+ * per theme — every hero shares the same two-tone treatment, themed by
+ * the motif shape alone (which is what actually carries the "this is a
+ * water/reading/sleep habit" meaning). --night swaps the wash to a dark
+ * ink tone for the sleep hero, the one intentionally "night-time" scene. */
+.habit-hero-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Real photo variant of the same frame (heroPhotoFrame()/categoryPhotoFrame()
+ * in illustrations.js) — sized/positioned identically to .habit-hero-svg by
+ * every container that uses it (.media-card, .popular-habit-card,
+ * .habit-hero), so a card doesn't need to know whether it got a photo or
+ * a drawn scene. height:118% crops off the bottom ~15% of the source photo
+ * — where the photo pack's own caption pill sits — inside the container's
+ * own overflow:hidden, so only the app's own scrim/title (drawn on top by
+ * the caller) ends up labeling the card.
+ *
+ * object-position's vertical value only has a visible effect on the wide
+ * .habit-card list-row banner (aspect-ratio 2.6/1) — `cover` scales a
+ * square source photo to fill that box by *width*, leaving real vertical
+ * slack for object-position to slide through. The taller .popular-habit-card
+ * (3/4) and .habit-hero (4/5) boxes scale by *height* instead, so cover
+ * already maps almost the whole photo (minus the 118%-cropped caption
+ * strip) onto them regardless of this value — nothing to tune there.
+ *
+ * On .habit-card, the visible window is a hard ~38.5% slice of the source
+ * photo's height no matter what this value is (fixed purely by the 2.6/1
+ * aspect ratio + a square source) — this value only controls *where* that
+ * slice sits, not how tall it is. Some photos frame their subject small
+ * within the square (progulka.png in particular — a person shown mostly
+ * full-body, head occupying a short vertical band) — bisected it directly
+ * by sweeping this value against the rendered card: the head is fully in
+ * frame through ~20%, then it's *entirely* gone by 24% (the window slides
+ * past the whole head in that narrow gap, not just clipping into it a
+ * little). 20% is the highest value with real margin on every photo in the
+ * set — tried 38% and separately 22% first, both cut into/through a face
+ * on at least one photo, so don't push this any higher without re-checking
+ * every photo, not just the ones that looked fine in isolation. */
+.habit-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 118%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+/* Per-photo micro-adjustments off the 20% default above — a few files read
+ * better with the .habit-card window nudged a little one way or the other.
+ * Matched by `data-photo` (set alongside `src` in heroPhotoFrame()/
+ * categoryPhotoFrame(), illustrations.js) rather than `src` itself or a new
+ * class — `src` isn't safe to match on here: the Artifact-preview bundler
+ * inlines every photo as a `data:` URI, which silently broke a
+ * `[src$="filename.png"]` version of this rule with no error (the base
+ * rule below just won every specificity fight instead), so this now keys
+ * off an attribute nothing ever rewrites. Applies wherever that exact file
+ * is used, preset or auto-detected category alike (meditaciya.png is also
+ * the mental_health category photo, otzhimaniya.png is also the sport
+ * category photo — intentional, one file means one crop everywhere it
+ * appears). Bisected against the rendered card each time, same as the 20%
+ * default — progulka.png keeps a full face up to 0% (pure top),
+ * otzhimaniya.png keeps one down to 50%, so both have far more room than
+ * the values below use; a first pass (14%/26%) turned out to read as too
+ * subtle a change, revised further in the same direction. */
+.habit-hero-photo[data-photo="meditaciya.png"] {
+  object-position: center 14%;
+}
+
+.habit-hero-photo[data-photo="progulka.png"] {
+  object-position: center 6%;
+}
+
+.habit-hero-photo[data-photo="otzhimaniya.png"] {
+  object-position: center 38%;
+}
+
+/* Real medal photo variant for challenge/achievement cards
+ * (medalHeroFrame() in illustrations.js) — same absolute-fill technique as
+ * .habit-hero-photo, but without its 118%/top offset: all 5 medal sources
+ * are already ≈16:9 with the medal itself well-centered on the canvas, so
+ * a single shared object-position: center covers cleanly into the card's
+ * wide ~2.2/1 box without cropping into the medal. */
+.challenge-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Real flame photo for the "Испытай себя!" header (medalHeaderPhoto() in
+ * illustrations.js) — fills the same 72×72 slot .illustration used to,
+ * inside the untouched 96×96 .illustration-frame. */
+.illustration-photo {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  display: block;
+}
+
+.illustration-photo--flame {
+  object-position: center;
+}
+
+.habit-hero-bg-a {
+  fill: var(--stage-base);
+}
+
+.habit-hero-bg-b {
+  fill: var(--color-accent);
+  clip-path: polygon(35% 0, 100% 0, 100% 100%, 60% 100%);
+  opacity: 0.55;
+}
+
+.habit-hero-svg--night .habit-hero-bg-a {
+  fill: var(--color-ink);
+}
+
+.habit-hero-svg--night .habit-hero-bg-b {
+  fill: var(--color-accent-dark);
+  opacity: 0.5;
+}
+
+.habit-hero-accent-soft {
+  fill: #ffffff;
+  opacity: 0.25;
+}
+
+.habit-hero-svg--night .habit-hero-accent-soft {
+  opacity: 0.12;
+}
+
+.habit-hero-motif {
+  fill: var(--color-ink);
+  opacity: 0.85;
+}
+
+.habit-hero-svg--night .habit-hero-motif {
+  fill: #ffffff;
+  opacity: 0.92;
+}
+
+.habit-hero-motif-shine,
+.habit-hero-motif-line {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.habit-hero-motif-leaf {
+  fill: var(--stage-base);
+}
+
+.habit-hero-dot {
+  fill: #ffffff;
+  opacity: 0.85;
+}
+
+.habit-hero-star {
+  fill: #ffffff;
+  opacity: 0.8;
+}
+
+.habit-hero-ground-shadow {
+  fill: var(--color-ink);
+  opacity: 0.12;
+}
+
+/* ---------- Figure parts (habit heroes + challenge climber scenes) ----------
+ * A small shared "vocabulary" of shapes so every detailed scene reads as
+ * the same illustration style: a face is always a light circle (works on
+ * both the day wash and the one night scene), hair/props are ink, and
+ * clothing/accents use the accent green — no new hues added to the
+ * palette, just more shapes composed from the same tokens. */
+.habit-hero-face {
+  fill: var(--stage-summit);
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+}
+
+.habit-hero-face-detail {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.habit-hero-hair {
+  fill: var(--color-ink);
+}
+
+.habit-hero-limb {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.habit-hero-svg--night .habit-hero-limb {
+  stroke: #ffffff;
+  opacity: 0.9;
+}
+
+.habit-hero-prop-accent {
+  fill: var(--color-accent);
+  opacity: 0.9;
+}
+
+.habit-hero-svg--night .habit-hero-prop-accent {
+  fill: var(--color-accent-dark);
+}
+
+.habit-hero-pupil {
+  fill: var(--color-ink);
+}
+
+.habit-hero-zzz {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+/* Grassy climb slope backing the challenge/achievement climber scenes —
+ * a mid-tone green distinct from both the wash rects behind it, so the
+ * "mountain" reads as its own landform rather than blending into the sky. */
+.habit-hero-slope {
+  fill: var(--stage-base-dark);
+}

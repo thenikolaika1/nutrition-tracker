@@ -1,0 +1,269 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden; /* the document itself never scrolls — only #view-container does */
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+a,
+a:visited {
+  color: inherit;
+  text-decoration: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* App-shell layout: a full-height flex column where only the middle
+ * (#view-container) scrolls — the tab bar at the bottom is a normal flow
+ * element, always on screen, never needing position:fixed (which breaks
+ * if any ancestor ever gets a transform/filter). */
+#app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-shell {
+  max-width: 480px;
+  margin: 0 auto;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+#view-container {
+  flex: 1 1 auto;
+  min-height: 0; /* required for a flex child to actually scroll instead of overflowing */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.view {
+  padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) var(--space-6) var(--space-4);
+}
+
+/* Plays once per actual navigation (tab switch, opening a habit's
+ * calendar) — app.js toggles .view-transition on #view-container only
+ * when the route really changed, not on every data-driven re-render of
+ * the screen already on display. Direct children of .view stagger in
+ * top-to-bottom (a fixed step per nth-child, capped after a handful of
+ * children so a long list doesn't turn into a slow cascade) rather than
+ * the whole screen fading in as one flat block. `backwards` fill-mode
+ * keeps each child at its "from" state during its own delay instead of
+ * flashing at full opacity before its turn. */
+#view-container.view-transition .view > * {
+  animation: view-fade-in 320ms ease-out backwards;
+}
+
+#view-container.view-transition .view > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+#view-container.view-transition .view > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+#view-container.view-transition .view > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+#view-container.view-transition .view > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+#view-container.view-transition .view > *:nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+
+@keyframes view-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view-container.view-transition .view > * {
+    animation: none;
+  }
+}
+
+.view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+  gap: var(--space-2);
+}
+
+/* Every screen's header (Испытания/Привычки/Прогресс/Достижения/
+ * Настройки — all five wrap their <h1> in .view-header, some additionally
+ * in their own .challenges-title/.habits-title div, which is now just a
+ * structural wrapper with no styling of its own) shares this same bold,
+ * light-to-saturated green gradient fill — the same accent tokens as
+ * .btn-primary/.fab (var(--color-accent) -> var(--color-accent-dark)), so
+ * every section header echoes the app's own green identity identically,
+ * not just Испытания/Привычки. Only existing palette tokens — no new
+ * colors. */
+.view-header h1 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--color-accent-dark); /* fallback if background-clip: text isn't supported */
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.mountain-month-subtitle {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.challenges-title .mountain-month-subtitle {
+  font-weight: 600;
+}
+
+/* ---------- "Прогресс" screen's month nav (mountainView.js) ---------- */
+.progress-month-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Deliberately not the same 22px gradient-text treatment as .view-header
+ * h1 just above it -- two stacked headline-weight gradients would compete
+ * for attention. A solid accent color at subtitle scale keeps "Прогресс"
+ * as the one big heading. */
+.progress-month-nav-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-accent-dark);
+}
+
+.progress-month-nav-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  color: var(--color-accent-dark);
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.progress-month-nav-btn:active {
+  transform: scale(0.9);
+}
+
+/* Reached the current month -- nothing further to browse forward to. */
+.progress-month-nav-btn:disabled {
+  opacity: 0.35;
+}
+
+.progress-month-nav-svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .progress-month-nav-btn:not(:disabled):hover {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: none;
+  border: none;
+  padding: var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-accent-dark);
+  border-radius: var(--radius-sm);
+  transition: background-color 180ms ease;
+}
+
+.back-button:active {
+  background: var(--color-surface-alt);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back-button:hover {
+    background: var(--color-surface-alt);
+  }
+}
+
+@media (min-width: 640px) {
+  body {
+    background: var(--color-surface-alt);
+  }
+
+  .app-shell {
+    box-shadow: var(--shadow-md);
+  }
+}

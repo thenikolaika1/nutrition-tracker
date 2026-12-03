@@ -1,0 +1,409 @@
+.mountain-wrap {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  /* Sky, not part of the SVG: a soft glow near the summit (radial, first
+   * layer so it sits on top) over a 3-stop gradient — mint/blue-green at
+   * the foot warming to a golden-peach haze near the top. */
+  background:
+    radial-gradient(ellipse 70% 35% at 50% 6%, var(--mountain-sky-glow), transparent 70%),
+    linear-gradient(to top, var(--mountain-sky-bottom), var(--mountain-sky-mid) 55%, var(--mountain-sky-top));
+}
+
+.mountain-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Gradient stop colors for #mountainBodyGradient/#treeGradient
+ * (js/mountainSvg.js) — kept in CSS rather than inlined on the <stop>
+ * elements, same convention as every other fill in this file. */
+.mountain-gradient-stop--grass {
+  stop-color: var(--mountain-base);
+}
+
+.mountain-gradient-stop--forest {
+  stop-color: var(--mountain-forest);
+}
+
+.mountain-gradient-stop--rock {
+  stop-color: var(--mountain-rocks);
+}
+
+.mountain-gradient-stop--snow-tint {
+  stop-color: var(--mountain-summit-dark);
+}
+
+.mountain-gradient-stop--snow {
+  stop-color: var(--mountain-summit);
+}
+
+.mountain-gradient-stop--tree-base {
+  stop-color: var(--mountain-forest-dark);
+}
+
+.mountain-gradient-stop--tree-tip {
+  stop-color: var(--mountain-forest);
+}
+
+/* The whole silhouette, one smooth fill (grass -> forest -> rock -> snow)
+ * instead of four flat stacked bands — no hard seams between zones. */
+.mountain-body {
+  fill: url(#mountainBodyGradient);
+}
+
+.mountain-tree {
+  fill: url(#treeGradient);
+}
+
+/* Gentle wind sway (js/mountainSvg.js wraps each tree's polygons in this
+ * class, with a per-tree animation-duration/-delay so the six trees don't
+ * swing in lockstep). fill-box + center bottom pivots each tree around its
+ * own base, without the caller having to compute/pass pixel coordinates
+ * for the rotation origin. */
+@keyframes tree-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+.mountain-tree-sway {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: tree-sway 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mountain-tree-sway {
+    animation: none;
+  }
+}
+
+/* Slow-drifting sky clouds (js/mountainSvg.js's cloudsMarkup()) — plain
+ * white at low opacity so they read as soft haze rather than solid
+ * shapes, blending into the warm sky gradient behind the SVG. Opacity is
+ * deliberately fixed, NOT dimmed for dark mode any more — the whole
+ * mountain illustration (sky, slopes, trees, trail, clouds, birds, fog,
+ * snow) now looks identical in both themes, per the request; only the
+ * chrome around it still adapts. */
+@keyframes cloud-drift {
+  0%,
+  100% {
+    transform: translateX(-6px);
+  }
+
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+.mountain-cloud {
+  fill: #ffffff;
+  opacity: 0.6;
+  animation: cloud-drift 28s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mountain-cloud {
+    animation: none;
+  }
+}
+
+/* Birds (js/mountainSvg.js's birdsMarkup()) — a minimal stroke-only
+ * silhouette drifting along one of two looping arcs (bird-fly-a/-b below),
+ * per-bird duration/delay (set inline, same deterministic idiom as every
+ * other decoration in this file) so three birds never move in lockstep.
+ * --mountain-ink (fixed, NOT the theme-flipping --color-ink) so the birds
+ * stay dark silhouettes against the always-pale sky in both themes, same
+ * as the rest of this illustration. */
+.mountain-bird {
+  fill: none;
+  stroke: var(--mountain-ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+@keyframes bird-fly-a {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  25% {
+    transform: translate(18px, -10px);
+  }
+
+  50% {
+    transform: translate(34px, 2px);
+  }
+
+  75% {
+    transform: translate(16px, 10px);
+  }
+}
+
+@keyframes bird-fly-b {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  30% {
+    transform: translate(-20px, -12px);
+  }
+
+  65% {
+    transform: translate(-8px, 6px);
+  }
+}
+
+.mountain-bird-fly {
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.mountain-bird-fly--a {
+  animation-name: bird-fly-a;
+}
+
+.mountain-bird-fly--b {
+  animation-name: bird-fly-b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mountain-bird-fly {
+    animation: none;
+  }
+}
+
+/* Fog (js/mountainSvg.js's fogMarkup()) — soft, low-opacity haze drifting
+ * over the rock zone, replacing the removed stone cairn. Same
+ * white-at-low-opacity approach as .mountain-cloud above (even dimmer, so
+ * it reads as a subtle veil rather than competing with the clouds
+ * themselves), and the same slower/wider drift than a cloud's -- fog is
+ * "heavier" and lazier than a cumulus cloud drifting by. */
+@keyframes fog-drift {
+  0%,
+  100% {
+    transform: translateX(-10px);
+  }
+
+  50% {
+    transform: translateX(10px);
+  }
+}
+
+.mountain-fog {
+  fill: #f5f7f6;
+  opacity: 0.22;
+  animation: fog-drift 46s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mountain-fog {
+    animation: none;
+  }
+}
+
+/* Grass tufts (js/mountainSvg.js's grassMarkup()) — scattered across the
+ * green zones only, deliberately keeping the rock/snow band completely
+ * clear of decoration. Faster/wider sway than the trees (grass reacts to
+ * wind quicker than a trunk does). */
+@keyframes grass-sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+.mountain-grass-sway {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: grass-sway 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mountain-grass-sway {
+    animation: none;
+  }
+}
+
+.mountain-grass {
+  fill: var(--mountain-base-dark);
+  opacity: 0.85;
+}
+
+.mountain-trail {
+  fill: none;
+  stroke: #fff8e6;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 11;
+  /* Noticeably paler than the walked portion below, so "done" vs "left to
+   * go" reads at a glance. */
+  opacity: 0.55;
+}
+
+/* The portion of the trail already walked — progress is shown purely by
+ * how far up this gold line reaches, with no separate character marker.
+ * Two stacked drop-shadows (a tight core + a wider soft halo) for a
+ * stronger, more visibly "glowing" gold than a single small blur gives. */
+.mountain-trail-walked {
+  fill: none;
+  stroke: #f7c948;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgba(247, 201, 72, 0.75)) drop-shadow(0 0 11px rgba(247, 201, 72, 0.4));
+}
+
+/* Only takes effect while the mountain screen stays mounted and gets
+ * patched in place (see patchMountainView in mountainView.js) — a real
+ * transition needs the same <path> node to persist across the update, so
+ * a fresh mount of the screen (fresh nodes) just snaps straight to the
+ * target `d` with no animation, which is fine. */
+.mountain-trail-walked,
+.mountain-trail {
+  transition: d 320ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mountain-trail-walked,
+  .mountain-trail {
+    transition: none;
+  }
+}
+
+.milestone {
+  opacity: 0.32;
+  filter: grayscale(1);
+  transition: opacity 0.3s ease;
+}
+
+.milestone.milestone--reached {
+  opacity: 1;
+  filter: none;
+}
+
+.milestone-icon {
+  font-size: 18px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.milestone-label {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--mountain-label-fill);
+  paint-order: stroke;
+  /* Fixed dark fill + fixed pale halo (--mountain-label-fill/-halo, NOT
+   * the theme-flipping --color-text/--color-bg) -- the mountain behind
+   * these labels is now always the light-mode sky/slopes regardless of
+   * theme, so the labels stay the same fixed pair that already reads
+   * clearly against it, instead of following the surrounding UI's theme. */
+  stroke: var(--mountain-label-halo);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  /* Extra soft shadow under the halo-stroked text itself — most
+   * milestones sit above the ridge line, over the sky rather than the
+   * mountain body, so the higher ones (near the now-warm peach summit
+   * sky) get an extra contrast cushion on top of the stroke. */
+  filter: drop-shadow(0 1px 1.5px rgba(12, 20, 15, 0.3));
+}
+
+.milestone-stem {
+  stroke: #fff8e6;
+  stroke-width: 2;
+  opacity: 0.85;
+}
+
+.milestone-dot {
+  fill: #fff8e6;
+  stroke: var(--mountain-forest-dark);
+  stroke-width: 1;
+}
+
+.summit-flagpole {
+  stroke: #6b7280;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.summit-flag {
+  fill: #d9463f;
+  stroke: #a8322c;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.milestone-label--success {
+  font-family: var(--font-display);
+  fill: #f2c14e;
+  font-weight: 700;
+  font-size: 12px;
+  text-anchor: end;
+  paint-order: stroke;
+  stroke: var(--mountain-label-halo);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1.5px rgba(12, 20, 15, 0.3));
+}
+
+@keyframes summit-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px rgba(242, 193, 78, 0.55));
+  }
+
+  50% {
+    filter: drop-shadow(0 0 9px rgba(242, 193, 78, 0.95)) drop-shadow(0 0 16px rgba(242, 193, 78, 0.5));
+  }
+}
+
+.milestone--summit.milestone--reached {
+  animation: summit-glow 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .milestone--summit.milestone--reached {
+    animation: none;
+  }
+}
+
+.mountain-progress-caption {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  background: rgba(255, 255, 255, 0.85);
+  color: #1f2d24;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mountain-progress-caption {
+    background: rgba(24, 34, 32, 0.85);
+    color: var(--color-text);
+  }
+}
+
+:root[data-theme="dark"] .mountain-progress-caption {
+  background: rgba(24, 34, 32, 0.85);
+  color: var(--color-text);
+}
