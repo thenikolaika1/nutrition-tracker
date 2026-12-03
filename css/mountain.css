@@ -105,7 +105,7 @@
 }
 
 .mountain-cloud {
-  fill: #ffffff;
+  fill: var(--mountain-cloud);
   opacity: 0.6;
   animation: cloud-drift 28s ease-in-out infinite;
 }
@@ -202,7 +202,7 @@
 }
 
 .mountain-fog {
-  fill: #f5f7f6;
+  fill: var(--mountain-fog);
   opacity: 0.22;
   animation: fog-drift 46s ease-in-out infinite;
 }
@@ -247,7 +247,7 @@
 
 .mountain-trail {
   fill: none;
-  stroke: #fff8e6;
+  stroke: var(--mountain-trail);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-dasharray: 2 11;
@@ -262,10 +262,10 @@
  * stronger, more visibly "glowing" gold than a single small blur gives. */
 .mountain-trail-walked {
   fill: none;
-  stroke: #f7c948;
+  stroke: var(--mountain-walked);
   stroke-width: 4.5;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(247, 201, 72, 0.75)) drop-shadow(0 0 11px rgba(247, 201, 72, 0.4));
+  filter: drop-shadow(0 0 4px rgba(var(--mountain-walked-rgb), 0.75)) drop-shadow(0 0 11px rgba(var(--mountain-walked-rgb), 0.4));
 }
 
 /* Only takes effect while the mountain screen stays mounted and gets
@@ -321,37 +321,37 @@
    * milestones sit above the ridge line, over the sky rather than the
    * mountain body, so the higher ones (near the now-warm peach summit
    * sky) get an extra contrast cushion on top of the stroke. */
-  filter: drop-shadow(0 1px 1.5px rgba(12, 20, 15, 0.3));
+  filter: drop-shadow(0 1px 1.5px var(--mountain-label-shadow));
 }
 
 .milestone-stem {
-  stroke: #fff8e6;
+  stroke: var(--mountain-trail);
   stroke-width: 2;
   opacity: 0.85;
 }
 
 .milestone-dot {
-  fill: #fff8e6;
+  fill: var(--mountain-trail);
   stroke: var(--mountain-forest-dark);
   stroke-width: 1;
 }
 
 .summit-flagpole {
-  stroke: #6b7280;
+  stroke: var(--mountain-flagpole);
   stroke-width: 2.5;
   stroke-linecap: round;
 }
 
 .summit-flag {
-  fill: #d9463f;
-  stroke: #a8322c;
+  fill: var(--mountain-flag);
+  stroke: var(--mountain-flag-dark);
   stroke-width: 1;
   stroke-linejoin: round;
 }
 
 .milestone-label--success {
   font-family: var(--font-display);
-  fill: #f2c14e;
+  fill: var(--mountain-success);
   font-weight: 700;
   font-size: 12px;
   text-anchor: end;
@@ -359,17 +359,17 @@
   stroke: var(--mountain-label-halo);
   stroke-width: 2px;
   stroke-linejoin: round;
-  filter: drop-shadow(0 1px 1.5px rgba(12, 20, 15, 0.3));
+  filter: drop-shadow(0 1px 1.5px var(--mountain-label-shadow));
 }
 
 @keyframes summit-glow {
   0%,
   100% {
-    filter: drop-shadow(0 0 2px rgba(242, 193, 78, 0.55));
+    filter: drop-shadow(0 0 2px rgba(var(--mountain-walked-rgb), 0.55));
   }
 
   50% {
-    filter: drop-shadow(0 0 9px rgba(242, 193, 78, 0.95)) drop-shadow(0 0 16px rgba(242, 193, 78, 0.5));
+    filter: drop-shadow(0 0 9px rgba(var(--mountain-walked-rgb), 0.95)) drop-shadow(0 0 16px rgba(var(--mountain-walked-rgb), 0.5));
   }
 }
 
@@ -387,23 +387,11 @@
   position: absolute;
   top: var(--space-3);
   left: var(--space-3);
-  background: rgba(255, 255, 255, 0.85);
-  color: #1f2d24;
+  background: var(--color-surface-overlay);
+  color: var(--color-text);
   font-weight: 700;
   font-size: 12px;
   padding: 6px 10px;
   border-radius: var(--radius-round);
   box-shadow: var(--shadow-sm);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .mountain-progress-caption {
-    background: rgba(24, 34, 32, 0.85);
-    color: var(--color-text);
-  }
-}
-
-:root[data-theme="dark"] .mountain-progress-caption {
-  background: rgba(24, 34, 32, 0.85);
-  color: var(--color-text);
 }

@@ -58,6 +58,14 @@
   color: var(--color-accent-dark);
 }
 
+/* Active tab: the icon sits on a soft pistachio→lavender pill (the logo). */
+.tab-item.is-active .tab-icon {
+  background: var(--gradient-brand-soft);
+  border-radius: var(--radius-round);
+  padding: 3px 14px;
+  margin: -3px 0;
+}
+
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
@@ -75,7 +83,7 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+  background: var(--gradient-accent);
   color: var(--color-accent-contrast);
 }
 
@@ -99,12 +107,9 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
-  /* Fixed white, not var(--color-accent-contrast) — that token flips to a
-   * near-black (#08130f) in the dark theme (meant for text on the lighter
-   * dark-theme accent green elsewhere, e.g. .btn-primary), which made the
-   * "+" nearly invisible against this button's gradient in dark mode. */
-  color: #ffffff;
+  background: var(--gradient-accent);
+  /* Text colour paired with the accent (white in light, dark ink in dark). */
+  color: var(--color-accent-contrast);
   font-size: 28px;
   line-height: 1; /* the "+" glyph's own line box otherwise pushes it a
     couple px off the flex-centered geometric center of the circle */
@@ -171,24 +176,24 @@
   position: absolute;
   inset: auto 0 0 0;
   padding: var(--space-3) var(--space-3) var(--space-2);
-  background: linear-gradient(to top, rgba(12, 23, 16, 0.82), rgba(12, 23, 16, 0));
-  color: #ffffff;
+  background: linear-gradient(to top, rgba(var(--color-scrim-rgb), 0.82), rgba(var(--color-scrim-rgb), 0));
+  color: var(--color-on-media);
 }
 
 .media-card-title {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 15px;
-  color: #ffffff;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+  color: var(--color-on-media);
+  text-shadow: 0 1px 6px rgba(var(--color-shadow-rgb), 0.3);
   line-height: 1.25;
 }
 
 .media-card-meta {
   font-size: 12px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  color: rgba(var(--color-on-media-rgb), 0.85);
+  text-shadow: 0 1px 4px rgba(var(--color-shadow-rgb), 0.25);
   margin-top: 2px;
 }
 
@@ -213,7 +218,7 @@
   height: 30px;
   border-radius: 50%;
   border: none;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(var(--color-on-media-rgb), 0.88);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -310,7 +315,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 25, 20, 0.45);
+  background: rgba(var(--color-scrim-rgb), 0.45);
   z-index: var(--z-modal-backdrop);
   display: flex;
   align-items: flex-end;
@@ -411,14 +416,14 @@
 
 /* Long-term achievements (openLongTermAchievementDetail()) have no medal
  * photo of their own to fill this box with — just their emoji, centered
- * on the app's usual accent gradient instead of the photo variant's plain
- * surface background. */
+ * on the soft logo gradient instead of the photo variant's plain surface
+ * background. */
 .achievement-detail-medal--icon {
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 40px;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+  background: var(--gradient-brand-soft);
 }
 
 .achievement-detail-meta {
@@ -461,7 +466,7 @@
 
 .check-toggle.is-done {
   border-color: var(--color-accent);
-  background: rgba(47, 158, 110, 0.12);
+  background: rgba(var(--color-accent-rgb), 0.12);
   color: var(--color-accent-dark);
 }
 
@@ -653,7 +658,7 @@
   font-size: 20px;
   font-weight: 700;
   color: var(--color-accent-dark); /* fallback for the rare browser without background-clip: text */
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+  background: var(--gradient-accent);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -845,13 +850,13 @@
 
 /* Long-term achievements (achievementsView.js's longTermTileHtml()) have
  * no CHALLENGE_POOL-style medal photo — just their own emoji, centered on
- * the app's usual accent gradient. */
+ * the soft logo gradient (pistachio → lavender). */
 .achievement-tile-medal--icon {
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 26px;
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+  background: var(--gradient-brand-soft);
 }
 
 .achievement-tile-body {
@@ -916,7 +921,7 @@
   }
 
   .btn-danger:hover {
-    background: rgba(217, 83, 79, 0.08);
+    background: rgba(var(--color-danger-rgb), 0.08);
   }
 
   .fab:hover {
@@ -1085,7 +1090,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(var(--color-on-media-rgb), 0.9);
   color: var(--color-accent-dark);
   font-weight: 700;
   font-size: 16px;
@@ -1099,7 +1104,7 @@
   position: absolute;
   inset: auto 0 0 0;
   padding: var(--space-4) var(--space-3) var(--space-2);
-  background: linear-gradient(to top, rgba(12, 23, 16, 0.82), rgba(12, 23, 16, 0));
+  background: linear-gradient(to top, rgba(var(--color-scrim-rgb), 0.82), rgba(var(--color-scrim-rgb), 0));
   text-align: left;
 }
 
@@ -1107,8 +1112,8 @@
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 700;
-  color: #ffffff;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+  color: var(--color-on-media);
+  text-shadow: 0 1px 6px rgba(var(--color-shadow-rgb), 0.3);
   line-height: 1.2;
 }
 
@@ -1181,7 +1186,7 @@
   gap: 6px;
   padding: 6px 11px;
   border-radius: var(--radius-round);
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(var(--color-on-media-rgb), 0.94);
   box-shadow: var(--shadow-sm);
   font-size: 12px;
   font-weight: 800;
@@ -1193,7 +1198,7 @@
    * to near-white in dark mode, which made the label nearly invisible
    * against this same white pill. --standalone below still uses
    * --color-ink, correctly, since its own background flips with it too. */
-  color: #0c1710;
+  color: var(--color-ink-fixed);
 }
 
 .challenge-difficulty-dot {
@@ -1259,7 +1264,7 @@
 }
 
 .settings-row-danger {
-  border-color: rgba(217, 83, 79, 0.35);
+  border-color: rgba(var(--color-danger-rgb), 0.35);
 }
 
 /* "Удалённые привычки" rows (js/views/settingsView.js) — icon+label on
@@ -1293,9 +1298,9 @@
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  color: #ffffff;
+  background: var(--gradient-accent);
+  box-shadow: inset 0 1px 0 rgba(var(--color-on-media-rgb), 0.35);
+  color: var(--color-accent-contrast);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1407,7 +1412,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--color-knob);
   box-shadow: var(--shadow-sm);
   transition: transform 180ms ease;
 }

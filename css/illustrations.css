@@ -18,7 +18,7 @@
  * .day-pill.is-today already use, instead of the neutral background
  * .illustration-frame's other user (Испытания) keeps. */
 .illustration-frame--accent {
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+  background: var(--gradient-accent);
 }
 
 .illustration {
@@ -96,11 +96,15 @@
  * part of a photo/illustration. */
 .challenge-progress-badge {
   display: block;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25));
+  filter: drop-shadow(0 1px 3px rgba(var(--color-shadow-rgb), 0.25));
 }
 
+/* Theme surface (not fixed white): the percentage uses the theme's ink and
+ * the arc the theme's accent, so the disc must flip with them — a fixed
+ * white disc left the light dark-theme ink invisible. */
 .challenge-progress-badge-bg {
-  fill: rgba(255, 255, 255, 0.92);
+  fill: var(--color-surface);
+  fill-opacity: 0.94;
 }
 
 .challenge-progress-badge-bg--done {
@@ -196,7 +200,7 @@
 }
 
 .illustration-trophy-star {
-  fill: #ffffff;
+  fill: var(--illustration-light);
 }
 
 /* ---------- Sprout (Привычки empty state) ---------- */
@@ -359,7 +363,7 @@
 }
 
 .habit-hero-accent-soft {
-  fill: #ffffff;
+  fill: var(--illustration-light);
   opacity: 0.25;
 }
 
@@ -373,14 +377,14 @@
 }
 
 .habit-hero-svg--night .habit-hero-motif {
-  fill: #ffffff;
+  fill: var(--illustration-light);
   opacity: 0.92;
 }
 
 .habit-hero-motif-shine,
 .habit-hero-motif-line {
   fill: none;
-  stroke: #ffffff;
+  stroke: var(--illustration-light);
   stroke-width: 3;
   stroke-linecap: round;
   opacity: 0.6;
@@ -391,12 +395,12 @@
 }
 
 .habit-hero-dot {
-  fill: #ffffff;
+  fill: var(--illustration-light);
   opacity: 0.85;
 }
 
 .habit-hero-star {
-  fill: #ffffff;
+  fill: var(--illustration-light);
   opacity: 0.8;
 }
 
@@ -437,7 +441,7 @@
 }
 
 .habit-hero-svg--night .habit-hero-limb {
-  stroke: #ffffff;
+  stroke: var(--illustration-light);
   opacity: 0.9;
 }
 
@@ -456,7 +460,7 @@
 
 .habit-hero-zzz {
   fill: none;
-  stroke: #ffffff;
+  stroke: var(--illustration-light);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;

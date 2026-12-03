@@ -18,12 +18,12 @@ import { renderSectionSwitch } from "../components/sectionSwitch.js";
 const TIME_OF_DAY_SHORT = { morning: "Утро", day: "День", evening: "Вечер", any: "Любое" };
 
 const POPULAR_HABITS = [
-  { name: "Пить воду", type: "boolean", icon: "💧", color: "#3a7bd5" },
-  { name: "Читать", type: "boolean", icon: "📚", color: "#7a5cd6" },
-  { name: "Медитация", type: "boolean", icon: "🧘", color: "#2aa7a0" },
-  { name: "Отжимания", type: "numeric", icon: "💪", color: "#c94f4f", unit: "раз" },
-  { name: "Сон 8 часов", type: "boolean", icon: "🛌", color: "#2f9e6e" },
-  { name: "Прогулка", type: "numeric", icon: "🏃", color: "#d9822b", unit: "км" },
+  { name: "Пить воду", type: "boolean", icon: "💧", color: "#61b2e1" },
+  { name: "Читать", type: "boolean", icon: "📚", color: "#9a8fe0" },
+  { name: "Медитация", type: "boolean", icon: "🧘", color: "#5fb5a8" },
+  { name: "Отжимания", type: "numeric", icon: "💪", color: "#c9707e", unit: "раз" },
+  { name: "Сон 8 часов", type: "boolean", icon: "🛌", color: "#7fa83f" },
+  { name: "Прогулка", type: "numeric", icon: "🏃", color: "#e0a85a", unit: "км" },
 ];
 
 export function renderHabitsView(container) {

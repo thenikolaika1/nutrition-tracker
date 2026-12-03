@@ -13,6 +13,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   background: var(--color-bg);
+  background: var(--app-background);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   overflow: hidden; /* the document itself never scrolls — only #view-container does */
@@ -75,7 +76,7 @@ a:visited {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg);
+  background: var(--app-background);
   position: relative;
   overflow: hidden;
 }
@@ -164,11 +165,11 @@ a:visited {
   font-size: 22px;
   font-weight: 800;
   color: var(--color-accent-dark); /* fallback if background-clip: text isn't supported */
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+  background: var(--gradient-accent);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  text-shadow: 0 1px 3px rgba(var(--color-shadow-rgb), 0.12);
 }
 
 .mountain-month-subtitle {

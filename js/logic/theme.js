@@ -10,4 +10,14 @@ export function applyTheme(state) {
   } else {
     delete document.documentElement.dataset.theme;
   }
+  syncThemeColor();
+}
+
+// The browser/system bar colour follows the active theme's --color-bg, so
+// it is defined in exactly one place (css/variables.css).
+function syncThemeColor() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta || typeof getComputedStyle !== "function") return;
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--color-bg").trim();
+  if (bg && meta.getAttribute("content") !== bg) meta.setAttribute("content", bg);
 }

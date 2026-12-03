@@ -19,11 +19,9 @@ import { todayParts, monthKey } from "../logic/dateUtils.js";
 
 const AUTO_DISMISS_MS = 6000;
 const CONFETTI_COUNT = 56;
-// Existing palette tokens only — "green-gold" without a single new hex
-// value: the app's usual accent green/dark-green, --color-warning (a warm
-// amber/gold, already used for the "medium difficulty" dot elsewhere) and
-// white for sparkle.
-const CONFETTI_COLORS = ["var(--color-accent)", "var(--color-accent-dark)", "var(--color-warning)", "#ffffff"];
+// Palette tokens only (css/variables.css): the logo's pistachio, lavender,
+// sky blue and white, plus the celebration gold.
+const CONFETTI_COLORS = ["var(--brand-pistachio)", "var(--brand-lavender)", "var(--brand-sky)", "var(--color-gold)", "var(--brand-white)"];
 
 // Guards against a second overlay stacking on top of itself — belt and
 // suspenders alongside the persisted monthKey check below, which is what

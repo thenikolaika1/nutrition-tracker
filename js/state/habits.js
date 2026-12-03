@@ -249,7 +249,10 @@ export function deleteHabitPermanently(id) {
   saveState(state);
 }
 
-export const PALETTE = ["#2f9e6e", "#3a7bd5", "#d9822b", "#c1447e", "#7a5cd6", "#2aa7a0", "#c94f4f"];
+// Default colours for NEW habits — tones of the logo (pistachio, sky blue,
+// lavender) plus soft companions. Colours already saved on existing habits
+// are user data and are never rewritten.
+export const PALETTE = ["#7fa83f", "#61b2e1", "#9a8fe0", "#d98ca8", "#e0a85a", "#5fb5a8", "#c9707e"];
 
 function pickColor(index) {
   return PALETTE[index % PALETTE.length];

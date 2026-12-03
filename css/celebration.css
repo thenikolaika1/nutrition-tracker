@@ -17,7 +17,7 @@
   z-index: var(--z-celebration);
   pointer-events: auto;
   overflow: hidden;
-  background: rgba(15, 25, 20, 0.7);
+  background: rgba(var(--color-scrim-rgb), 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -81,7 +81,7 @@
   font-family: var(--font-display);
   font-size: 28px;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--color-on-media);
   line-height: 1.2;
   margin-bottom: var(--space-3);
 }
@@ -89,7 +89,7 @@
 .summit-celebration-subtitle {
   font-size: 15px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(var(--color-on-media-rgb), 0.9);
   line-height: 1.5;
   max-width: 300px;
   margin-bottom: var(--space-5);
@@ -106,8 +106,8 @@
   padding: 14px 32px;
   font-size: 16px;
   font-weight: 700;
-  color: #3a2a05;
-  background: linear-gradient(135deg, #f0c94a, var(--color-warning));
+  color: var(--color-gold-contrast);
+  background: linear-gradient(135deg, var(--color-gold), var(--color-gold-dark));
   box-shadow: var(--shadow-md);
   transition: transform 180ms ease;
 }

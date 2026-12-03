@@ -17,8 +17,8 @@
 }
 
 /* ---------- Welcome screen ---------- */
-/* Same accent gradient .btn-primary/.fab/.settings-row-icon already use
- * elsewhere, at full-bleed scale, for a "big adventure" opening moment. */
+/* The logo's three hues (lavender → sky → pistachio), deepened for white
+ * text, at full-bleed scale for the opening moment. */
 .onboarding-welcome {
   position: fixed;
   inset: 0;
@@ -30,7 +30,7 @@
   justify-content: center;
   text-align: center;
   padding: var(--space-6) var(--space-5);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));
+  background: var(--gradient-hero);
 }
 
 .onboarding-welcome-emoji {
@@ -42,7 +42,7 @@
   font-family: var(--font-display);
   font-size: 30px;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--color-on-media);
   line-height: 1.2;
   max-width: 320px;
   margin-bottom: var(--space-3);
@@ -51,7 +51,7 @@
 .onboarding-welcome-subtitle {
   font-size: 15px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(var(--color-on-media-rgb), 0.9);
   line-height: 1.5;
   max-width: 320px;
   margin-bottom: var(--space-6);
@@ -66,8 +66,8 @@
   padding: 14px 28px;
   font-size: 16px;
   font-weight: 700;
-  color: var(--color-accent-dark);
-  background: #ffffff;
+  color: var(--brand-lavender-deep); /* fixed: the pill is always white */
+  background: var(--color-on-media);
   box-shadow: var(--shadow-md);
   margin-bottom: var(--space-4);
   transition: transform 180ms ease;
@@ -89,13 +89,13 @@
   padding: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(var(--color-on-media-rgb), 0.8);
 }
 
 /* ---------- Spotlight (tab bar, phase 2) ---------- */
 .onboarding-scrim-band {
   position: fixed;
-  background: rgba(15, 25, 20, 0.55);
+  background: rgba(var(--color-scrim-rgb), 0.55);
   z-index: var(--z-onboarding);
   pointer-events: auto;
   transition: top 220ms ease, left 220ms ease, width 220ms ease, height 220ms ease;
@@ -140,8 +140,8 @@
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 700;
-  color: #ffffff;
-  background: rgba(15, 25, 20, 0.55);
+  color: var(--color-on-media);
+  background: rgba(var(--color-scrim-rgb), 0.55);
   box-shadow: var(--shadow-sm);
   transition: transform 180ms ease, background-color 180ms ease;
 }
@@ -152,7 +152,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .onboarding-skip-btn:hover {
-    background: rgba(15, 25, 20, 0.72);
+    background: rgba(var(--color-scrim-rgb), 0.72);
   }
 }
 
@@ -160,7 +160,7 @@
 .onboarding-completion-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 25, 20, 0.55);
+  background: rgba(var(--color-scrim-rgb), 0.55);
   z-index: var(--z-onboarding);
   pointer-events: auto;
 }
@@ -187,14 +187,14 @@
   font-family: var(--font-display);
   font-size: 26px;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--color-on-media);
   margin-bottom: var(--space-3);
 }
 
 .onboarding-completion-text {
   font-size: 15px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--color-on-media);
   line-height: 1.5;
   max-width: 320px;
   margin-bottom: var(--space-3);
@@ -202,7 +202,7 @@
 
 .onboarding-completion-hint {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(var(--color-on-media-rgb), 0.75);
   line-height: 1.4;
   max-width: 300px;
   margin-bottom: var(--space-5);

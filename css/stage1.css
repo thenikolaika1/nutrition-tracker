@@ -177,6 +177,36 @@
   opacity: 0.72;
 }
 
+/* ---------- Pause mode: lavender ---------- */
+.today-group[data-group="paused"] .today-group-title {
+  color: var(--color-secondary);
+}
+
+.today-group[data-group="paused"] .today-item {
+  background: var(--color-secondary-soft);
+  border-color: rgba(var(--color-secondary-rgb), 0.3);
+  opacity: 1;
+}
+
+.today-group[data-group="paused"] .today-check,
+.today-group[data-group="paused"] .today-item-avatar {
+  border-color: var(--color-secondary);
+  color: var(--color-secondary);
+}
+
+.today-group[data-group="paused"] .today-item-avatar-icon {
+  stroke: var(--color-secondary);
+}
+
+.today-group[data-group="paused"] .today-item.is-done .today-check {
+  background: var(--color-secondary);
+  color: var(--color-accent-contrast);
+}
+
+.today-group[data-group="paused"] .today-item-streak {
+  color: var(--color-secondary);
+}
+
 .today-item-norm {
   font-size: 12px;
   font-weight: 700;
@@ -240,10 +270,11 @@
 }
 
 /* ---------- Calendars: paused / off-schedule days ---------- */
+/* Pause / rest days wear the logo's lavender (the "pause mode" colour). */
 .calendar-day.is-rest:not(.is-today):not(.is-done) {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--color-border);
-  color: var(--color-text-muted);
+  background: var(--color-secondary-soft);
+  box-shadow: inset 0 0 0 1px rgba(var(--color-secondary-rgb), 0.35);
+  color: var(--color-secondary);
 }
 
 .day-pill.is-rest:not(.is-done) .day-pill-body {
@@ -256,8 +287,8 @@
   margin-left: auto;
   padding: 5px 12px;
   border-radius: var(--radius-round);
-  background: var(--color-surface-alt);
-  color: var(--color-accent-dark);
+  background: var(--color-info-soft);
+  color: var(--color-info);
   font-weight: 700;
   font-size: 13px;
   text-decoration: none;
@@ -294,7 +325,7 @@
 }
 
 .year-month.is-summit {
-  box-shadow: 0 0 0 2px rgba(247, 201, 72, 0.6);
+  box-shadow: 0 0 0 2px rgba(var(--color-gold-rgb), 0.6);
 }
 
 .year-month.is-future {
@@ -326,7 +357,7 @@
 
 .mini-mountain-trail {
   fill: none;
-  stroke: #fff8e6;
+  stroke: var(--mountain-trail);
   stroke-width: 6;
   stroke-dasharray: 4 14;
   stroke-linecap: round;
@@ -335,14 +366,14 @@
 
 .mini-mountain-walked {
   fill: none;
-  stroke: #f7c948;
+  stroke: var(--mountain-walked);
   stroke-width: 20;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .mini-mountain-flag {
-  fill: #f7c948;
+  fill: var(--mountain-walked);
 }
 
 .mini-mountain.is-future .mini-mountain-body,
@@ -431,7 +462,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-dark));
+  background: var(--gradient-progress);
 }
 
 .goal-more {
@@ -480,13 +511,26 @@
   box-shadow: none;
 }
 
+/* Events wear the logo's sky blue. */
+.event-card .goal-check {
+  border-color: var(--color-info);
+}
+
+.event-card .goal-check:hover {
+  background: var(--color-info-soft);
+}
+
+.event-card.is-overdue .goal-check {
+  border-color: var(--color-danger);
+}
+
 .event-card.is-overdue .event-when {
   color: var(--color-danger);
   font-weight: 700;
 }
 
 .event-card.is-today .event-when {
-  color: var(--color-accent-dark);
+  color: var(--color-info);
   font-weight: 700;
 }
 
