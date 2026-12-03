@@ -14,11 +14,11 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* "Настройки" screen only — same green gradient .settings-row-icon and
- * .day-pill.is-today already use, instead of the neutral background
- * .illustration-frame's other user (Испытания) keeps. */
+/* "Настройки" screen only — the same soft logo tint as .settings-row-icon,
+ * instead of the neutral background .illustration-frame's other user
+ * (Испытания) keeps. */
 .illustration-frame--accent {
-  background: var(--gradient-accent);
+  background: var(--gradient-brand-soft);
 }
 
 .illustration {
@@ -227,7 +227,7 @@
 
 /* ---------- Gear (Настройки) ---------- */
 .illustration-gear-glyph {
-  fill: var(--color-accent-contrast);
+  fill: var(--color-success);
 }
 
 /* ---------- Habit detail hero (js/illustrations.js heroXxx functions) ----------

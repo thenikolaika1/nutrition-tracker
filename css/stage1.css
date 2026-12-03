@@ -253,9 +253,9 @@
 }
 
 .quick-btn-plus {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-contrast);
+  background: var(--gradient-success);
+  border-color: transparent;
+  color: var(--color-success-contrast);
 }
 
 /* Narrow phones: the stepper drops onto its own line under the name. */
