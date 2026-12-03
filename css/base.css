@@ -81,6 +81,13 @@ a:visited {
   overflow: hidden;
 }
 
+/* Wide screens: the phone-width app column floats on the airy backdrop. */
+@media (min-width: 560px) {
+  .app-shell {
+    box-shadow: 0 0 0 1px var(--color-border), 0 24px 80px rgba(var(--color-shadow-rgb), 0.1);
+  }
+}
+
 #view-container {
   flex: 1 1 auto;
   min-height: 0; /* required for a flex child to actually scroll instead of overflowing */
@@ -162,14 +169,15 @@ a:visited {
  * colors. */
 .view-header h1 {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 800;
-  color: var(--color-accent-dark); /* fallback if background-clip: text isn't supported */
-  background: var(--gradient-accent);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--color-text); /* fallback if background-clip: text isn't supported */
+  background: var(--gradient-heading);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 1px 3px rgba(var(--color-shadow-rgb), 0.12);
 }
 
 .mountain-month-subtitle {

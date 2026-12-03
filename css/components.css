@@ -8,8 +8,12 @@
   z-index: var(--z-tabbar);
   display: flex;
   justify-content: center;
-  background: var(--color-surface);
+  /* Frosted glass over the airy background. */
+  background: var(--color-surface-overlay);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
   border-top: 1px solid var(--color-border);
+  box-shadow: 0 -8px 28px rgba(var(--color-shadow-rgb), 0.06);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -33,6 +37,7 @@
   color: var(--color-text-muted);
   font-size: 10px;
   font-weight: 600;
+  letter-spacing: 0.01em;
   padding: var(--space-2) 2px;
   transition: color 150ms ease, transform 150ms ease;
 }
@@ -56,14 +61,20 @@
 
 .tab-item.is-active {
   color: var(--color-accent-dark);
+  font-weight: 700;
 }
 
 /* Active tab: the icon sits on a soft pistachio→lavender pill (the logo). */
-.tab-item.is-active .tab-icon {
-  background: var(--gradient-brand-soft);
+/* Active tab: the icon sits on a soft lavender pill. */
+.tab-item .tab-icon {
   border-radius: var(--radius-round);
-  padding: 3px 14px;
-  margin: -3px 0;
+  padding: 4px 16px;
+  margin: -4px 0 -2px;
+  transition: background-color 180ms ease;
+}
+
+.tab-item.is-active .tab-icon {
+  background: var(--color-accent-soft);
 }
 
 /* ---------- Buttons ---------- */
@@ -73,10 +84,12 @@
   justify-content: center;
   gap: var(--space-2);
   border: none;
-  border-radius: var(--radius-md);
-  padding: 12px 18px;
-  font-weight: 600;
+  /* Near-pill on a single line, a soft rounded rectangle if a label wraps. */
+  border-radius: var(--radius-lg);
+  padding: 13px 20px;
+  font-weight: 700;
   font-size: 15px;
+  letter-spacing: 0.01em;
   background: var(--color-surface-alt);
   color: var(--color-text);
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
@@ -85,6 +98,7 @@
 .btn-primary {
   background: var(--gradient-accent);
   color: var(--color-accent-contrast);
+  box-shadow: var(--shadow-accent);
 }
 
 .btn-primary:active {
@@ -114,7 +128,7 @@
   line-height: 1; /* the "+" glyph's own line box otherwise pushes it a
     couple px off the flex-centered geometric center of the circle */
   border: none;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-accent), var(--shadow-md);
   z-index: var(--z-tabbar);
   display: flex;
   align-items: center;
@@ -256,7 +270,7 @@
 .field label {
   display: block;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-muted);
   margin-bottom: var(--space-2);
 }
@@ -265,11 +279,12 @@
 .field input[type="number"],
 .field textarea {
   width: 100%;
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-surface-alt);
   color: var(--color-text);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .field textarea {
@@ -281,14 +296,15 @@
 
 .field input:focus,
 .field textarea:focus {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px rgba(var(--color-accent-rgb), 0.16);
 }
 
 .segmented {
   display: flex;
   background: var(--color-surface-alt);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-round);
   padding: 4px;
   gap: 4px;
 }
@@ -297,12 +313,12 @@
   flex: 1;
   background: none;
   border: none;
-  border-radius: calc(var(--radius-sm) - 2px);
+  border-radius: var(--radius-round);
   padding: 10px 8px;
   font-weight: 600;
   font-size: 14px;
   color: var(--color-text-muted);
-  transition: color 180ms ease;
+  transition: color 180ms ease, background-color 180ms ease;
 }
 
 .segmented button.is-active {
@@ -315,7 +331,9 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(var(--color-scrim-rgb), 0.45);
+  background: rgba(var(--color-scrim-rgb), 0.4);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
   z-index: var(--z-modal-backdrop);
   display: flex;
   align-items: flex-end;
@@ -332,8 +350,9 @@
   background: var(--color-surface);
   width: 100%;
   max-width: 480px;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  padding: var(--space-4) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  padding: var(--space-5) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 40px rgba(var(--color-shadow-rgb), 0.16);
   z-index: var(--z-modal);
   max-height: 88vh;
   overflow-y: auto;
@@ -367,8 +386,10 @@
 }
 
 .modal-header h2 {
-  font-size: 18px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .modal-close {
@@ -465,9 +486,9 @@
 }
 
 .check-toggle.is-done {
-  border-color: var(--color-accent);
-  background: rgba(var(--color-accent-rgb), 0.12);
-  color: var(--color-accent-dark);
+  border-color: var(--color-success-mark);
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 
 .check-toggle .check-mark {
@@ -631,10 +652,12 @@
 
 /* ---------- Section heading ---------- */
 .section-heading {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  margin: var(--space-5) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  margin: var(--space-6) 0 var(--space-3);
 }
 
 /* ---------- Stats row (mountain view) ---------- */
@@ -648,15 +671,17 @@
   flex: 1;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-2);
   text-align: center;
+  box-shadow: var(--shadow-sm);
 }
 
 .stat-pill .stat-value {
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--color-accent-dark); /* fallback for the rare browser without background-clip: text */
   background: var(--gradient-accent);
   -webkit-background-clip: text;
@@ -665,11 +690,12 @@
 }
 
 .stat-pill .stat-label {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--color-text-muted);
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.07em;
+  margin-top: 2px;
 }
 
 /* ---------- Today checklist ---------- */
@@ -688,16 +714,23 @@
   gap: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  box-shadow: var(--shadow-sm);
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+/* A done habit's card takes a whisper of pistachio. */
+.today-item.is-done {
+  background: linear-gradient(135deg, var(--color-surface) 40%, var(--color-success-soft));
 }
 
 .today-check {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 2px solid var(--color-accent); /* was var(--color-border) — an unchecked ring stayed neutral gray, reading as disconnected from the app's green identity */
-  background: var(--color-surface-alt);
+  border: 2px solid rgba(var(--color-accent-rgb), 0.45);
+  background: var(--color-surface);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -708,9 +741,9 @@
 }
 
 .today-item.is-done .today-check {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
+  border-color: transparent;
+  background: var(--gradient-success);
+  color: var(--color-success-contrast);
 }
 
 /* Plays once, only on the check that just transitioned to "done" — see the
@@ -1013,8 +1046,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-surface-alt);
-  border: 2px solid var(--color-accent);
+  background: var(--color-accent-soft);
+  border: none;
 }
 
 .today-item-avatar-icon {
@@ -1154,7 +1187,7 @@
 
 .unit-picker-item.is-active {
   border-color: var(--color-accent);
-  background: var(--color-surface);
+  background: var(--color-accent-soft);
   color: var(--color-accent-dark);
 }
 
@@ -1170,7 +1203,7 @@
 }
 
 .challenge-card.is-done {
-  box-shadow: var(--shadow-sm), 0 0 0 3px var(--color-accent);
+  box-shadow: var(--shadow-sm), 0 0 0 3px var(--color-success-mark);
 }
 
 /* Difficulty badge (colored dot + label) — an opaque corner badge overlaid

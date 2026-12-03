@@ -3,9 +3,10 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border);
   /* Sky, not part of the SVG: a soft glow near the summit (radial, first
-   * layer so it sits on top) over a 3-stop gradient — mint/blue-green at
-   * the foot warming to a golden-peach haze near the top. */
+   * layer so it sits on top) over a 3-stop gradient — pistachio mist at the
+   * foot rising into lavender near the top. */
   background:
     radial-gradient(ellipse 70% 35% at 50% 6%, var(--mountain-sky-glow), transparent 70%),
     linear-gradient(to top, var(--mountain-sky-bottom), var(--mountain-sky-mid) 55%, var(--mountain-sky-top));

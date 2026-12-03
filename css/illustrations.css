@@ -63,12 +63,12 @@
 }
 
 .status-ring-fill {
-  fill: var(--color-accent);
+  fill: var(--color-success-fill);
 }
 
 .status-ring-check {
   fill: none;
-  stroke: var(--color-accent-contrast);
+  stroke: var(--color-success-contrast);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -83,7 +83,7 @@
  * parameter. */
 .status-ring-progress {
   fill: none;
-  stroke: var(--color-accent);
+  stroke: var(--color-success-mark);
   stroke-width: 3;
   stroke-linecap: round;
   transition: stroke-dasharray 240ms ease;
@@ -108,7 +108,7 @@
 }
 
 .challenge-progress-badge-bg--done {
-  fill: var(--color-accent);
+  fill: var(--color-success-fill);
 }
 
 .challenge-progress-badge-track {
@@ -134,7 +134,7 @@
 
 .challenge-progress-badge-check {
   fill: none;
-  stroke: var(--color-accent-contrast);
+  stroke: var(--color-success-contrast);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -152,11 +152,11 @@
  * token, which would wash out against a pale fill instead of a solid
  * one). */
 .status-ring--done.status-ring--muted .status-ring-fill {
-  fill: rgba(var(--color-accent-rgb), 0.35);
+  fill: rgba(var(--color-success-rgb), 0.28);
 }
 
 .status-ring--done.status-ring--muted .status-ring-check {
-  stroke: var(--color-accent-dark);
+  stroke: var(--color-success);
 }
 
 /* ---------- Medal (Испытания) ---------- */

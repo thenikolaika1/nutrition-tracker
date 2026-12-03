@@ -288,7 +288,7 @@
 
 .calendar-day-ring-progress {
   fill: none;
-  stroke: var(--color-accent);
+  stroke: var(--color-success-mark);
   stroke-width: 2;
   stroke-linecap: round;
   transition: stroke-dasharray 240ms ease;
@@ -322,20 +322,25 @@
   box-shadow: inset 0 0 0 2px var(--color-accent-dark), var(--shadow-md);
 }
 
+/* Done = success = pistachio (today stays lavender, see .is-today). */
 .calendar-day.is-done {
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
+  background: var(--gradient-success);
+  color: var(--color-success-contrast);
+}
+
+.calendar-day.is-today.is-done {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent);
 }
 
 /* On a solid accent background the default green ring would vanish —
  * recolor it to the same contrast token already used for the day number. */
 .calendar-day.is-done .calendar-day-ring-track {
-  stroke: var(--color-accent-contrast);
+  stroke: var(--color-success-contrast);
   opacity: 0.3;
 }
 
 .calendar-day.is-done .calendar-day-ring-progress {
-  stroke: var(--color-accent-contrast);
+  stroke: var(--color-success-contrast);
   opacity: 0.9;
 }
 

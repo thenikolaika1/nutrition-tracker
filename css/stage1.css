@@ -199,8 +199,9 @@
 }
 
 .today-group[data-group="paused"] .today-item.is-done .today-check {
-  background: var(--color-secondary);
-  color: var(--color-accent-contrast);
+  border-color: transparent;
+  background: var(--gradient-success);
+  color: var(--color-success-contrast);
 }
 
 .today-group[data-group="paused"] .today-item-streak {
@@ -210,7 +211,12 @@
 .today-item-norm {
   font-size: 12px;
   font-weight: 700;
-  color: var(--color-accent-dark);
+  color: var(--color-accent);
+}
+
+/* Norm reached: the figure turns pistachio, like every other success. */
+.today-item.is-done .today-item-norm {
+  color: var(--color-success);
 }
 
 .quick-stepper {
@@ -421,12 +427,13 @@
 }
 
 .goal-card.is-done .goal-title {
-  color: var(--color-accent-dark);
+  color: var(--color-success);
 }
 
 .goal-card.is-done .goal-check {
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
+  border-color: transparent;
+  background: var(--gradient-success);
+  color: var(--color-success-contrast);
 }
 
 .goal-status {
@@ -446,8 +453,9 @@
 }
 
 .goal-card.is-done .goal-status {
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
+  border-color: transparent;
+  background: var(--gradient-success);
+  color: var(--color-success-contrast);
 }
 
 .goal-bar {
