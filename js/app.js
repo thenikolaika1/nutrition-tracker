@@ -1,4 +1,4 @@
-import { subscribe, loadState, onSaveError, requestPersistentStorage } from "./state/storage.js";
+import { subscribe, loadState, onSaveError, requestPersistentStorage, getStorageProblem } from "./state/storage.js";
 import { renderTabBar } from "./components/tabBar.js";
 import { renderMountainView } from "./views/mountainView.js";
 import { renderHabitsView } from "./views/habitsView.js";
@@ -11,6 +11,7 @@ import { startOnboarding, onOnboardingTick } from "./components/onboarding.js";
 import { checkSummitCelebration } from "./components/summitCelebration.js";
 import { applyTheme } from "./logic/theme.js";
 import { showToast } from "./components/toast.js";
+import { renderStorageProblem } from "./components/storageProblem.js";
 
 const viewContainer = document.getElementById("view-container");
 const tabbarContainer = document.getElementById("tabbar-container");
@@ -105,34 +106,51 @@ function render() {
   checkSummitCelebration();
 }
 
-window.addEventListener("hashchange", render);
-subscribe(render);
+// A stored save this version can't open safely (written by a newer app
+// version, or unreadable) must not be touched: the app does not boot at
+// all — no render, no month recap, no onboarding, nothing that could save —
+// and an explanation screen with the user's options is shown instead (see
+// js/components/storageProblem.js). The service worker below is still
+// registered: "Обновить приложение" depends on it.
+const storageProblem = getStorageProblem();
+if (storageProblem) {
+  applyTheme(loadState());
+  tabbarContainer.innerHTML = "";
+  renderStorageProblem(viewContainer, storageProblem);
+} else {
+  startApp();
+}
 
-// A failed save (storage full or blocked) still shows the change on screen —
-// it's applied in memory — so the user has to be told it was NOT stored on
-// the device. Throttled: every tap would otherwise re-fire the same toast.
-let lastSaveErrorToastAt = 0;
-onSaveError(() => {
-  const now = Date.now();
-  if (now - lastSaveErrorToastAt < 5000) return;
-  lastSaveErrorToastAt = now;
-  showToast("Не удалось сохранить данные на устройстве. Сделайте экспорт в Настройках");
-});
-requestPersistentStorage();
+function startApp() {
+  window.addEventListener("hashchange", render);
+  subscribe(render);
 
-if (!location.hash) location.hash = "#/progress";
-render();
+  // A failed save (storage full or blocked) still shows the change on screen —
+  // it's applied in memory — so the user has to be told it was NOT stored on
+  // the device. Throttled: every tap would otherwise re-fire the same toast.
+  let lastSaveErrorToastAt = 0;
+  onSaveError(() => {
+    const now = Date.now();
+    if (now - lastSaveErrorToastAt < 5000) return;
+    lastSaveErrorToastAt = now;
+    showToast("Не удалось сохранить данные на устройстве. Сделайте экспорт в Настройках");
+  });
+  requestPersistentStorage();
 
-// Runs once per app boot (not on every re-render) — shows a one-time recap
-// of last month's mountain the first time the app is opened in a new
-// calendar month, then marks that month as seen so it won't show again.
-maybeShowMonthRecap();
+  if (!location.hash) location.hash = "#/progress";
+  render();
 
-// Same "once per boot, after the first render()" slot as the recap above —
-// no-ops immediately if the tour was already completed (js/state/
-// storage.js's meta.onboardingCompleted). Placed after the initial
-// render() call so the tab bar (step 1's target) already exists in the DOM.
-startOnboarding();
+  // Runs once per app boot (not on every re-render) — shows a one-time recap
+  // of last month's mountain the first time the app is opened in a new
+  // calendar month, then marks that month as seen so it won't show again.
+  maybeShowMonthRecap();
+
+  // Same "once per boot, after the first render()" slot as the recap above —
+  // no-ops immediately if the tour was already completed (js/state/
+  // storage.js's meta.onboardingCompleted). Placed after the initial
+  // render() call so the tab bar (step 1's target) already exists in the DOM.
+  startOnboarding();
+}
 
 // Registered right away rather than gated on window.load: `register()` is
 // async and doesn't compete with rendering, and waiting for `load` ties SW

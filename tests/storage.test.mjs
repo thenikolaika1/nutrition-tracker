@@ -1,7 +1,7 @@
 // Storage layer risks: isolation from the original Habit Mountain app on a
 // shared origin, a reset that only removes this app's keys, failed saves
-// that must be reported, unreadable or differently-versioned data that must
-// never be silently overwritten, and the manual import path.
+// that must be reported, older data that is upgraded with a backup, and the
+// manual import path. Newer/unreadable saves: tests/storage-protection.test.mjs.
 
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
@@ -97,13 +97,6 @@ test("a successful save reports no error", () => {
   }
 });
 
-test("unreadable stored data is kept aside, not overwritten by the next save", () => {
-  const data = installMemoryStorage({ [STORAGE_KEY]: "{not json" });
-  assert.deepEqual(loadState().habits, []);
-  addHabit({ name: "Вода", type: "boolean" });
-  assert.equal(data.get("nutrition-tracker:backup:unreadable"), "{not json");
-});
-
 test("current-version data loads without creating backups", () => {
   const raw = JSON.stringify({ schemaVersion: SCHEMA_VERSION, habits: [], entries: {}, meta: {} });
   const data = installMemoryStorage({ [STORAGE_KEY]: raw });
@@ -128,14 +121,6 @@ test("older data is copied aside before being upgraded and keeps its content", (
   data.set(STORAGE_KEY, JSON.stringify({ habits: [] }));
   loadState();
   assert.equal(data.get("nutrition-tracker:backup:v1"), raw);
-});
-
-test("data from a newer app version is copied aside before anything can drop its fields", () => {
-  const raw = JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1, habits: [], entries: {}, futureField: { keep: true } });
-  const data = installMemoryStorage({ [STORAGE_KEY]: raw });
-  loadState();
-  addHabit({ name: "Вода", type: "boolean" });
-  assert.equal(data.get(`nutrition-tracker:backup:v${SCHEMA_VERSION + 1}`), raw);
 });
 
 test("manual import of a Habit Mountain export keeps its habits and history", () => {

@@ -171,36 +171,118 @@ let cachedState = null;
 const subscribers = new Set();
 const saveErrorListeners = new Set();
 
+// Set when the stored save can't be used safely by this version — see
+// detectStorageProblem(). While set, NOTHING is written to storage, so the
+// original save stays byte-for-byte intact until the user decides (update
+// the app, download it, or explicitly start over).
+//   { reason: "newer", version, rawText } — written by a newer app version
+//   { reason: "unreadable", rawText }     — not valid JSON / not a save
+let storageProblem = null;
+// Set when localStorage could not even be READ (blocked, unavailable). The
+// app then runs on an empty in-memory state, and writes are refused too:
+// whatever is stored there may well be the user's real data.
+let storageUnreadable = false;
+
 export function loadState() {
   if (cachedState) return cachedState;
-  let rawText = null;
+  let rawText;
   try {
     rawText = localStorage.getItem(STORAGE_KEY);
-    if (!rawText) {
+  } catch (err) {
+    console.warn("Habit Mountain: storage could not be read; saving is disabled for this session.", err);
+    storageUnreadable = true;
+    cachedState = emptyState();
+    return cachedState;
+  }
+  if (!rawText) {
+    cachedState = emptyState();
+    return cachedState;
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(rawText);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Not a saved state object");
+    if (isNewerSchema(parsed)) {
+      storageProblem = { reason: "newer", version: storedSchemaVersion(parsed), rawText };
       cachedState = emptyState();
       return cachedState;
     }
-    const parsed = JSON.parse(rawText);
-    // Anything not already in the current shape is copied aside untouched
-    // before migrate() + a later save could overwrite it: an older save
-    // about to be upgraded, or a newer one (the app was rolled back) whose
-    // unknown fields this version would silently drop.
-    if (parsed?.schemaVersion !== SCHEMA_VERSION) {
-      preserveRawCopy(`v${storedSchemaVersion(parsed)}`, rawText);
-    }
     cachedState = migrate(parsed);
-    const start = cachedState.meta.firstAscentStart;
-    if (typeof start === "string" && start !== parsed?.meta?.firstAscentStart) {
-      persistState(cachedState);
-    }
   } catch (err) {
-    console.warn("Habit Mountain: failed to load state, starting fresh.", err);
-    // Unreadable data is kept, not lost: the next save would otherwise
-    // replace it with the fresh empty state for good.
-    if (rawText) preserveRawCopy("unreadable", rawText);
+    console.warn("Habit Mountain: stored data is unreadable; nothing will be written until the user decides.", err);
+    storageProblem = { reason: "unreadable", rawText };
     cachedState = emptyState();
+    return cachedState;
+  }
+
+  // An older save about to be upgraded: keep its original text aside first.
+  if (parsed.schemaVersion !== SCHEMA_VERSION) {
+    preserveRawCopy(`v${storedSchemaVersion(parsed)}`, rawText);
+  }
+  const start = cachedState.meta.firstAscentStart;
+  if (typeof start === "string" && start !== parsed.meta?.firstAscentStart) {
+    persistState(cachedState);
   }
   return cachedState;
+}
+
+/**
+ * Why the stored save can't be opened, or null if it's fine:
+ * { reason: "newer", version } or { reason: "unreadable" }. Loads state
+ * first if that hasn't happened yet.
+ */
+export function getStorageProblem() {
+  loadState();
+  if (!storageProblem) return null;
+  const { reason, version } = storageProblem;
+  return reason === "newer" ? { reason, version } : { reason };
+}
+
+/** The stored save exactly as found (unparsed, unmodified) while there is a storage problem; otherwise null. */
+export function getOriginalSaveText() {
+  loadState();
+  return storageProblem ? storageProblem.rawText : null;
+}
+
+/**
+ * "Начать заново" for an unreadable save. First copies the original text
+ * to its own backup key and reads it back to verify; only then removes
+ * the unusable save. Returns:
+ *   { ok: true, backupKey }            — backed up and cleared
+ *   { ok: false, reason: "backup-failed" } — nothing changed; the caller
+ *     must offer a download and may retry with { withoutBackup: true }
+ *   { ok: true, backupKey: null }      — cleared without a backup (only
+ *     when explicitly asked to)
+ * Refuses (throws) for anything but an unreadable save: a newer-version
+ * save is never discarded from here.
+ */
+export function startOverFromUnreadableSave({ withoutBackup = false } = {}) {
+  loadState();
+  if (!storageProblem || storageProblem.reason !== "unreadable") {
+    throw new Error("startOverFromUnreadableSave() is only for an unreadable save");
+  }
+  const { rawText } = storageProblem;
+  let backupKey = null;
+  if (!withoutBackup) {
+    backupKey = `${BACKUP_KEY_PREFIX}unreadable-${Date.now()}`;
+    try {
+      localStorage.setItem(backupKey, rawText);
+      if (localStorage.getItem(backupKey) !== rawText) throw new Error("Backup read-back mismatch");
+    } catch (err) {
+      console.warn("Habit Mountain: could not back up the unreadable save.", err);
+      try {
+        localStorage.removeItem(backupKey);
+      } catch {
+        // Nothing more to clean up.
+      }
+      return { ok: false, reason: "backup-failed" };
+    }
+  }
+  localStorage.removeItem(STORAGE_KEY);
+  storageProblem = null;
+  cachedState = null;
+  return { ok: true, backupKey };
 }
 
 export function saveState(state) {
@@ -212,6 +294,14 @@ export function saveState(state) {
 
 /** Writes the state; returns null on success or the error it failed with. */
 function persistState(state) {
+  if (storageProblem) {
+    // The UI blocks the app in this case; this is the last line of defence.
+    console.warn("Habit Mountain: refusing to overwrite a save this version can't open.");
+    return new Error("Stored data is protected until the storage problem is resolved");
+  }
+  if (storageUnreadable) {
+    return new Error("Storage could not be read, so saving is disabled to protect existing data");
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     return null;
@@ -273,6 +363,8 @@ export function resetAppData() {
 /** Drops the in-memory copy so the next loadState() re-reads storage (used by tests). */
 export function invalidateStateCache() {
   cachedState = null;
+  storageProblem = null;
+  storageUnreadable = false;
 }
 
 /**
