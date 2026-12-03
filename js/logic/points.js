@@ -1,5 +1,4 @@
-import { addDaysToKey, todayKey, earliestRelevantDateKey } from "./dateUtils.js";
-import { isDayComplete } from "./completion.js";
+import { createScheduler, habitUnits } from "./schedule.js";
 
 // Exported for mountainView.js's month-history header stats — a simple
 // "days completed this month × POINTS_PER_DAY" reading (see
@@ -16,10 +15,20 @@ const BONUS_AT_30 = 200;
  * from that scan: completed-day count, base points, one-time streak-milestone
  * bonuses (awarded once per streak run, not re-awarded every day the streak
  * stays above the threshold), and the best streak ever achieved.
+ *
+ * Stage 1: the scan walks the habit's "units" (js/logic/schedule.js) — one
+ * per expected day for daily/weekday habits, one per window for periodic
+ * ones. For an everyday habit that is exactly one unit per day, i.e. the
+ * same numbers as before. A periodic habit earns POINTS_PER_DAY per mark up
+ * to its norm (so marking more often than planned doesn't pile up points),
+ * and its streak counts windows in a row with the norm met. Paused and
+ * non-scheduled days are no units at all: they never reset a streak.
+ *
+ * `scheduler` is optional (one is built when missing); pass the shared one
+ * from computeAppStats() to reuse its caches and global pauses.
  */
-export function computeHabitStats(habit, entries) {
-  const startKey = earliestRelevantDateKey(habit, entries);
-  const endKey = todayKey();
+export function computeHabitStats(habit, entries, scheduler = createScheduler({ [habit.id]: entries })) {
+  const units = habitUnits(habit, entries, scheduler);
 
   let completedDays = 0;
   let running = 0;
@@ -28,11 +37,9 @@ export function computeHabitStats(habit, entries) {
   let crossed7 = false;
   let crossed30 = false;
 
-  let cursor = startKey;
-  let safety = 0;
-  while (cursor <= endKey && safety < 20000) {
-    if (isDayComplete(habit, entries[cursor])) {
-      completedDays++;
+  for (const unit of units) {
+    completedDays += unit.points;
+    if (unit.done) {
       running++;
       if (running > best) best = running;
       if (running >= 7 && !crossed7) {
@@ -43,13 +50,11 @@ export function computeHabitStats(habit, entries) {
         bonus += BONUS_AT_30;
         crossed30 = true;
       }
-    } else {
+    } else if (unit.finished) {
       running = 0;
       crossed7 = false;
       crossed30 = false;
     }
-    cursor = addDaysToKey(cursor, 1);
-    safety++;
   }
 
   const basePoints = completedDays * POINTS_PER_DAY;

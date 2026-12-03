@@ -138,7 +138,12 @@ export function earliestRelevantDateKey(habit, entries) {
 /** Calendar dates during which the habit contributes to the daily goal. */
 export function habitDayFilter(habit, entries) {
   const first = earliestRelevantDateKey(habit, entries);
-  const last = habit.deletedAt ? dateKeyFromDate(new Date(habit.deletedAt)) : null;
+  // History ends on the deletion day — or, for a habit archived by stage 1
+  // or later (archivedAt set), on the archiving day; whichever came first.
+  const ends = [habit.deletedAt, habit.archived ? habit.archivedAt : null]
+    .filter((iso) => typeof iso === "string")
+    .map((iso) => dateKeyFromDate(new Date(iso)));
+  const last = ends.length ? ends.reduce((a, b) => (a < b ? a : b)) : null;
   const pauses = Array.isArray(habit.deletionGaps) ? habit.deletionGaps : [];
   return (key) => key >= first && (!last || key <= last) &&
     (entries[key] !== undefined || !pauses.some((gap) => gap && gap.after < key && key < gap.before));
@@ -150,4 +155,71 @@ export function allKeysInMonth(year, month) {
   const keys = [];
   for (let day = 1; day <= total; day++) keys.push(formatDateKey(year, month, day));
   return keys;
+}
+
+// ---------- Calendar arithmetic on "YYYY-MM-DD" keys (stage 1) ----------
+// All built from y/m/d numbers via Date.UTC — never local Date math across
+// days — so DST transitions can't shift a result by an hour into the wrong day.
+
+function keyToUtc(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+function utcToKey(ms) {
+  const date = new Date(ms);
+  return formatDateKey(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
+/** Whole days from `fromKey` to `toKey` (negative if toKey is earlier). */
+export function daysBetween(fromKey, toKey) {
+  return Math.round((keyToUtc(toKey) - keyToUtc(fromKey)) / 86400000);
+}
+
+/** ISO weekday of a date key: 1 = Monday … 7 = Sunday. */
+export function isoWeekday(key) {
+  const day = new Date(keyToUtc(key)).getUTCDay();
+  return day === 0 ? 7 : day;
+}
+
+/** The Monday of the (Monday-first) week containing `key`. */
+export function mondayOfKey(key) {
+  return utcToKey(keyToUtc(key) - (isoWeekday(key) - 1) * 86400000);
+}
+
+/**
+ * `key` moved by `delta` calendar months, clamped to the target month's
+ * last day: Jan 31 + 1 month = Feb 28 (Feb 29 in a leap year).
+ */
+export function addMonthsToKey(key, delta) {
+  const [y, m, d] = key.split("-").map(Number);
+  const index = y * 12 + (m - 1) + delta;
+  const year = Math.floor(index / 12);
+  const month = index - year * 12;
+  return formatDateKey(year, month, Math.min(d, daysInMonth(year, month)));
+}
+
+/** First / last day keys of the month `key` falls in. */
+export function monthStartKey(key) {
+  return key.slice(0, 8) + "01";
+}
+
+export function monthEndKey(key) {
+  const [y, m] = key.split("-").map(Number);
+  return formatDateKey(y, m - 1, daysInMonth(y, m - 1));
+}
+
+/** True for a well-formed, real calendar date key (rejects 2026-02-30). */
+export function isValidDateKey(key) {
+  if (typeof key !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+  const [y, m, d] = key.split("-").map(Number);
+  return m >= 1 && m <= 12 && d >= 1 && d <= daysInMonth(y, m - 1);
+}
+
+const MONTH_GENITIVE = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+
+/** "3 декабря" (or "3 декабря 2027" when `withYear`). */
+export function formatDayMonth(key, withYear = false) {
+  const [y, m, d] = key.split("-").map(Number);
+  return `${d} ${MONTH_GENITIVE[m - 1]}${withYear ? ` ${y}` : ""}`;
 }

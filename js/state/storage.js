@@ -2,7 +2,11 @@
 // any mutation without a framework. All reads/writes to the app's data MUST
 // go through loadState()/saveState() so schema shape stays consistent.
 
-import { addDaysToKey, dateKeyFromDate, EDITABLE_WINDOW_DAYS, todayKey } from "../logic/dateUtils.js";
+import { addDaysToKey, dateKeyFromDate, EDITABLE_WINDOW_DAYS, isValidDateKey, todayKey } from "../logic/dateUtils.js";
+import { normalizeRules, normalizeTarget, TIME_OF_DAY } from "../logic/habitRules.js";
+import { normalizePauses } from "../logic/schedule.js";
+import { normalizeGoals } from "../logic/goals.js";
+import { normalizeEvents } from "../logic/events.js";
 
 // Every key this app ever writes starts with STORAGE_PREFIX. The original
 // Habit Mountain app (same codebase, possibly served from the same origin,
@@ -19,7 +23,7 @@ const BACKUP_KEY_PREFIX = `${STORAGE_PREFIX}backup:`;
 
 // Version of the shape of the saved state. Bump it together with a new
 // MIGRATIONS step whenever the shape changes.
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /**
  * Ordered upgrade steps: MIGRATIONS[n] turns schema-n data into schema n+1.
@@ -29,9 +33,17 @@ export const SCHEMA_VERSION = 2;
  * Version 1 is any save without a schemaVersion field (the earliest Habit
  * Mountain builds); v1 -> v2 needs no structural change because migrate()'s
  * field-by-field normalization already fills in everything v2 added.
+ *
+ * v2 -> v3 (stage 1: schedules, norms, pauses, time of day, goals, events)
+ * only ADDS fields, and migrate() fills every one of them in defensively:
+ * each habit gets a single "every day, no norm" rule from its creation
+ * day — exactly how v2 judged it — so no past day, streak, point or
+ * mountain changes. Nothing is removed or renamed. The untouched v2 text is
+ * kept as a backup (preserveRawCopy) before the first v3 save.
  */
 const MIGRATIONS = {
   1: (data) => data,
+  2: (data) => data,
 };
 
 /** The schema version a raw (parsed, untrusted) save claims to be — 1 when absent or invalid. */
@@ -63,8 +75,14 @@ function emptyState() {
     schemaVersion: SCHEMA_VERSION,
     habits: [],
     entries: {},
+    // Stage 1: month/year goals and planned events (js/logic/goals.js,
+    // js/logic/events.js) — independent of habits.
+    goals: [],
+    events: [],
     meta: {
       firstAscentStart: null,
+      // Pauses for all habits at once: [{ id, from, to }] (inclusive days).
+      pauses: [],
       unlockedAchievements: {},
       completedChallenges: {},
       incompleteChallenges: {},
@@ -119,12 +137,11 @@ export function migrate(raw) {
   raw = upgradeSchema(raw);
   const state = emptyState();
   if (Array.isArray(raw.habits)) {
-    state.habits = raw.habits.map((h, i) => ({
-      ...h,
-      icon: typeof h.icon === "string" && h.icon ? h.icon : DEFAULT_ICONS[i % DEFAULT_ICONS.length],
-    }));
+    state.habits = raw.habits.map((h, i) => normalizeHabit(h, i));
   }
   if (raw.entries && typeof raw.entries === "object") state.entries = raw.entries;
+  state.goals = normalizeGoals(raw.goals);
+  state.events = normalizeEvents(raw.events);
   if (raw.meta && typeof raw.meta === "object") {
     state.meta.unlockedAchievements =
       raw.meta.unlockedAchievements && typeof raw.meta.unlockedAchievements === "object"
@@ -138,6 +155,7 @@ export function migrate(raw) {
       raw.meta.incompleteChallenges && typeof raw.meta.incompleteChallenges === "object"
         ? raw.meta.incompleteChallenges
         : {};
+    state.meta.pauses = normalizePauses(raw.meta.pauses, isValidDateKey);
     state.meta.lastSeenMonth = typeof raw.meta.lastSeenMonth === "string" ? raw.meta.lastSeenMonth : null;
     state.meta.summitCelebrationShownMonth =
       typeof raw.meta.summitCelebrationShownMonth === "string" ? raw.meta.summitCelebrationShownMonth : null;
@@ -165,6 +183,31 @@ export function migrate(raw) {
     state.meta.firstAscentStart = recoverFirstAscentStart(state.habits, state.entries);
   }
   return state;
+}
+
+const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/**
+ * One stored habit, with every stage-1 field validated or filled in. Unknown
+ * fields are kept as they are. A habit that isn't even an object makes the
+ * whole save unreadable (as before): guessing would risk losing data.
+ */
+function normalizeHabit(h, i) {
+  if (!h || typeof h !== "object" || Array.isArray(h)) throw new Error("Habit is not an object");
+  return {
+    ...h,
+    icon: typeof h.icon === "string" && h.icon ? h.icon : DEFAULT_ICONS[i % DEFAULT_ICONS.length],
+    // Schedule + daily norm history; see js/logic/habitRules.js.
+    rules: normalizeRules(h.rules, h),
+    timeOfDay: TIME_OF_DAY.includes(h.timeOfDay) ? h.timeOfDay : "any",
+    time: typeof h.time === "string" && CLOCK_TIME.test(h.time) ? h.time : "",
+    // Step of the "+" quick button for numeric habits.
+    quickStep: normalizeTarget(h.quickStep) ?? 1,
+    pauses: normalizePauses(h.pauses, isValidDateKey),
+    // When the habit was archived by stage 1+ (its history ends that day);
+    // null for active habits and for ones archived by older versions.
+    archivedAt: h.archived && typeof h.archivedAt === "string" ? h.archivedAt : null,
+  };
 }
 
 let cachedState = null;

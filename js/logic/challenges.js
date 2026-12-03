@@ -122,8 +122,16 @@ export const CHALLENGE_POOL = [
     description: "Все привычки выполнены каждый день месяца — без единого пропуска",
     icon: "💎",
     difficulty: "hard",
-    check: (m) => m.days.every((d) => d.perfect),
-    progress: (m) => m.days.filter((d) => d.perfect).length / m.days.length,
+    // Neutral days (everything paused / off-schedule) are neither perfect
+    // nor a miss; a month made only of them doesn't count as perfect.
+    check: (m) => {
+      const days = m.days.filter((d) => !d.neutral);
+      return days.length > 0 && days.every((d) => d.perfect);
+    },
+    progress: (m) => {
+      const days = m.days.filter((d) => !d.neutral);
+      return days.length ? days.filter((d) => d.perfect).length / days.length : 0;
+    },
   },
 ];
 
