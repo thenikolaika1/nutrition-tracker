@@ -4,42 +4,14 @@
 // month opens its full mountain, calendar and stats on the Прогресс screen.
 
 import { getAppStats } from "../state/derive.js";
-import { computeMonthStats, stageForProgress } from "../logic/progress.js";
+import { stageForProgress } from "../logic/progress.js";
+import { computeYearOverview } from "../logic/yearOverview.js";
 import { todayParts, monthLabel } from "../logic/dateUtils.js";
 import { buildMiniMountainSvg } from "../mountainSvg.js";
 import { iconChevronLeft, iconChevronRight } from "../illustrations.js";
 import { showMonthOnProgress } from "./mountainView.js";
 
 const SHORT_MONTHS = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
-
-/** Per-month results for `year`: [{ month, state, progress, counted, stats }]. Exported for tests. */
-export function computeYearOverview(year, stats, entriesByHabit, firstAscentStart) {
-  const t = todayParts();
-  const months = [];
-  for (let month = 0; month < 12; month++) {
-    if (year > t.year || (year === t.year && month > t.month)) {
-      months.push({ month, state: "future", progress: 0, counted: 0 });
-      continue;
-    }
-    const m = computeMonthStats(year, month, stats.historyHabits, entriesByHabit, firstAscentStart, { scheduler: stats.scheduler });
-    const hadHabits = m.days.some((d) => d.habitsAlive > 0);
-    const current = year === t.year && month === t.month;
-    months.push({
-      month,
-      state: !hadHabits ? "empty" : m.restMonth ? "rest" : current ? "current" : "past",
-      progress: hadHabits ? m.progress : 0,
-      counted: m.countedDays,
-    });
-  }
-  const lived = months.filter((m) => m.state === "past" || m.state === "current");
-  return {
-    months,
-    summits: lived.filter((m) => m.progress >= 1).length,
-    averageProgress: lived.length ? lived.reduce((s, m) => s + m.progress, 0) / lived.length : 0,
-    countedDays: lived.reduce((s, m) => s + m.counted, 0),
-    livedMonths: lived.length,
-  };
-}
 
 let viewedYear = null;
 

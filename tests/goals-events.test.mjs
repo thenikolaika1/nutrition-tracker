@@ -173,3 +173,59 @@ test("habit schedule edits, pauses and archive persist and behave", (t) => {
   assert.equal(back.archived, false);
   assert.deepEqual(back.deletionGaps, [{ after: "2026-12-10", before: "2026-12-15" }]);
 });
+
+test("year overview: future months neutral, empty months before the first habit, totals over lived months", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 2, 20, 12) });
+  const { computeYearOverview } = await import("../js/logic/yearOverview.js");
+  const { computeAppStats } = await import("../js/logic/progress.js");
+  const { TODAY, FIRST_ASCENT_START, buildHabits, buildEntries } = await import("./fixtures/golden-dataset.mjs");
+  t.mock.timers.setTime(TODAY.getTime());
+  const entries = buildEntries();
+  const stats = computeAppStats(buildHabits(), entries, FIRST_ASCENT_START);
+  const year = computeYearOverview(2026, stats, entries, FIRST_ASCENT_START);
+  assert.deepEqual(year.months.map((m) => m.state), ["past", "past", "current", ...Array(9).fill("future")]);
+  assert.equal(year.livedMonths, 3);
+  assert.equal(year.months[2].progress, stats.overallProgress, "same number as the month's own mountain");
+  const before = computeYearOverview(2025, stats, entries, FIRST_ASCENT_START);
+  assert.ok(before.months.every((m) => m.state === "empty"));
+  assert.equal(before.averageProgress, 0);
+});
+
+test("import keeps a verified copy of the current data first; refuses when it can't", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 3, 12) });
+  const { replaceStateFromImport, migrate } = await import("../js/state/storage.js");
+  const data = installMemoryStorage();
+  addHabit({ name: "Вода", type: "boolean" });
+  const current = data.get(STORAGE_KEY);
+  const imported = migrate({ schemaVersion: 2, habits: [{ id: "x", name: "Импорт", type: "boolean", createdAt: "2026-01-01T10:00:00" }], entries: {} });
+  const result = replaceStateFromImport(imported);
+  assert.equal(result.ok, true);
+  assert.equal(data.get(result.backupKey), current, "the previous save is kept byte for byte");
+  assert.equal(JSON.parse(data.get(STORAGE_KEY)).habits[0].name, "Импорт");
+
+  // A second import in the same millisecond never overwrites the first copy.
+  const second = replaceStateFromImport(migrate({ schemaVersion: 3, habits: [], entries: {}, goals: [{ id: "g", title: "Цель", period: "year", periodKey: "2026" }] }));
+  assert.notEqual(second.backupKey, result.backupKey);
+  assert.equal(data.get(result.backupKey), current);
+
+  // Storage full: nothing is replaced.
+  const before = data.get(STORAGE_KEY);
+  globalThis.localStorage.setItem = () => {
+    throw Object.assign(new Error("full"), { name: "QuotaExceededError" });
+  };
+  assert.deepEqual(replaceStateFromImport(imported), { ok: false, reason: "backup-failed" });
+  assert.equal(data.get(STORAGE_KEY), before);
+});
+
+test("loading a v2 save keeps its original text as a backup before the first v3 write", () => {
+  const v2 = JSON.stringify({ schemaVersion: 2, habits: [{ id: "a", name: "Вода", type: "boolean", createdAt: "2026-01-05T10:00:00", icon: "💧" }], entries: { a: { "2026-01-05": true } }, meta: { firstAscentStart: "2026-01-05" } });
+  const data = installMemoryStorage({ [STORAGE_KEY]: v2 });
+  const state = loadState();
+  assert.equal(data.get("nutrition-tracker:backup:v2"), v2);
+  assert.equal(state.schemaVersion, 3);
+  addHabit({ name: "Сон", type: "boolean" });
+  const saved = JSON.parse(data.get(STORAGE_KEY));
+  assert.equal(saved.schemaVersion, 3);
+  assert.deepEqual(saved.entries.a, { "2026-01-05": true });
+  assert.equal(data.get("nutrition-tracker:backup:v2"), v2, "the backup is never overwritten");
+});

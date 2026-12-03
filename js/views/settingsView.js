@@ -77,7 +77,7 @@ export function renderSettingsView(container) {
       </div>
 
       <div class="card settings-row">
-        <span class="settings-row-icon" aria-hidden="true">⏸</span>
+        <span class="settings-row-icon" aria-hidden="true"><svg class="settings-row-icon-svg" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></span>
         <div class="settings-row-label">
           <div class="settings-row-title">Пауза для всех привычек</div>
           <div class="settings-row-desc">${globalPause ? pauseText(globalPause) : "Отпуск или болезнь: дни паузы не учитываются в горе, сериях и испытаниях"}</div>

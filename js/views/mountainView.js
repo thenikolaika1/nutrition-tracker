@@ -393,7 +393,7 @@ function todayListHtml(stats, tKey) {
     ["evening", "🌙 Вечер"],
     ["any", "🕐 В любое время"],
     ["off", "Сегодня не по расписанию"],
-    ["paused", "⏸ На паузе"],
+    ["paused", "На паузе"],
   ];
   return sections
     .filter(([key]) => groups[key].length)

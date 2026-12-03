@@ -85,7 +85,7 @@ export function renderCalendarView(container, { habitId }) {
       ${
         !readOnly && (pause || window)
           ? `<div class="card habit-schedule-card">
-               ${pause ? `<p class="settings-row-desc">⏸ ${escapeHtml(pauseText(pause))}</p>` : ""}
+               ${pause ? `<p class="settings-row-desc">${escapeHtml(pauseText(pause))}</p>` : ""}
                ${
                  window && window.required > 0
                    ? `<p class="settings-row-desc">${window.done} из ${window.required} ${windowLabel(window.schedule)}${window.met ? " — норма выполнена ✓" : ` · осталось ${window.required - window.done}`}</p>`

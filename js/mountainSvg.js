@@ -713,7 +713,9 @@ export function buildMountainSvg(overallProgress) {
  */
 export function buildMiniMountainSvg(progress, state = "normal") {
   const pts = RIDGE.filter((r) => r.p >= 0 && r.p <= 1);
-  const outline = `M0,600 L${RIDGE.map((r) => `${r.x},${r.y}`).join(" L")} L400,600 Z`;
+  // The big mountain's climbing ridge, plus a simple far slope so the small
+  // version reads as a peak rather than a ramp.
+  const outline = `M0,600 L${pts.map((r) => `${r.x},${r.y}`).join(" L")} L430,170 L480,330 L540,600 Z`;
   const p = Math.max(0, Math.min(1, progress || 0));
   const walked = [];
   for (let i = 0; i < pts.length; i++) {
@@ -730,7 +732,7 @@ export function buildMiniMountainSvg(progress, state = "normal") {
   }
   const trail = pts.map((r) => `${r.x},${r.y}`).join(" ");
   return `
-    <svg class="mini-mountain is-${state}" viewBox="0 60 400 540" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+    <svg class="mini-mountain is-${state}" viewBox="0 60 540 540" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
       <path class="mini-mountain-body" d="${outline}" />
       <polyline class="mini-mountain-trail" points="${trail}" />
       ${p > 0 && walked.length > 1 ? `<polyline class="mini-mountain-walked" points="${walked.join(" ")}" />` : ""}

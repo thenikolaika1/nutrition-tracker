@@ -139,7 +139,7 @@ function habitsListHtml(habits) {
           ? `Числовая${habit.unit ? " · " + escapeHtml(habit.unit) : ""}${rule.target ? ` · норма ${rule.target}` : ""}`
           : "Простая";
       const pause = pauseOn(habit.pauses, tKey) || globalPause;
-      const meta = `${typeText} · ${describeSchedule(rule.schedule)}${pause ? " · ⏸ пауза" : ""}`;
+      const meta = `${typeText} · ${describeSchedule(rule.schedule)}${pause ? " · на паузе" : ""}`;
       const doneToday = isDayComplete(habit, entries[tKey], tKey);
       return `
         <li>
