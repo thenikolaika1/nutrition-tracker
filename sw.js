@@ -1,4 +1,13 @@
-const CACHE_NAME = "habit-mountain-v49";
+// Cache Storage is shared per ORIGIN, like localStorage — the original
+// Habit Mountain app may live on the same origin under another path. This
+// app therefore only ever creates, reads and deletes caches named with its
+// own prefix (plus removing its own entries from a legacy cache, below).
+const CACHE_PREFIX = "nutrition-tracker-v";
+const CACHE_NAME = `${CACHE_PREFIX}50`;
+// The name this codebase used before it got its own prefix. Such a cache can
+// belong to Habit Mountain — or hold both apps' files at once, since both
+// builds were "habit-mountain-v49" — so it is never deleted as a whole.
+const LEGACY_CACHE_PREFIX = "habit-mountain-v";
 
 const APP_SHELL = [
   "./",
@@ -64,25 +73,44 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("habit-mountain-v") && key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) =>
+        Promise.all(
+          keys.map((key) => {
+            if (key.startsWith(CACHE_PREFIX)) return key === CACHE_NAME ? null : caches.delete(key);
+            if (key.startsWith(LEGACY_CACHE_PREFIX)) return removeOwnEntries(key);
+            return null;
+          })
+        )
+      )
       .then(() => self.clients.claim())
   );
 });
 
+/** Deletes only the entries under this app's own scope from a legacy, possibly shared cache. */
+function removeOwnEntries(cacheName) {
+  const scope = self.registration.scope;
+  return caches.open(cacheName).then((cache) =>
+    cache.keys().then((requests) => Promise.all(requests.filter((req) => req.url.startsWith(scope)).map((req) => cache.delete(req))))
+  );
+}
+
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
+  // Same cache-first strategy as before, but looked up in this app's own
+  // cache only (caches.match() would search every cache on the origin).
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(event.request).then((cached) => {
+        if (cached) return cached;
 
-      return fetch(event.request)
-        .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          return response;
-        })
-        .catch(() => caches.match("./index.html"));
-    })
+        return fetch(event.request)
+          .then((response) => {
+            cache.put(event.request, response.clone()).catch(() => {});
+            return response;
+          })
+          .catch(() => cache.match("./index.html"));
+      })
+    )
   );
 });

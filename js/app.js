@@ -1,4 +1,4 @@
-import { subscribe, loadState } from "./state/storage.js";
+import { subscribe, loadState, onSaveError, requestPersistentStorage } from "./state/storage.js";
 import { renderTabBar } from "./components/tabBar.js";
 import { renderMountainView } from "./views/mountainView.js";
 import { renderHabitsView } from "./views/habitsView.js";
@@ -10,6 +10,7 @@ import { maybeShowMonthRecap } from "./components/monthRecap.js";
 import { startOnboarding, onOnboardingTick } from "./components/onboarding.js";
 import { checkSummitCelebration } from "./components/summitCelebration.js";
 import { applyTheme } from "./logic/theme.js";
+import { showToast } from "./components/toast.js";
 
 const viewContainer = document.getElementById("view-container");
 const tabbarContainer = document.getElementById("tabbar-container");
@@ -106,6 +107,18 @@ function render() {
 
 window.addEventListener("hashchange", render);
 subscribe(render);
+
+// A failed save (storage full or blocked) still shows the change on screen —
+// it's applied in memory — so the user has to be told it was NOT stored on
+// the device. Throttled: every tap would otherwise re-fire the same toast.
+let lastSaveErrorToastAt = 0;
+onSaveError(() => {
+  const now = Date.now();
+  if (now - lastSaveErrorToastAt < 5000) return;
+  lastSaveErrorToastAt = now;
+  showToast("Не удалось сохранить данные на устройстве. Сделайте экспорт в Настройках");
+});
+requestPersistentStorage();
 
 if (!location.hash) location.hash = "#/progress";
 render();

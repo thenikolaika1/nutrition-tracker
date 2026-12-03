@@ -1,4 +1,4 @@
-import { loadState, saveState, migrate } from "../state/storage.js";
+import { loadState, saveState, migrate, isNewerSchema, resetAppData } from "../state/storage.js";
 import { getHabits, restoreHabit, deleteHabitPermanently } from "../state/habits.js";
 import { openConfirm } from "../components/modal.js";
 import { showToast } from "../components/toast.js";
@@ -223,6 +223,13 @@ function wireSettings(container) {
       showToast("Не удалось прочитать файл — это не похоже на экспорт Habit Mountain");
       return;
     }
+    // A file exported by a newer version would lose whatever that version
+    // added once squeezed through this version's migrate() — refuse it
+    // rather than import it half-way.
+    if (isNewerSchema(parsed)) {
+      showToast("Файл создан более новой версией приложения — обновите приложение и повторите импорт");
+      return;
+    }
     // Run the untrusted file through the SAME defensive shape-check
     // loadState() applies to raw localStorage content (missing/malformed
     // fields fall back to safe defaults instead of crashing or silently
@@ -276,7 +283,7 @@ function wireSettings(container) {
       confirmLabel: "Сбросить",
       danger: true,
       onConfirm: () => {
-        localStorage.clear();
+        resetAppData();
         location.reload();
       },
     });

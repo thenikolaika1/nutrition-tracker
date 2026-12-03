@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getAppStats } from "../js/state/derive.js";
 import { deleteHabit, restoreHabit, deleteHabitPermanently } from "../js/state/habits.js";
-import { migrate, saveState } from "../js/state/storage.js";
+import { migrate, saveState, STORAGE_KEY } from "../js/state/storage.js";
 import { todayKey, addDaysToKey } from "../js/logic/dateUtils.js";
 import { computeMonthDayResults } from "../js/logic/progress.js";
 
@@ -47,7 +47,7 @@ test("soft deletion preserves earned days and restores old saves with the same h
   restoreHabit("sport");
   assert.equal(resultOn(afterDeletion).habitsCount, 2);
   assert.equal(resultOn(today).habitsCount, 3);
-  saveState(migrate(JSON.parse(saved.get("habit-mountain:v1"))));
+  saveState(migrate(JSON.parse(saved.get(STORAGE_KEY))));
   assert.equal(resultOn(afterDeletion).habitsCount, 2);
   assert.deepEqual(getAppStats().entriesByHabit.sport, legacyEntries.sport);
   deleteHabitPermanently("sport");

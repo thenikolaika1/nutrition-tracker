@@ -4,8 +4,56 @@
 
 import { addDaysToKey, dateKeyFromDate, EDITABLE_WINDOW_DAYS, todayKey } from "../logic/dateUtils.js";
 
-const STORAGE_KEY = "habit-mountain:v1";
-const SCHEMA_VERSION = 2;
+// Every key this app ever writes starts with STORAGE_PREFIX. The original
+// Habit Mountain app (same codebase, possibly served from the same origin,
+// e.g. <user>.github.io/habit-mountain/ next to .../nutrition-tracker/)
+// uses "habit-mountain:v1" — localStorage is shared per ORIGIN, not per
+// path, so this app must never read, write or clear that key. Its data is
+// deliberately NOT migrated over automatically; the only way to bring it in
+// is the user's own explicit "Импорт данных" of an exported file.
+const STORAGE_PREFIX = "nutrition-tracker:";
+export const STORAGE_KEY = `${STORAGE_PREFIX}v1`;
+// Raw copies of stored data kept before anything could overwrite it — see
+// preserveRawCopy(). Same prefix, so a reset removes them too.
+const BACKUP_KEY_PREFIX = `${STORAGE_PREFIX}backup:`;
+
+// Version of the shape of the saved state. Bump it together with a new
+// MIGRATIONS step whenever the shape changes.
+export const SCHEMA_VERSION = 2;
+
+/**
+ * Ordered upgrade steps: MIGRATIONS[n] turns schema-n data into schema n+1.
+ * upgradeSchema() runs them in sequence from the stored version up to
+ * SCHEMA_VERSION, after which migrate() normalizes every field defensively.
+ *
+ * Version 1 is any save without a schemaVersion field (the earliest Habit
+ * Mountain builds); v1 -> v2 needs no structural change because migrate()'s
+ * field-by-field normalization already fills in everything v2 added.
+ */
+const MIGRATIONS = {
+  1: (data) => data,
+};
+
+/** The schema version a raw (parsed, untrusted) save claims to be — 1 when absent or invalid. */
+export function storedSchemaVersion(raw) {
+  const v = raw && typeof raw === "object" ? raw.schemaVersion : undefined;
+  return Number.isInteger(v) && v >= 1 ? v : 1;
+}
+
+/** True when `raw` was written by a newer version of the app than this one. */
+export function isNewerSchema(raw) {
+  return storedSchemaVersion(raw) > SCHEMA_VERSION;
+}
+
+function upgradeSchema(raw) {
+  let data = raw;
+  for (let v = storedSchemaVersion(raw); v < SCHEMA_VERSION; v++) {
+    const step = MIGRATIONS[v];
+    if (typeof step !== "function") throw new Error(`No migration from schema v${v}`);
+    data = step(data);
+  }
+  return data;
+}
 
 const DEFAULT_ICONS = ["⭐", "🌱", "💧", "📚", "🏃", "🧘", "🎯", "☀️"];
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
@@ -68,6 +116,7 @@ export function migrate(raw) {
   // so older data (missing fields this version added) still loads cleanly
   // instead of throwing or silently losing everything.
   if (!raw || typeof raw !== "object") return emptyState();
+  raw = upgradeSchema(raw);
   const state = emptyState();
   if (Array.isArray(raw.habits)) {
     state.habits = raw.habits.map((h, i) => ({
@@ -120,16 +169,25 @@ export function migrate(raw) {
 
 let cachedState = null;
 const subscribers = new Set();
+const saveErrorListeners = new Set();
 
 export function loadState() {
   if (cachedState) return cachedState;
+  let rawText = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
+    rawText = localStorage.getItem(STORAGE_KEY);
+    if (!rawText) {
       cachedState = emptyState();
       return cachedState;
     }
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(rawText);
+    // Anything not already in the current shape is copied aside untouched
+    // before migrate() + a later save could overwrite it: an older save
+    // about to be upgraded, or a newer one (the app was rolled back) whose
+    // unknown fields this version would silently drop.
+    if (parsed?.schemaVersion !== SCHEMA_VERSION) {
+      preserveRawCopy(`v${storedSchemaVersion(parsed)}`, rawText);
+    }
     cachedState = migrate(parsed);
     const start = cachedState.meta.firstAscentStart;
     if (typeof start === "string" && start !== parsed?.meta?.firstAscentStart) {
@@ -137,6 +195,9 @@ export function loadState() {
     }
   } catch (err) {
     console.warn("Habit Mountain: failed to load state, starting fresh.", err);
+    // Unreadable data is kept, not lost: the next save would otherwise
+    // replace it with the fresh empty state for good.
+    if (rawText) preserveRawCopy("unreadable", rawText);
     cachedState = emptyState();
   }
   return cachedState;
@@ -144,15 +205,93 @@ export function loadState() {
 
 export function saveState(state) {
   cachedState = state;
-  persistState(state);
+  const error = persistState(state);
   notifySubscribers();
+  if (error) notifySaveError(error);
 }
 
+/** Writes the state; returns null on success or the error it failed with. */
 function persistState(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return null;
   } catch (err) {
     console.warn("Habit Mountain: failed to save state (quota exceeded?).", err);
+    return err;
+  }
+}
+
+/**
+ * Stores `rawText` under a backup key — once per label, so repeated loads
+ * never overwrite the first (oldest, most valuable) copy and backups can't
+ * pile up. Best effort: a failure here must not stop the app from loading.
+ */
+function preserveRawCopy(label, rawText) {
+  const key = BACKUP_KEY_PREFIX + label;
+  try {
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, rawText);
+  } catch (err) {
+    console.warn("Habit Mountain: failed to keep a backup copy of stored data.", err);
+  }
+}
+
+/**
+ * Registers a callback for failed saves (storage full, blocked, ...). The
+ * change still applies in memory and on screen, so the UI must tell the
+ * user it was NOT stored on the device. Returns an unsubscribe function.
+ */
+export function onSaveError(fn) {
+  saveErrorListeners.add(fn);
+  return () => saveErrorListeners.delete(fn);
+}
+
+function notifySaveError(error) {
+  for (const fn of saveErrorListeners) {
+    try {
+      fn(error);
+    } catch (err) {
+      console.error("Habit Mountain: save-error listener failed", err);
+    }
+  }
+}
+
+/**
+ * "Сбросить аккаунт": removes every key this app owns (its state and its
+ * backups) and nothing else — never localStorage.clear(), which would also
+ * wipe other apps on the same origin (see STORAGE_PREFIX).
+ */
+export function resetAppData() {
+  const ownKeys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith(STORAGE_PREFIX)) ownKeys.push(key);
+  }
+  ownKeys.forEach((key) => localStorage.removeItem(key));
+  cachedState = null;
+}
+
+/** Drops the in-memory copy so the next loadState() re-reads storage (used by tests). */
+export function invalidateStateCache() {
+  cachedState = null;
+}
+
+/**
+ * Asks the browser not to evict this app's storage under pressure. Only for
+ * an installed app (standalone display): browsers grant it silently there,
+ * while some (Firefox) would show a permission prompt to a plain tab, which
+ * this stage must not introduce. Best effort, no UI either way.
+ */
+export function requestPersistentStorage() {
+  try {
+    const standalone =
+      window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (!standalone || !navigator.storage?.persist) return;
+    navigator.storage
+      .persisted()
+      .then((already) => already || navigator.storage.persist())
+      .catch(() => {});
+  } catch {
+    // Unsupported environment — nothing to do.
   }
 }
 

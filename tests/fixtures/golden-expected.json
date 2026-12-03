@@ -1,0 +1,408 @@
+{
+  "editableRange": {
+    "minKey": "2026-03-18",
+    "maxKey": "2026-03-20"
+  },
+  "activeHabits": [
+    "water",
+    "steps",
+    "push",
+    "read"
+  ],
+  "historyHabits": [
+    "water",
+    "steps",
+    "push",
+    "read",
+    "old"
+  ],
+  "perHabit": {
+    "water": {
+      "completedDays": 61,
+      "bestStreak": 42,
+      "bestStreakStandalone": 42,
+      "basePoints": 610,
+      "bonusPoints": 350,
+      "totalPoints": 960,
+      "currentStreak": 12
+    },
+    "steps": {
+      "completedDays": 52,
+      "bestStreak": 3,
+      "bestStreakStandalone": 3,
+      "basePoints": 520,
+      "bonusPoints": 0,
+      "totalPoints": 520,
+      "currentStreak": 2
+    },
+    "push": {
+      "completedDays": 36,
+      "bestStreak": 19,
+      "bestStreakStandalone": 19,
+      "basePoints": 360,
+      "bonusPoints": 50,
+      "totalPoints": 410,
+      "currentStreak": 19
+    },
+    "read": {
+      "completedDays": 43,
+      "bestStreak": 16,
+      "bestStreakStandalone": 16,
+      "basePoints": 430,
+      "bonusPoints": 150,
+      "totalPoints": 580,
+      "currentStreak": 11
+    },
+    "old": {
+      "completedDays": 12,
+      "bestStreak": 11,
+      "bestStreakStandalone": 11,
+      "basePoints": 120,
+      "bonusPoints": 50,
+      "totalPoints": 170,
+      "currentStreak": 0
+    }
+  },
+  "totalPoints": 2640,
+  "totalCompletedDays": 204,
+  "bestStreakOverall": 42,
+  "overallCurrentStreak": 1,
+  "overallStreakAsOfFebEnd": 0,
+  "overallProgress": 0.548387,
+  "achievementsPassed": [
+    "first_step",
+    "streak_7",
+    "streak_30",
+    "combo_day",
+    "fifty_marks",
+    "hundred_club"
+  ],
+  "months": {
+    "2026-01": {
+      "days": "0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 4/4CP 4/4CP 4/4CP 3/4C 4/4CP 4/4CP 4/4CP 3/4C 4/4CP 4/4CP 4/4CP 2/4 3/4C 3/4C 3/4C 2/4 2/4 2/4 2/4 1/4 2/4 2/4",
+      "countedDays": 14,
+      "totalMarks": 66,
+      "bestCountedStreak": 11,
+      "bestAnyStreak": 22,
+      "startDays": [
+        "2026-01-10",
+        "2026-01-11",
+        "2026-01-12"
+      ],
+      "progress": 0.636364,
+      "remainingDays": 8,
+      "shortened": true,
+      "stage": "rocks",
+      "challengeProgress": {
+        "stable_start": 1,
+        "warm_up": 1,
+        "no_gaps_5": 1,
+        "climb_third": 1,
+        "climb_half": 1,
+        "climb_summit": 0.636364,
+        "mark_collector": 1,
+        "all_by_plan": 1,
+        "persistence": 1,
+        "iron_will": 1,
+        "perfect_discipline": 0.290323
+      },
+      "challengePassed": [
+        "stable_start",
+        "warm_up",
+        "no_gaps_5",
+        "climb_third",
+        "climb_half",
+        "mark_collector",
+        "all_by_plan",
+        "persistence",
+        "iron_will"
+      ]
+    },
+    "2026-02": {
+      "days": "3/4C 2/4 4/5C 3/5C 4/5C 3/5C 3/5C 4/5C 5/5CP 2/5 3/4C 4/4CP 3/4C 3/4C 4/4CP 2/3C 4/4CP 2/3C 2/3C 3/4C 2/4 0/4 2/4 2/4 1/4 1/4 2/4 1/4",
+      "countedDays": 18,
+      "totalMarks": 74,
+      "bestCountedStreak": 10,
+      "bestAnyStreak": 21,
+      "startDays": [
+        "2026-02-01",
+        "2026-02-02",
+        "2026-02-03"
+      ],
+      "progress": 0.642857,
+      "remainingDays": 10,
+      "shortened": false,
+      "stage": "rocks",
+      "challengeProgress": {
+        "stable_start": 0.666667,
+        "warm_up": 1,
+        "no_gaps_5": 1,
+        "climb_third": 1,
+        "climb_half": 1,
+        "climb_summit": 0.642857,
+        "mark_collector": 1,
+        "all_by_plan": 1,
+        "persistence": 1,
+        "iron_will": 1,
+        "perfect_discipline": 0.142857
+      },
+      "challengePassed": [
+        "warm_up",
+        "no_gaps_5",
+        "climb_third",
+        "climb_half",
+        "mark_collector",
+        "all_by_plan",
+        "persistence",
+        "iron_will"
+      ]
+    },
+    "2026-03": {
+      "days": "3/4C 2/4 3/4C 3/4C 3/4C 2/4 3/4C 2/4 3/4C 3/4C 4/4CP 4/4CP 4/4CP 3/4C 4/4CP 4/4CP 4/4CP 3/4C 4/4CP 3/4C 0/4 0/4 0/4 0/4 0/4 0/4 0/4 0/4 0/4 0/4 0/4",
+      "countedDays": 17,
+      "totalMarks": 64,
+      "bestCountedStreak": 12,
+      "bestAnyStreak": 20,
+      "startDays": [
+        "2026-03-01",
+        "2026-03-02",
+        "2026-03-03"
+      ],
+      "progress": 0.548387,
+      "remainingDays": 14,
+      "shortened": false,
+      "stage": "forest",
+      "challengeProgress": {
+        "stable_start": 0.666667,
+        "warm_up": 1,
+        "no_gaps_5": 1,
+        "climb_third": 1,
+        "climb_half": 1,
+        "climb_summit": 0.548387,
+        "mark_collector": 1,
+        "all_by_plan": 1,
+        "persistence": 1,
+        "iron_will": 1,
+        "perfect_discipline": 0.225806
+      },
+      "challengePassed": [
+        "warm_up",
+        "no_gaps_5",
+        "climb_third",
+        "climb_half",
+        "mark_collector",
+        "all_by_plan",
+        "persistence",
+        "iron_will"
+      ]
+    },
+    "2026-01:noFirstAscent": {
+      "days": "0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 0/0 4/4CP 4/4CP 4/4CP 3/4C 4/4CP 4/4CP 4/4CP 3/4C 4/4CP 4/4CP 4/4CP 2/4 3/4C 3/4C 3/4C 2/4 2/4 2/4 2/4 1/4 2/4 2/4",
+      "countedDays": 14,
+      "totalMarks": 66,
+      "bestCountedStreak": 11,
+      "bestAnyStreak": 22,
+      "startDays": [
+        "2026-01-01",
+        "2026-01-02",
+        "2026-01-03"
+      ],
+      "progress": 0.451613,
+      "remainingDays": 17,
+      "shortened": false,
+      "stage": "forest",
+      "challengeProgress": {
+        "stable_start": 0,
+        "warm_up": 1,
+        "no_gaps_5": 1,
+        "climb_third": 1,
+        "climb_half": 0.903226,
+        "climb_summit": 0.451613,
+        "mark_collector": 1,
+        "all_by_plan": 1,
+        "persistence": 1,
+        "iron_will": 1,
+        "perfect_discipline": 0.290323
+      },
+      "challengePassed": [
+        "warm_up",
+        "no_gaps_5",
+        "climb_third",
+        "mark_collector",
+        "all_by_plan",
+        "persistence",
+        "iron_will"
+      ]
+    }
+  },
+  "rotation": {
+    "2026-01": [
+      "stable_start:medal_lightning.png",
+      "warm_up:medal_trophy.png",
+      "no_gaps_5:medal_crown.png",
+      "climb_half:medal_shield.png",
+      "perfect_discipline:medal_star.png"
+    ],
+    "2026-02": [
+      "all_by_plan:medal_crown.png",
+      "warm_up:medal_star.png",
+      "no_gaps_5:medal_shield.png",
+      "iron_will:medal_trophy.png",
+      "climb_summit:medal_lightning.png"
+    ],
+    "2026-03": [
+      "stable_start:medal_shield.png",
+      "all_by_plan:medal_lightning.png",
+      "no_gaps_5:medal_star.png",
+      "climb_third:medal_trophy.png",
+      "climb_summit:medal_crown.png"
+    ],
+    "2026-04": [
+      "all_by_plan:medal_trophy.png",
+      "warm_up:medal_crown.png",
+      "climb_half:medal_star.png",
+      "mark_collector:medal_lightning.png",
+      "climb_summit:medal_shield.png"
+    ],
+    "2026-05": [
+      "all_by_plan:medal_trophy.png",
+      "warm_up:medal_lightning.png",
+      "persistence:medal_shield.png",
+      "no_gaps_5:medal_crown.png",
+      "climb_summit:medal_star.png"
+    ],
+    "2026-06": [
+      "warm_up:medal_lightning.png",
+      "stable_start:medal_star.png",
+      "mark_collector:medal_crown.png",
+      "no_gaps_5:medal_shield.png",
+      "perfect_discipline:medal_trophy.png"
+    ],
+    "2026-07": [
+      "stable_start:medal_crown.png",
+      "warm_up:medal_shield.png",
+      "climb_third:medal_star.png",
+      "no_gaps_5:medal_lightning.png",
+      "climb_summit:medal_trophy.png"
+    ],
+    "2026-08": [
+      "stable_start:medal_lightning.png",
+      "all_by_plan:medal_shield.png",
+      "climb_third:medal_star.png",
+      "climb_half:medal_crown.png",
+      "perfect_discipline:medal_trophy.png"
+    ],
+    "2026-09": [
+      "stable_start:medal_trophy.png",
+      "warm_up:medal_lightning.png",
+      "climb_half:medal_star.png",
+      "no_gaps_5:medal_crown.png",
+      "climb_summit:medal_shield.png"
+    ],
+    "2026-10": [
+      "stable_start:medal_star.png",
+      "warm_up:medal_shield.png",
+      "persistence:medal_crown.png",
+      "mark_collector:medal_trophy.png",
+      "climb_summit:medal_lightning.png"
+    ],
+    "2026-11": [
+      "stable_start:medal_crown.png",
+      "warm_up:medal_shield.png",
+      "climb_half:medal_lightning.png",
+      "climb_third:medal_star.png",
+      "climb_summit:medal_trophy.png"
+    ],
+    "2026-12": [
+      "stable_start:medal_crown.png",
+      "warm_up:medal_star.png",
+      "climb_third:medal_lightning.png",
+      "iron_will:medal_shield.png",
+      "perfect_discipline:medal_trophy.png"
+    ],
+    "2027-01": [
+      "all_by_plan:medal_crown.png",
+      "stable_start:medal_trophy.png",
+      "persistence:medal_lightning.png",
+      "no_gaps_5:medal_star.png",
+      "perfect_discipline:medal_shield.png"
+    ],
+    "2027-02": [
+      "stable_start:medal_shield.png",
+      "all_by_plan:medal_lightning.png",
+      "persistence:medal_crown.png",
+      "iron_will:medal_star.png",
+      "perfect_discipline:medal_trophy.png"
+    ],
+    "2027-03": [
+      "warm_up:medal_lightning.png",
+      "stable_start:medal_star.png",
+      "climb_half:medal_trophy.png",
+      "persistence:medal_crown.png",
+      "perfect_discipline:medal_shield.png"
+    ],
+    "2027-04": [
+      "all_by_plan:medal_lightning.png",
+      "warm_up:medal_star.png",
+      "mark_collector:medal_trophy.png",
+      "climb_half:medal_shield.png",
+      "perfect_discipline:medal_crown.png"
+    ],
+    "2027-05": [
+      "stable_start:medal_trophy.png",
+      "all_by_plan:medal_shield.png",
+      "no_gaps_5:medal_crown.png",
+      "climb_half:medal_star.png",
+      "climb_summit:medal_lightning.png"
+    ],
+    "2027-06": [
+      "all_by_plan:medal_shield.png",
+      "stable_start:medal_crown.png",
+      "iron_will:medal_trophy.png",
+      "climb_third:medal_star.png",
+      "perfect_discipline:medal_lightning.png"
+    ],
+    "2027-07": [
+      "warm_up:medal_star.png",
+      "stable_start:medal_shield.png",
+      "iron_will:medal_crown.png",
+      "mark_collector:medal_trophy.png",
+      "climb_summit:medal_lightning.png"
+    ],
+    "2027-08": [
+      "warm_up:medal_crown.png",
+      "stable_start:medal_lightning.png",
+      "climb_half:medal_star.png",
+      "climb_third:medal_shield.png",
+      "perfect_discipline:medal_trophy.png"
+    ],
+    "2027-09": [
+      "all_by_plan:medal_trophy.png",
+      "warm_up:medal_lightning.png",
+      "mark_collector:medal_crown.png",
+      "no_gaps_5:medal_star.png",
+      "climb_summit:medal_shield.png"
+    ],
+    "2027-10": [
+      "all_by_plan:medal_star.png",
+      "stable_start:medal_trophy.png",
+      "climb_third:medal_lightning.png",
+      "persistence:medal_shield.png",
+      "climb_summit:medal_crown.png"
+    ],
+    "2027-11": [
+      "warm_up:medal_shield.png",
+      "all_by_plan:medal_lightning.png",
+      "mark_collector:medal_star.png",
+      "no_gaps_5:medal_trophy.png",
+      "climb_summit:medal_crown.png"
+    ],
+    "2027-12": [
+      "warm_up:medal_shield.png",
+      "stable_start:medal_crown.png",
+      "no_gaps_5:medal_star.png",
+      "climb_half:medal_trophy.png",
+      "perfect_discipline:medal_lightning.png"
+    ]
+  }
+}
