@@ -14,6 +14,7 @@ import {
   getStorageProblem,
   invalidateStateCache,
   loadState,
+  markOriginalDownloadStarted,
   onSaveError,
   saveState,
   startOverFromUnreadableSave,
@@ -106,18 +107,32 @@ test("start over: verified backup first, then a working fresh start; other apps 
   assert.equal(data.get(result.backupKey), raw, "the backup survives later saves");
 });
 
-test("start over never overwrites an earlier backup", (t) => {
+test("start over never overwrites an existing backup, even with the same timestamp", (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 3, 12) });
-  const earlierKey = `nutrition-tracker:backup:unreadable-${Date.now()}`;
-  const data = installMemoryStorage({ [STORAGE_KEY]: "{second", [earlierKey]: "{first" });
+  const base = `nutrition-tracker:backup:unreadable-${Date.now()}`;
+  const data = installMemoryStorage({ [STORAGE_KEY]: "{third", [base]: "{first", [`${base}-2`]: "{second" });
   loadState();
-  t.mock.timers.tick(1);
-  const { backupKey } = startOverFromUnreadableSave();
-  assert.notEqual(backupKey, earlierKey);
-  assert.equal(data.get(earlierKey), "{first");
-  assert.equal(data.get(backupKey), "{second");
+  const { ok, backupKey } = startOverFromUnreadableSave(); // same Date.now() as both existing keys
+  assert.equal(ok, true);
+  assert.equal(backupKey, `${base}-3`);
+  assert.equal(data.get(base), "{first");
+  assert.equal(data.get(`${base}-2`), "{second");
+  assert.equal(data.get(backupKey), "{third");
 });
 
+test("a failed backup never removes an existing backup with the same timestamp", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 3, 12) });
+  const base = `nutrition-tracker:backup:unreadable-${Date.now()}`;
+  const data = installMemoryStorage({ [STORAGE_KEY]: "{broken", [base]: "{earlier backup" });
+  loadState();
+  globalThis.localStorage.setItem = () => {
+    throw Object.assign(new Error("full"), { name: "QuotaExceededError" });
+  };
+  assert.deepEqual(startOverFromUnreadableSave(), { ok: false, reason: "backup-failed" });
+  assert.equal(data.get(base), "{earlier backup");
+  assert.equal(data.get(STORAGE_KEY), "{broken");
+  assert.equal(data.size, 2);
+});
 test("start over refuses and changes nothing when the backup can't be stored", () => {
   const data = installMemoryStorage({ [STORAGE_KEY]: "{broken" });
   loadState();
@@ -140,14 +155,18 @@ test("start over refuses when the stored backup doesn't read back identically", 
   assert.equal(data.size, 1, "the partial backup is removed again");
 });
 
-test("start over without a backup only after it is explicitly requested", () => {
+test("start over without a backup is refused until a download of the original was initiated", () => {
   const data = installMemoryStorage({ [STORAGE_KEY]: "{broken", [HM_KEY]: "hm" });
   loadState();
+  assert.deepEqual(startOverFromUnreadableSave({ withoutBackup: true }), { ok: false, reason: "download-required" });
+  assert.equal(data.get(STORAGE_KEY), "{broken");
+  assert.deepEqual(getStorageProblem(), { reason: "unreadable" });
+
+  markOriginalDownloadStarted();
   assert.deepEqual(startOverFromUnreadableSave({ withoutBackup: true }), { ok: true, backupKey: null });
   assert.deepEqual([...data.keys()], [HM_KEY]);
   assert.equal(getStorageProblem(), null);
 });
-
 test("storage that can't be read: app runs empty but never writes over what may be there", () => {
   const data = installMemoryStorage({ [STORAGE_KEY]: '{"schemaVersion":2,"habits":[]}' });
   globalThis.localStorage.getItem = () => {

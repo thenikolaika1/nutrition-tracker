@@ -6,7 +6,7 @@
 // Built from existing classes only (view, card, empty-state, modal-message,
 // modal-actions, btn) — no new styles.
 
-import { getOriginalSaveText, startOverFromUnreadableSave } from "../state/storage.js";
+import { getOriginalSaveText, markOriginalDownloadStarted, startOverFromUnreadableSave } from "../state/storage.js";
 import { openConfirm, openModal } from "./modal.js";
 import { showToast } from "./toast.js";
 import { dateKeyFromDate } from "../logic/dateUtils.js";
@@ -68,9 +68,13 @@ export function renderStorageProblem(container, problem) {
   container.querySelector('[data-action="start-over"]')?.addEventListener("click", confirmStartOver);
 }
 
+// Browsers don't report whether a download actually reached the disk (it
+// can be cancelled, blocked or saved elsewhere), so this only ever claims
+// the download was STARTED — never that the file is safely saved.
 function downloadOriginal(reason) {
   const rawText = getOriginalSaveText();
   if (rawText === null) return;
+  markOriginalDownloadStarted();
   const { fileName, mimeType, text } = buildOriginalDataDownload(reason, rawText);
   const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
   const a = document.createElement("a");
@@ -80,7 +84,7 @@ function downloadOriginal(reason) {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  showToast("Исходные данные скачаны");
+  showToast("Скачивание запущено — проверьте, что файл появился в загрузках");
 }
 
 async function updateApp(status) {
@@ -148,32 +152,52 @@ function startOver({ withoutBackup = false } = {}) {
     location.reload();
     return;
   }
+  if (result.reason === "download-required") {
+    showToast("Сначала скачайте исходные данные");
+    return;
+  }
   offerDownloadBeforeReset();
 }
 
 // The backup copy could not be stored on the device (full or blocked
-// storage): the only remaining safe copy is a download, so offer it first.
+// storage): the only remaining copy is a download, so "Сбросить без копии"
+// isn't even offered until the user has started one (storage.js enforces
+// the same rule). Whether the file really got saved can't be verified, so
+// the texts say exactly that.
 function offerDownloadBeforeReset() {
   openModal({
     title: "Копия не сохранилась",
     bodyHtml: `
       <p class="modal-message">Сохранить резервную копию на устройстве не удалось: не хватает места или хранилище недоступно. Скачайте исходные данные перед сбросом — иначе они будут потеряны.</p>
+      <p class="modal-message" data-role="download-note">Сброс без копии станет доступен после того, как вы скачаете исходные данные.</p>
       <div class="modal-actions">
         <button type="button" class="btn btn-primary btn-block" data-action="download">Скачать исходные данные</button>
-        <button type="button" class="btn btn-danger btn-block" data-action="reset-anyway">Сбросить без копии</button>
       </div>
     `,
     onMount: (sheet, close) => {
-      sheet.querySelector('[data-action="download"]').addEventListener("click", () => downloadOriginal("unreadable"));
-      sheet.querySelector('[data-action="reset-anyway"]').addEventListener("click", () => {
-        close();
-        openConfirm({
-          title: "Сбросить без копии?",
-          message: "Повреждённые данные будут удалены безвозвратно. Если вы их не скачали, восстановить их будет нельзя.",
-          confirmLabel: "Сбросить без копии",
-          danger: true,
-          onConfirm: () => startOver({ withoutBackup: true }),
+      const actions = sheet.querySelector(".modal-actions");
+      sheet.querySelector('[data-action="download"]').addEventListener("click", () => {
+        downloadOriginal("unreadable");
+        sheet.querySelector('[data-role="download-note"]').textContent =
+          "Скачивание запущено. Браузер не всегда сообщает, сохранился ли файл, — прежде чем сбрасывать, убедитесь, что он появился в загрузках и открывается.";
+        if (actions.querySelector('[data-action="reset-anyway"]')) return;
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "btn btn-danger btn-block";
+        resetBtn.dataset.action = "reset-anyway";
+        resetBtn.textContent = "Сбросить без копии";
+        resetBtn.addEventListener("click", () => {
+          close();
+          openConfirm({
+            title: "Сбросить без копии?",
+            message:
+              "Повреждённые данные будут удалены с устройства безвозвратно. Мы не можем проверить, сохранился ли скачанный файл: продолжайте, только если нашли его в загрузках.",
+            confirmLabel: "Сбросить без копии",
+            danger: true,
+            onConfirm: () => startOver({ withoutBackup: true }),
+          });
         });
+        actions.appendChild(resetBtn);
       });
     },
   });

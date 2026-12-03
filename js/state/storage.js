@@ -245,15 +245,28 @@ export function getOriginalSaveText() {
   return storageProblem ? storageProblem.rawText : null;
 }
 
+// Set once the user has started downloading the original save in this
+// session (see markOriginalDownloadStarted()). A reset WITHOUT a backup is
+// only allowed after that: when no copy can be kept on the device, the
+// download is the only remaining copy. The browser can't confirm the file
+// was actually saved — this only records that the user initiated it.
+let originalDownloadStarted = false;
+
+/** Records that the user initiated "Скачать исходные данные" (not that the file was saved). */
+export function markOriginalDownloadStarted() {
+  originalDownloadStarted = true;
+}
+
 /**
  * "Начать заново" for an unreadable save. First copies the original text
- * to its own backup key and reads it back to verify; only then removes
- * the unusable save. Returns:
- *   { ok: true, backupKey }            — backed up and cleared
- *   { ok: false, reason: "backup-failed" } — nothing changed; the caller
+ * to a NEW backup key (never one that already exists) and reads it back to
+ * verify; only then removes the unusable save. Returns:
+ *   { ok: true, backupKey }                   — backed up and cleared
+ *   { ok: false, reason: "backup-failed" }    — nothing changed; the caller
  *     must offer a download and may retry with { withoutBackup: true }
- *   { ok: true, backupKey: null }      — cleared without a backup (only
- *     when explicitly asked to)
+ *   { ok: false, reason: "download-required" } — withoutBackup was asked
+ *     for before the user initiated a download; nothing changed
+ *   { ok: true, backupKey: null }             — cleared without a backup
  * Refuses (throws) for anything but an unreadable save: a newer-version
  * save is never discarded from here.
  */
@@ -264,17 +277,24 @@ export function startOverFromUnreadableSave({ withoutBackup = false } = {}) {
   }
   const { rawText } = storageProblem;
   let backupKey = null;
-  if (!withoutBackup) {
-    backupKey = `${BACKUP_KEY_PREFIX}unreadable-${Date.now()}`;
+  if (withoutBackup) {
+    if (!originalDownloadStarted) return { ok: false, reason: "download-required" };
+  } else {
+    let created = false;
     try {
+      backupKey = unusedKey(`${BACKUP_KEY_PREFIX}unreadable-${Date.now()}`);
       localStorage.setItem(backupKey, rawText);
+      created = true;
       if (localStorage.getItem(backupKey) !== rawText) throw new Error("Backup read-back mismatch");
     } catch (err) {
       console.warn("Habit Mountain: could not back up the unreadable save.", err);
-      try {
-        localStorage.removeItem(backupKey);
-      } catch {
-        // Nothing more to clean up.
+      // Only ever remove a key this call created itself.
+      if (created) {
+        try {
+          localStorage.removeItem(backupKey);
+        } catch {
+          // Nothing more to clean up.
+        }
       }
       return { ok: false, reason: "backup-failed" };
     }
@@ -283,6 +303,16 @@ export function startOverFromUnreadableSave({ withoutBackup = false } = {}) {
   storageProblem = null;
   cachedState = null;
   return { ok: true, backupKey };
+}
+
+/** `base`, or `base-2`, `base-3`, ... — the first key not present in storage. */
+function unusedKey(base) {
+  if (localStorage.getItem(base) === null) return base;
+  for (let i = 2; i < 1000; i++) {
+    const key = `${base}-${i}`;
+    if (localStorage.getItem(key) === null) return key;
+  }
+  throw new Error("No free backup key");
 }
 
 export function saveState(state) {
@@ -365,6 +395,7 @@ export function invalidateStateCache() {
   cachedState = null;
   storageProblem = null;
   storageUnreadable = false;
+  originalDownloadStarted = false;
 }
 
 /**
