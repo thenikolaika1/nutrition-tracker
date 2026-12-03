@@ -25,7 +25,7 @@ export function renderChallengesView(container) {
     .sort((a, b) => DIFFICULTY_RANK[a.difficulty] - DIFFICULTY_RANK[b.difficulty]);
 
   container.innerHTML = `
-    <section class="view">
+    <section class="view view--challenges">
       <div class="view-header">
         <div class="challenges-title">
           <h1>Испытай себя!</h1>
@@ -64,6 +64,7 @@ function challengeCardHtml(challenge, done, monthStats, activeMonthKey) {
       <div class="media-card-scrim">
         <div class="media-card-title">${challenge.title}</div>
         <div class="media-card-meta">${challenge.description}</div>
+        <div class="challenge-card-bar" aria-hidden="true"><span class="challenge-card-bar-fill" style="width: ${Math.round(pct * 100)}%"></span></div>
       </div>
     </div>`;
 }
@@ -73,6 +74,10 @@ function openChallengeDetail(challenge, done, monthStats) {
   openModal({
     title: challenge.title,
     bodyHtml: `
+      <div class="challenge-detail-progress${done ? " is-done" : ""}" aria-hidden="true">
+        <div class="challenge-detail-progress-track"><span class="challenge-detail-progress-fill" style="width: ${pct}%"></span></div>
+        <span class="challenge-detail-progress-pct">${pct}%</span>
+      </div>
       <p class="modal-message">${challenge.description}</p>
       <p class="modal-message">${
         done

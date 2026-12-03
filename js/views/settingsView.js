@@ -30,7 +30,7 @@ export function renderSettingsView(container) {
   const globalPause = currentOrNextPause(getGlobalPauses());
 
   container.innerHTML = `
-    <section class="view">
+    <section class="view view--settings">
       <div class="view-header">
         <h1>Настройки</h1>
       </div>

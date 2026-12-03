@@ -204,6 +204,21 @@
      moment, including with a modal already open (e.g. mid day-detail
      edit), and should always read as the topmost thing on screen. */
   --z-celebration: 110;
+  /* ---- V57 section accent: "smoky amethyst" ----
+   * One expressive shade from the brand lavender, used only on the
+   * Испытания and Настройки screens (css/sections.css) to give them a
+   * richer, more motivating look without touching the global palette. */
+  --feature: #7a70c0;
+  --feature-deep: #554c95;
+  --feature-rgb: 122, 112, 192;
+  --feature-soft: #eeecf9;
+  --feature-on: #ffffff;
+  --feature-scrim-rgb: 46, 40, 92;
+  --gradient-feature: linear-gradient(140deg, #8a80cf 0%, #6b61b3 100%);
+  --feature-strong: #6b61b3;
+  --gradient-feature-soft: linear-gradient(140deg, #ebe8fa 0%, #f1f6e6 100%);
+  --gradient-feature-heading: linear-gradient(120deg, #3b3570 0%, #7a70c0 100%);
+  --shadow-feature: 0 10px 26px rgba(122, 112, 192, 0.26);
 }
 
 /* Dark tokens are defined twice on purpose: the media query covers the
@@ -284,6 +299,18 @@
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.22);
     --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.35), 0 16px 36px rgba(0, 0, 0, 0.4);
     --shadow-accent: 0 8px 22px rgba(0, 0, 0, 0.3);
+    /* ---- V57 section accent: "smoky amethyst" (dark) ---- */
+    --feature: #aaa1ea;
+    --feature-deep: #c9c2f6;
+    --feature-rgb: 170, 161, 234;
+    --feature-soft: #2b2944;
+    --feature-on: #ffffff;
+    --feature-scrim-rgb: 26, 23, 52;
+    --gradient-feature: linear-gradient(140deg, #8a80cf 0%, #645aa8 100%);
+    --feature-strong: #645aa8;
+    --gradient-feature-soft: linear-gradient(140deg, #2e2b4a 0%, #262f24 100%);
+    --gradient-feature-heading: linear-gradient(120deg, #f1f0fb 0%, #bdb5f2 100%);
+    --shadow-feature: 0 10px 26px rgba(0, 0, 0, 0.38);
   }
 }
 
@@ -361,4 +388,16 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.22);
   --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.35), 0 16px 36px rgba(0, 0, 0, 0.4);
   --shadow-accent: 0 8px 22px rgba(0, 0, 0, 0.3);
+  /* ---- V57 section accent: "smoky amethyst" (dark) ---- */
+  --feature: #aaa1ea;
+  --feature-deep: #c9c2f6;
+  --feature-rgb: 170, 161, 234;
+  --feature-soft: #2b2944;
+  --feature-on: #ffffff;
+  --feature-scrim-rgb: 26, 23, 52;
+  --gradient-feature: linear-gradient(140deg, #8a80cf 0%, #645aa8 100%);
+  --feature-strong: #645aa8;
+  --gradient-feature-soft: linear-gradient(140deg, #2e2b4a 0%, #262f24 100%);
+  --gradient-feature-heading: linear-gradient(120deg, #f1f0fb 0%, #bdb5f2 100%);
+  --shadow-feature: 0 10px 26px rgba(0, 0, 0, 0.38);
 }
