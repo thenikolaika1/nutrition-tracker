@@ -66,8 +66,8 @@ function clampToNotFuture(vm) {
  * challenge evaluation) — this is purely a display-time computation, never
  * persisted or fed back into anything.
  */
-function computeViewedMonthData(vm, activeHabits, entriesByHabit, firstAscentStart) {
-  const monthStats = computeMonthStats(vm.year, vm.month, activeHabits, entriesByHabit, firstAscentStart);
+function computeViewedMonthData(vm, activeHabits, entriesByHabit, firstAscentStart, scheduler) {
+  const monthStats = computeMonthStats(vm.year, vm.month, activeHabits, entriesByHabit, firstAscentStart, { scheduler });
   // "Идеальные дни" — a plain COUNT of days within the browsed month where
   // every eligible habit was done (monthStats.days[].perfect, the same
   // per-day flag challenges.js's "Безупречный месяц" checks), NOT a
@@ -113,7 +113,7 @@ export function renderMountainView(container) {
   if (viewedMonth === null) viewedMonth = todayParts();
   const vm = clampToNotFuture(viewedMonth);
   viewedMonth = vm;
-  const viewedData = computeViewedMonthData(vm, stats.historyHabits, entriesByHabit, firstAscentStart);
+  const viewedData = computeViewedMonthData(vm, stats.historyHabits, entriesByHabit, firstAscentStart, stats.scheduler);
 
   if (container.querySelector(".mountain-wrap svg")) {
     patchMountainView(container, stats, tKey, vm, viewedData);
