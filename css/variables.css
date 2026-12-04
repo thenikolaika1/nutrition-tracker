@@ -1,14 +1,16 @@
 /* ==========================================================================
- * V56 design system — a calm, natural green-and-lavender look taken straight
- * from the nutritionist's logo (pistachio roof fading into lavender, sky-blue
- * lettering, lots of white). No colour dominates:
- *   pistachio / sage — fresh, natural: primary actions' green half, success,
- *                      done states, statistics, toggles
- *   dusty lavender   — calm, gentle: navigation, selection, "today", links,
- *                      rings; never as a large saturated area
- *   logo gradient    — pistachio → lavender, for the main call-to-action
- *                      buttons and decorative highlights
- *   sky blue         — secondary brand accent: events, information
+ * V58 design system — "Natural Clarity".
+ *
+ * Apple-style clarity (one typeface, flat surfaces, hairline separators,
+ * restrained shadows, one primary colour) combined with a natural wellness
+ * palette taken from the nutritionist's logo:
+ *   leaf green / pistachio — PRIMARY: buttons, selection, active tab,
+ *                            toggles, links, progress, success, done states
+ *   lavender               — secondary: "today", gentle highlights
+ *   sky blue               — point accent: events, information
+ *   warm sage neutrals     — backgrounds, text, separators (no violet cast)
+ * Gradients are kept only where they carry meaning (photo scrims, the
+ * mountain sky, the onboarding hero); everything else is flat.
  * EVERY colour in the app comes from the tokens in this file (enforced by
  * tests/palette.test.mjs): edit them here to re-theme the whole app.
  *
@@ -20,151 +22,139 @@
 
   /* ---- brand (logo) colours: fixed in both themes ---- */
   --brand-pistachio: #c8df98;
-  --brand-pistachio-deep: #4f7a1e;
+  --brand-pistachio-deep: #4f7f2a;
   --brand-lavender: #cdc6ee;
-  --brand-lavender-deep: #5a5296;
+  --brand-lavender-deep: #5f58a3;
   --brand-sky: #61b2e1;
-  --brand-sky-deep: #256d9f;
+  --brand-sky-deep: #1f6597;
   --brand-white: #ffffff;
-  /* The logo's signature fade: pistachio roof melting into lavender. */
+  /* The logo's own fade (pistachio roof into lavender) — decorative only. */
   --gradient-brand: linear-gradient(135deg, var(--brand-pistachio), var(--brand-lavender));
-  /* Full-bleed hero (onboarding welcome): sage light from the bottom-left,
-   * lavender light from the top-right, over a calm slate-lavender base that
-   * keeps white text readable (no muddy midpoint between the two hues). */
-  --gradient-hero:
-    radial-gradient(120% 70% at 0% 100%, rgba(104, 140, 72, 0.95), rgba(104, 140, 72, 0) 75%),
-    radial-gradient(100% 60% at 100% 0%, rgba(124, 116, 182, 0.9), rgba(124, 116, 182, 0) 72%),
-    #56697a;
+  /* Onboarding welcome: a calm deep-leaf backdrop for white text. */
+  --gradient-hero: linear-gradient(170deg, #5b8a36 0%, #3f6a24 100%);
 
-  /* ---- surfaces ---- */
-  --color-bg: #f8f9f4;
-  /* Airy background: a faint lavender light at the top, fresh pistachio air
-   * at the bottom, a breath of sky on the right. */
-  --app-background:
-    radial-gradient(110% 50% at 0% 0%, rgba(205, 198, 238, 0.42), rgba(205, 198, 238, 0) 62%),
-    radial-gradient(70% 35% at 100% 6%, rgba(97, 178, 225, 0.1), rgba(97, 178, 225, 0) 60%),
-    radial-gradient(120% 55% at 60% 100%, rgba(200, 223, 152, 0.34), rgba(200, 223, 152, 0) 68%),
-    #f8f9f4;
+  /* ---- surfaces: warm sage neutrals ---- */
+  --color-bg: #f4f6f0;
+  --app-background: #f4f6f0;
   --color-surface: #ffffff;
-  --color-surface-alt: #f4f5ee;
-  --color-border: #e7e9e0;
-  --color-text: #262838;
-  --color-text-muted: #676b7c;
+  --color-surface-alt: #eef1e8;
+  --color-border: #e3e7dc;
+  --color-text: #1c2419;
+  --color-text-muted: #646d60;
 
-  /* ---- lavender: navigation, selection, links, rings (muted, dusty) ---- */
-  --color-accent: #6f66ad;
-  --color-accent-dark: #5a5296;
+  /* ---- primary: leaf green (selection, links, active states) ---- */
+  --color-accent: #4f7f2a;
+  --color-accent-dark: #3e6620;
   --color-accent-contrast: #ffffff;
-  --color-accent-rgb: 111, 102, 173;
-  --color-accent-soft: #efedf8;
-  --gradient-accent: linear-gradient(135deg, #8a81c4 0%, #6f66ad 100%);
-  /* "Today" marker: a soft lavender tile, not a saturated block. */
-  --color-today-bg: #ebe7f8;
-  --color-today-text: #4b437f;
-  --gradient-today: linear-gradient(135deg, #eeebfa 0%, #e2ddf5 100%);
+  --color-accent-rgb: 79, 127, 42;
+  --color-accent-soft: #eaf3dc;
+  --gradient-accent: #4f7f2a;
+  /* "Today": the logo lavender as a quiet secondary marker. */
+  --color-today-bg: #eeebfa;
+  --color-today-text: #4b4485;
+  --gradient-today: #eeebfa;
 
-  /* ---- primary call-to-action: the logo's pistachio → lavender fade ---- */
-  --gradient-primary: linear-gradient(120deg, #c3dd8f 0%, #cbc3ee 100%);
-  --color-on-primary: #262838;
-  --shadow-primary: 0 8px 22px rgba(120, 140, 90, 0.22);
+  /* ---- primary call-to-action: solid leaf green, white label ---- */
+  --gradient-primary: #4f7f2a;
+  --color-on-primary: #ffffff;
+  --shadow-primary: 0 1px 2px rgba(31, 52, 18, 0.16);
 
-  /* Screen titles: deep ink warming into dusty lavender. */
-  --gradient-heading: linear-gradient(120deg, #2b2d3f 0%, #625a9e 100%);
-  /* Big numbers (stats): deep sage green. */
-  --gradient-stat: linear-gradient(135deg, #5d8a2f 0%, #3e6420 100%);
-  /* Soft fade for decorative tiles (emoji medals, active tab). */
-  --gradient-brand-soft: linear-gradient(135deg, #e7f1d3, #ece9f8);
-  /* Progress bars: pistachio growing into lavender, like the logo. */
-  --gradient-progress: linear-gradient(90deg, #a9cd6c, #a59de0);
+  /* Headings and big numbers are plain solid colours (no gradient text). */
+  --gradient-heading: #1c2419;
+  --gradient-stat: #3e6620;
+  --color-stat: #3e6620;
+  /* Soft tinted tile (icon tiles, active tab, decorative frames). */
+  --gradient-brand-soft: #eaf3dc;
+  /* Progress bars: solid fresh green. */
+  --gradient-progress: #7fae45;
 
-  /* ---- green: success, done states, positive results ---- */
-  --color-success: #4f7a1e;
-  --color-success-rgb: 79, 122, 30;
-  --color-success-fill: #b4d47c;
-  /* Mid pistachio for thin success graphics (progress rings, arcs). */
-  --color-success-mark: #86b443;
-  --gradient-success: linear-gradient(135deg, #d3e9a8 0%, #b0d277 100%);
-  --color-success-contrast: #2c4410;
-  --color-success-soft: #eff6e1;
+  /* ---- success: the same green family ---- */
+  --color-success: #4f7f2a;
+  --color-success-rgb: 79, 127, 42;
+  --color-success-fill: #b9d985;
+  /* Mid green for thin success graphics (rings, arcs). */
+  --color-success-mark: #7fae45;
+  /* Done day / done badge fill: the logo pistachio itself. */
+  --gradient-success: #c8df98;
+  --color-success-contrast: #2a4210;
+  --color-success-soft: #eff6e3;
 
-  /* ---- pause / rest: a quiet grey-lavender ---- */
-  --color-secondary: #5f6076;
-  --color-secondary-soft: #f0f0f4;
-  --color-secondary-rgb: 95, 96, 118;
+  /* ---- pause / rest: neutral grey ---- */
+  --color-secondary: #5f665c;
+  --color-secondary-soft: #eff1ec;
+  --color-secondary-rgb: 95, 102, 92;
 
   /* ---- info: sky blue ---- */
-  --color-info: #256d9f;
-  --color-info-soft: #e3f1fb;
+  --color-info: #1f6597;
+  --color-info-soft: #e5f2fb;
 
-  --color-danger: #c2495f;
-  --color-danger-dark: #a0384c;
-  --color-danger-rgb: 194, 73, 95;
-  --color-warning: #cf8e2e;
+  --color-danger: #c0463f;
+  --color-danger-dark: #a23731;
+  --color-danger-rgb: 192, 70, 63;
+  --color-warning: #c9862b;
   /* Celebration gold (medals, summit, walked trail) — a soft honey gold. */
-  --color-gold: #ebc160;
-  --color-gold-dark: #d2a23a;
-  --color-gold-rgb: 235, 193, 96;
+  --color-gold: #e9bf5c;
+  --color-gold-dark: #cf9f36;
+  --color-gold-rgb: 233, 191, 92;
   --color-gold-contrast: #3a2a05;
   /* The strongest neutral in the current theme. */
-  --color-ink: #1d1f2c;
+  --color-ink: #141a12;
   /* Fixed dark ink for text on always-light surfaces (photo pills). */
-  --color-ink-fixed: #1d1f2c;
+  --color-ink-fixed: #141a12;
   /* Text and pills placed over photos / dark scrims — always light. */
   --color-on-media: #ffffff;
   --color-on-media-rgb: 255, 255, 255;
-  /* Dark overlays (modal backdrop, photo scrims): deep violet night. */
-  --color-scrim-rgb: 30, 32, 44;
-  /* Shadow tint: a soft slate with a hint of lavender. */
-  --color-shadow-rgb: 52, 54, 84;
+  /* Dark overlays (modal backdrop, photo scrims): deep forest night. */
+  --color-scrim-rgb: 18, 24, 16;
+  /* Shadow tint: a neutral, slightly green-grey. */
+  --color-shadow-rgb: 28, 38, 24;
   --color-knob: #ffffff;
   /* Frosted surfaces floating over content (tab bar, mountain caption). */
-  --color-surface-overlay: rgba(255, 255, 255, 0.82);
+  --color-surface-overlay: rgba(255, 255, 255, 0.86);
   --illustration-light: #ffffff;
 
   /* ---- decorative stage palette (theme-aware: medal disc, habit hero
    * scenes, calendar hero fallback) ---- */
-  --stage-base: #d9ebb5;
-  --stage-base-dark: #b9d58a;
-  --stage-forest: #8fb173;
-  --stage-forest-dark: #5b7a58;
-  --stage-rocks: #bcb6db;
-  --stage-rocks-dark: #2d2948;
+  --stage-base: #d6e9b3;
+  --stage-base-dark: #b6d488;
+  --stage-forest: #8ab06a;
+  --stage-forest-dark: #557a4a;
+  --stage-rocks: #c6c2dd;
+  --stage-rocks-dark: #2c3528;
   --stage-summit: #ffffff;
-  --stage-summit-dark: #ece9fa;
-  --stage-sky-top: #dcd6f3;
-  --stage-sky-mid: #f5f4fb;
-  --stage-sky-bottom: #eef6e0;
+  --stage-summit-dark: #eef1f6;
+  --stage-sky-top: #d9ecf7;
+  --stage-sky-mid: #f3f8f0;
+  --stage-sky-bottom: #e6f1d6;
   --stage-sky-glow: rgba(255, 255, 255, 0.7);
 
   /* ---- Прогресс mountain illustration (css/mountain.css + the 12 year
-   * mini-mountains) ONLY — declared only here in :root and never redefined
-   * mini-mountains). Soft sage forest and lavender rock, so it sits in the
-   * same pastel world as the rest of the interface. The illustration itself
-   * stays light in both themes; the dark theme only redefines the three sky
-   * tokens into a dimmer "twilight" so the card doesn't glare. ---- */
-  --mountain-sky-top: #dcd6f3;
-  --mountain-sky-mid: #f5f4fb;
-  --mountain-sky-bottom: #eef6e0;
-  --mountain-sky-glow: rgba(255, 255, 255, 0.8);
-  --mountain-base: #d9ebb5;
-  --mountain-base-dark: #b9d58a;
-  --mountain-forest: #8fb173;
-  --mountain-forest-dark: #5b7a58;
-  --mountain-rocks: #bcb6db;
+   * mini-mountains) ONLY. Sky from the logo's blue, fresh green forest,
+   * soft lavender-grey rock. The illustration stays light in both themes;
+   * the dark theme only redefines the three sky tokens into a dusk. ---- */
+  --mountain-sky-top: #d9ecf7;
+  --mountain-sky-mid: #f3f8f0;
+  --mountain-sky-bottom: #e6f1d6;
+  --mountain-sky-glow: rgba(255, 255, 255, 0.75);
+  --mountain-base: #d6e9b3;
+  --mountain-base-dark: #b6d488;
+  --mountain-forest: #8ab06a;
+  --mountain-forest-dark: #557a4a;
+  --mountain-rocks: #c6c2dd;
   --mountain-summit: #ffffff;
-  --mountain-summit-dark: #ece9fa;
+  --mountain-summit-dark: #eef1f6;
   --mountain-cloud: #ffffff;
-  --mountain-fog: #f7f5fe;
+  --mountain-fog: #f6f9f3;
   --mountain-trail: #fffdf5;
-  --mountain-walked: #ebc160;
-  --mountain-walked-rgb: 235, 193, 96;
-  --mountain-flagpole: #8a85a8;
-  --mountain-flag: #8a81c4;
-  --mountain-flag-dark: #6f66ad;
-  --mountain-ink: #3a3560;
-  --mountain-label-fill: #262838;
-  --mountain-label-halo: #f8f9f4;
-  --mountain-label-shadow: rgba(52, 54, 84, 0.25);
+  --mountain-walked: #e9bf5c;
+  --mountain-walked-rgb: 233, 191, 92;
+  --mountain-flagpole: #8a9286;
+  --mountain-flag: #5b8a36;
+  --mountain-flag-dark: #3f6a24;
+  --mountain-ink: #2f3a2a;
+  --mountain-label-fill: #1c2419;
+  --mountain-label-halo: #f4f6f0;
+  --mountain-label-shadow: rgba(28, 38, 24, 0.22);
   --mountain-success: #d9aa3a;
 
   /* spacing scale */
@@ -175,25 +165,24 @@
   --space-5: 24px;
   --space-6: 32px;
 
+  /* Apple-like rhythm: 10 controls, 14 cells/cards, 20 large cards/sheets. */
   --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
   --radius-round: 999px;
 
-  /* Layered, violet-tinted, very soft — depth without heaviness. */
-  --shadow-sm: 0 1px 2px rgba(var(--color-shadow-rgb), 0.04), 0 4px 14px rgba(var(--color-shadow-rgb), 0.06);
-  --shadow-md: 0 2px 6px rgba(var(--color-shadow-rgb), 0.06), 0 16px 36px rgba(var(--color-shadow-rgb), 0.12);
-  /* Glow under primary (lavender) buttons. */
-  --shadow-accent: 0 8px 22px rgba(var(--color-accent-rgb), 0.22);
+  /* Restrained, neutral depth: a hairline plus a soft lift. */
+  --shadow-sm: 0 1px 2px rgba(var(--color-shadow-rgb), 0.05), 0 2px 8px rgba(var(--color-shadow-rgb), 0.04);
+  --shadow-md: 0 4px 12px rgba(var(--color-shadow-rgb), 0.08), 0 16px 40px rgba(var(--color-shadow-rgb), 0.1);
+  --shadow-accent: 0 1px 2px rgba(31, 52, 18, 0.16);
 
   --tabbar-height: 64px;
   --header-height: 56px;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  /* Accent-only display font (screen headings, big stat numbers, mountain
-   * captions) — loaded via Google Fonts in index.html. Falls straight back
-   * to the system stack if it hasn't loaded yet or fails to load. */
-  --font-display: "Manrope", var(--font-sans);
+  /* One typeface everywhere: Inter (self-hosted in assets/fonts, works
+   * offline; full Cyrillic), then the platform's own UI font. */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
 
   --z-tabbar: 50;
   --z-onboarding: 90;
@@ -204,21 +193,6 @@
      moment, including with a modal already open (e.g. mid day-detail
      edit), and should always read as the topmost thing on screen. */
   --z-celebration: 110;
-  /* ---- V57 section accent: "smoky amethyst" ----
-   * One expressive shade from the brand lavender, used only on the
-   * Испытания and Настройки screens (css/sections.css) to give them a
-   * richer, more motivating look without touching the global palette. */
-  --feature: #7a70c0;
-  --feature-deep: #554c95;
-  --feature-rgb: 122, 112, 192;
-  --feature-soft: #eeecf9;
-  --feature-on: #ffffff;
-  --feature-scrim-rgb: 46, 40, 92;
-  --gradient-feature: linear-gradient(140deg, #8a80cf 0%, #6b61b3 100%);
-  --feature-strong: #6b61b3;
-  --gradient-feature-soft: linear-gradient(140deg, #ebe8fa 0%, #f1f6e6 100%);
-  --gradient-feature-heading: linear-gradient(120deg, #3b3570 0%, #7a70c0 100%);
-  --shadow-feature: 0 10px 26px rgba(122, 112, 192, 0.26);
 }
 
 /* Dark tokens are defined twice on purpose: the media query covers the
@@ -227,177 +201,147 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-bg: #131519;
-    --app-background:
-      radial-gradient(110% 50% at 0% 0%, rgba(140, 128, 210, 0.16), rgba(140, 128, 210, 0) 62%),
-      radial-gradient(70% 35% at 100% 6%, rgba(97, 178, 225, 0.06), rgba(97, 178, 225, 0) 60%),
-      radial-gradient(120% 55% at 60% 100%, rgba(168, 204, 106, 0.1), rgba(168, 204, 106, 0) 68%),
-      #131519;
-    --color-surface: #1b1d24;
-    --color-surface-alt: #23262e;
-    --color-border: #2f323c;
-    --color-text: #eeeff3;
-    --color-text-muted: #a4a8b8;
-    --color-accent: #b9b1e8;
-    --color-accent-dark: #a198dc;
-    --color-accent-contrast: #1b1830;
-    --color-accent-rgb: 185, 177, 232;
-    --color-accent-soft: #2a2840;
-    --gradient-accent: linear-gradient(135deg, #c4bdee 0%, #a198dc 100%);
-    --color-today-bg: #2b2a3d;
-    --color-today-text: #d9d3f7;
-    --gradient-today: linear-gradient(135deg, #2f2d43 0%, #282a3a 100%);
-    --gradient-primary: linear-gradient(120deg, #b3cf80 0%, #b2a9e2 100%);
-    --color-on-primary: #1a1d12;
-    --shadow-primary: 0 8px 22px rgba(0, 0, 0, 0.35);
-    --gradient-heading: linear-gradient(120deg, #f1f2f6 0%, #c9c2ef 100%);
-    --gradient-stat: linear-gradient(135deg, #d2e8a8 0%, #b3d47c 100%);
-    --gradient-brand-soft: linear-gradient(135deg, #2b3324, #2b2940);
-    --gradient-progress: linear-gradient(90deg, #b3d47c, #b2a9e2);
-    --color-success: #bcdb86;
-    --color-success-rgb: 188, 219, 134;
-    --color-success-fill: #a8cc6a;
-    --color-success-mark: #b6d57f;
-    --gradient-success: linear-gradient(135deg, #c8e39a 0%, #a8cc6a 100%);
-    --color-success-contrast: #22340a;
-    --color-success-soft: #232b1c;
-    --color-secondary: #a8a9bc;
-    --color-secondary-soft: #24252f;
-    --color-secondary-rgb: 168, 169, 188;
-    --color-info: #82c6ee;
-    --color-info-soft: #1c3243;
-    --color-danger: #f08a9c;
-    --color-danger-dark: #e06f84;
-    --color-danger-rgb: 240, 138, 156;
+    --color-bg: #10130f;
+    --app-background: #10130f;
+    --color-surface: #1a1e18;
+    --color-surface-alt: #232821;
+    --color-border: #2e342b;
+    --color-text: #eef1ea;
+    --color-text-muted: #a3ab9e;
+    --color-accent: #9fcb64;
+    --color-accent-dark: #b8dc8c;
+    --color-accent-contrast: #12200a;
+    --color-accent-rgb: 159, 203, 100;
+    --color-accent-soft: #24301b;
+    --gradient-accent: #9fcb64;
+    --color-today-bg: #2a2840;
+    --color-today-text: #d6d0f6;
+    --gradient-today: #2a2840;
+    --gradient-primary: #9fcb64;
+    --color-on-primary: #12200a;
+    --shadow-primary: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --gradient-heading: #eef1ea;
+    --gradient-stat: #b8dc8c;
+    --color-stat: #b8dc8c;
+    --gradient-brand-soft: #24301b;
+    --gradient-progress: #9fcb64;
+    --color-success: #b0d57c;
+    --color-success-rgb: 176, 213, 124;
+    --color-success-fill: #8db955;
+    --color-success-mark: #9fcb64;
+    --gradient-success: #a9cf73;
+    --color-success-contrast: #172708;
+    --color-success-soft: #212b19;
+    --color-secondary: #a8aea4;
+    --color-secondary-soft: #23271f;
+    --color-secondary-rgb: 168, 174, 164;
+    --color-info: #7cc3ee;
+    --color-info-soft: #17303f;
+    --color-danger: #ef8a84;
+    --color-danger-dark: #e06c66;
+    --color-danger-rgb: 239, 138, 132;
     --color-warning: #e8b05a;
-    --color-gold: #f2cd6b;
-    --color-gold-dark: #dcb04a;
-    --color-gold-rgb: 242, 205, 107;
-    --color-ink: #f2f3f7;
-    --color-scrim-rgb: 6, 7, 10;
+    --color-gold: #f0cb69;
+    --color-gold-dark: #d9ad48;
+    --color-gold-rgb: 240, 203, 105;
+    --color-ink: #f1f4ee;
+    --color-scrim-rgb: 4, 6, 4;
     --color-shadow-rgb: 0, 0, 0;
-    --color-knob: #f2f3f7;
-    --color-surface-overlay: rgba(27, 29, 36, 0.84);
-    --illustration-light: #f2f3f7;
+    --color-knob: #f1f4ee;
+    --color-surface-overlay: rgba(26, 30, 24, 0.86);
+    --illustration-light: #f1f4ee;
 
-    --stage-base: #3b4a2c;
-    --stage-base-dark: #2b371f;
+    --stage-base: #3a4a2b;
+    --stage-base-dark: #2a371f;
     --stage-forest: #33452a;
     --stage-forest-dark: #1d2818;
-    --stage-rocks: #474563;
-    --stage-rocks-dark: #0e0e16;
-    --stage-summit: #ebeaf4;
-    --stage-summit-dark: #c9c4e6;
-    --stage-sky-top: #2b2847;
-    --stage-sky-mid: #1a1b26;
-    --stage-sky-bottom: #141a15;
-    --stage-sky-glow: rgba(205, 198, 238, 0.14);
-    --mountain-sky-top: #bdb5e2;
-    --mountain-sky-mid: #dddaee;
-    --mountain-sky-bottom: #d3e2bb;
+    --stage-rocks: #464b5a;
+    --stage-rocks-dark: #0e110d;
+    --stage-summit: #eef1ea;
+    --stage-summit-dark: #c9d0c4;
+    --stage-sky-top: #1f2b33;
+    --stage-sky-mid: #171b17;
+    --stage-sky-bottom: #141a12;
+    --stage-sky-glow: rgba(205, 225, 190, 0.1);
+    --mountain-sky-top: #a7bfcd;
+    --mountain-sky-mid: #d5ddd6;
+    --mountain-sky-bottom: #c9ddb0;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.22);
-    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.35), 0 16px 36px rgba(0, 0, 0, 0.4);
-    --shadow-accent: 0 8px 22px rgba(0, 0, 0, 0.3);
-    /* ---- V57 section accent: "smoky amethyst" (dark) ---- */
-    --feature: #aaa1ea;
-    --feature-deep: #c9c2f6;
-    --feature-rgb: 170, 161, 234;
-    --feature-soft: #2b2944;
-    --feature-on: #ffffff;
-    --feature-scrim-rgb: 26, 23, 52;
-    --gradient-feature: linear-gradient(140deg, #8a80cf 0%, #645aa8 100%);
-    --feature-strong: #645aa8;
-    --gradient-feature-soft: linear-gradient(140deg, #2e2b4a 0%, #262f24 100%);
-    --gradient-feature-heading: linear-gradient(120deg, #f1f0fb 0%, #bdb5f2 100%);
-    --shadow-feature: 0 10px 26px rgba(0, 0, 0, 0.38);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.45);
+    --shadow-accent: 0 1px 2px rgba(0, 0, 0, 0.4);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #131519;
-  --app-background:
-    radial-gradient(110% 50% at 0% 0%, rgba(140, 128, 210, 0.16), rgba(140, 128, 210, 0) 62%),
-    radial-gradient(70% 35% at 100% 6%, rgba(97, 178, 225, 0.06), rgba(97, 178, 225, 0) 60%),
-    radial-gradient(120% 55% at 60% 100%, rgba(168, 204, 106, 0.1), rgba(168, 204, 106, 0) 68%),
-    #131519;
-  --color-surface: #1b1d24;
-  --color-surface-alt: #23262e;
-  --color-border: #2f323c;
-  --color-text: #eeeff3;
-  --color-text-muted: #a4a8b8;
-  --color-accent: #b9b1e8;
-  --color-accent-dark: #a198dc;
-  --color-accent-contrast: #1b1830;
-  --color-accent-rgb: 185, 177, 232;
-  --color-accent-soft: #2a2840;
-  --gradient-accent: linear-gradient(135deg, #c4bdee 0%, #a198dc 100%);
-  --color-today-bg: #2b2a3d;
-  --color-today-text: #d9d3f7;
-  --gradient-today: linear-gradient(135deg, #2f2d43 0%, #282a3a 100%);
-  --gradient-primary: linear-gradient(120deg, #b3cf80 0%, #b2a9e2 100%);
-  --color-on-primary: #1a1d12;
-  --shadow-primary: 0 8px 22px rgba(0, 0, 0, 0.35);
-  --gradient-heading: linear-gradient(120deg, #f1f2f6 0%, #c9c2ef 100%);
-  --gradient-stat: linear-gradient(135deg, #d2e8a8 0%, #b3d47c 100%);
-  --gradient-brand-soft: linear-gradient(135deg, #2b3324, #2b2940);
-  --gradient-progress: linear-gradient(90deg, #b3d47c, #b2a9e2);
-  --color-success: #bcdb86;
-  --color-success-rgb: 188, 219, 134;
-  --color-success-fill: #a8cc6a;
-  --color-success-mark: #b6d57f;
-  --gradient-success: linear-gradient(135deg, #c8e39a 0%, #a8cc6a 100%);
-  --color-success-contrast: #22340a;
-  --color-success-soft: #232b1c;
-  --color-secondary: #a8a9bc;
-  --color-secondary-soft: #24252f;
-  --color-secondary-rgb: 168, 169, 188;
-  --color-info: #82c6ee;
-  --color-info-soft: #1c3243;
-  --color-danger: #f08a9c;
-  --color-danger-dark: #e06f84;
-  --color-danger-rgb: 240, 138, 156;
+  --color-bg: #10130f;
+  --app-background: #10130f;
+  --color-surface: #1a1e18;
+  --color-surface-alt: #232821;
+  --color-border: #2e342b;
+  --color-text: #eef1ea;
+  --color-text-muted: #a3ab9e;
+  --color-accent: #9fcb64;
+  --color-accent-dark: #b8dc8c;
+  --color-accent-contrast: #12200a;
+  --color-accent-rgb: 159, 203, 100;
+  --color-accent-soft: #24301b;
+  --gradient-accent: #9fcb64;
+  --color-today-bg: #2a2840;
+  --color-today-text: #d6d0f6;
+  --gradient-today: #2a2840;
+  --gradient-primary: #9fcb64;
+  --color-on-primary: #12200a;
+  --shadow-primary: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --gradient-heading: #eef1ea;
+  --gradient-stat: #b8dc8c;
+  --color-stat: #b8dc8c;
+  --gradient-brand-soft: #24301b;
+  --gradient-progress: #9fcb64;
+  --color-success: #b0d57c;
+  --color-success-rgb: 176, 213, 124;
+  --color-success-fill: #8db955;
+  --color-success-mark: #9fcb64;
+  --gradient-success: #a9cf73;
+  --color-success-contrast: #172708;
+  --color-success-soft: #212b19;
+  --color-secondary: #a8aea4;
+  --color-secondary-soft: #23271f;
+  --color-secondary-rgb: 168, 174, 164;
+  --color-info: #7cc3ee;
+  --color-info-soft: #17303f;
+  --color-danger: #ef8a84;
+  --color-danger-dark: #e06c66;
+  --color-danger-rgb: 239, 138, 132;
   --color-warning: #e8b05a;
-  --color-gold: #f2cd6b;
-  --color-gold-dark: #dcb04a;
-  --color-gold-rgb: 242, 205, 107;
-  --color-ink: #f2f3f7;
-  --color-scrim-rgb: 6, 7, 10;
+  --color-gold: #f0cb69;
+  --color-gold-dark: #d9ad48;
+  --color-gold-rgb: 240, 203, 105;
+  --color-ink: #f1f4ee;
+  --color-scrim-rgb: 4, 6, 4;
   --color-shadow-rgb: 0, 0, 0;
-  --color-knob: #f2f3f7;
-  --color-surface-overlay: rgba(27, 29, 36, 0.84);
-  --illustration-light: #f2f3f7;
+  --color-knob: #f1f4ee;
+  --color-surface-overlay: rgba(26, 30, 24, 0.86);
+  --illustration-light: #f1f4ee;
 
-  --stage-base: #3b4a2c;
-  --stage-base-dark: #2b371f;
+  --stage-base: #3a4a2b;
+  --stage-base-dark: #2a371f;
   --stage-forest: #33452a;
   --stage-forest-dark: #1d2818;
-  --stage-rocks: #474563;
-  --stage-rocks-dark: #0e0e16;
-  --stage-summit: #ebeaf4;
-  --stage-summit-dark: #c9c4e6;
-  --stage-sky-top: #2b2847;
-  --stage-sky-mid: #1a1b26;
-  --stage-sky-bottom: #141a15;
-  --stage-sky-glow: rgba(205, 198, 238, 0.14);
-  --mountain-sky-top: #bdb5e2;
-  --mountain-sky-mid: #dddaee;
-  --mountain-sky-bottom: #d3e2bb;
+  --stage-rocks: #464b5a;
+  --stage-rocks-dark: #0e110d;
+  --stage-summit: #eef1ea;
+  --stage-summit-dark: #c9d0c4;
+  --stage-sky-top: #1f2b33;
+  --stage-sky-mid: #171b17;
+  --stage-sky-bottom: #141a12;
+  --stage-sky-glow: rgba(205, 225, 190, 0.1);
+  --mountain-sky-top: #a7bfcd;
+  --mountain-sky-mid: #d5ddd6;
+  --mountain-sky-bottom: #c9ddb0;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.22);
-  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.35), 0 16px 36px rgba(0, 0, 0, 0.4);
-  --shadow-accent: 0 8px 22px rgba(0, 0, 0, 0.3);
-  /* ---- V57 section accent: "smoky amethyst" (dark) ---- */
-  --feature: #aaa1ea;
-  --feature-deep: #c9c2f6;
-  --feature-rgb: 170, 161, 234;
-  --feature-soft: #2b2944;
-  --feature-on: #ffffff;
-  --feature-scrim-rgb: 26, 23, 52;
-  --gradient-feature: linear-gradient(140deg, #8a80cf 0%, #645aa8 100%);
-  --feature-strong: #645aa8;
-  --gradient-feature-soft: linear-gradient(140deg, #2e2b4a 0%, #262f24 100%);
-  --gradient-feature-heading: linear-gradient(120deg, #f1f0fb 0%, #bdb5f2 100%);
-  --shadow-feature: 0 10px 26px rgba(0, 0, 0, 0.38);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-accent: 0 1px 2px rgba(0, 0, 0, 0.4);
 }

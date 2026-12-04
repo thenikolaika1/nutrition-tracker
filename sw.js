@@ -3,7 +3,7 @@
 // app therefore only ever creates, reads and deletes caches named with its
 // own prefix (plus removing its own entries from a legacy cache, below).
 const CACHE_PREFIX = "nutrition-tracker-v";
-const CACHE_NAME = `${CACHE_PREFIX}57`;
+const CACHE_NAME = `${CACHE_PREFIX}58`;
 // The name this codebase used before it got its own prefix. Such a cache can
 // belong to Habit Mountain — or hold both apps' files at once, since both
 // builds were "habit-mountain-v49" — so it is never deleted as a whole.
@@ -23,6 +23,8 @@ const APP_SHELL = [
   "./css/celebration.css",
   "./css/stage1.css",
   "./css/sections.css",
+  "./assets/fonts/inter-cyrillic.woff2",
+  "./assets/fonts/inter-latin.woff2",
   "./js/app.js",
   "./js/illustrations.js",
   "./js/mountainSvg.js",

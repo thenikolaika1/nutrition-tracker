@@ -1,128 +1,95 @@
 /* ==========================================================================
- * V57 — section accents for «Испытания» and «Настройки».
+ * V58 — «Испытания» and «Настройки» in the Natural Clarity system.
  *
- * Both screens share one expressive brand shade, "smoky amethyst"
- * (--feature* tokens in variables.css): a mid-tone lavender that pairs with
- * the gold medals and the pistachio "success" colour without returning to
- * the saturated violet of V55. Everything here is scoped to
- * .view--challenges / .view--settings (or to classes only those screens
- * render), so the rest of the app keeps the V56 look unchanged.
+ * Both screens use the app's primary leaf green (no separate section
+ * colour any more). Settings follow the familiar grouped-list pattern:
+ * consecutive rows of one section merge into a single rounded group with
+ * inset hairline separators; small solid icon tiles; an iOS-style switch.
+ * Scoped to .view--challenges / .view--settings (or to classes only these
+ * screens render) so the other screens are unaffected.
  * ========================================================================== */
 
 /* ---------- Испытания ---------- */
 
-/* A soft amethyst-to-pistachio glow behind the top of the screen. */
-.view--challenges {
-  background:
-    radial-gradient(120% 340px at 50% 0%, rgba(var(--feature-rgb), 0.16), rgba(var(--feature-rgb), 0) 70%);
-}
-
-.view--challenges .view-header h1 {
-  background: var(--gradient-feature-heading);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-
 .view--challenges .mountain-month-subtitle {
-  color: var(--feature-deep);
+  font-weight: 500;
 }
 
-/* Flame header tile: amethyst gradient ring with a soft glow. */
+/* Flame header: a calm soft-green tile. */
 .view--challenges .illustration-frame {
-  position: relative;
-  background: var(--gradient-feature-soft);
-  box-shadow: var(--shadow-feature), inset 0 0 0 1px rgba(var(--feature-rgb), 0.22);
+  width: 84px;
+  height: 84px;
+  background: var(--color-accent-soft);
+  box-shadow: none;
 }
 
-.view--challenges .illustration-frame::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: calc(var(--radius-lg) + 6px);
-  border: 2px solid rgba(var(--feature-rgb), 0.28);
-  pointer-events: none;
+.view--challenges .illustration-photo {
+  width: 64px;
+  height: 64px;
 }
 
-/* Cards: richer frame, an amethyst wash on the pale photo edges (the
- * centred medal itself stays untouched), and a deep amethyst scrim. */
 .view--challenges .challenge-card {
-  box-shadow: var(--shadow-feature), inset 0 0 0 1px rgba(var(--feature-rgb), 0.25);
-  isolation: isolate;
-}
-
-.view--challenges .challenge-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 58% 75% at 50% 45%, rgba(var(--feature-rgb), 0) 45%, rgba(var(--feature-rgb), 0.38) 100%);
-  mix-blend-mode: multiply;
+  box-shadow: var(--shadow-sm);
 }
 
 .view--challenges .challenge-card .media-card-scrim {
-  z-index: 1;
-  padding-bottom: var(--space-3);
-  background: linear-gradient(to top, rgba(var(--feature-scrim-rgb), 0.84) 0%, rgba(var(--feature-scrim-rgb), 0.38) 60%, rgba(var(--feature-scrim-rgb), 0) 100%);
+  padding: var(--space-6) var(--space-4) var(--space-3);
+  background: linear-gradient(to top, rgba(var(--color-scrim-rgb), 0.78) 0%, rgba(var(--color-scrim-rgb), 0.4) 55%, rgba(var(--color-scrim-rgb), 0) 100%);
 }
 
 .view--challenges .challenge-card .media-card-title {
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-/* Done: pistachio ring (success) over the amethyst glow. */
+.view--challenges .challenge-card .media-card-meta {
+  font-weight: 500;
+}
+
+/* Done: a clean leaf-green outline. */
 .view--challenges .challenge-card.is-done {
-  box-shadow: var(--shadow-feature), 0 0 0 3px var(--color-success-mark);
+  box-shadow: var(--shadow-sm), 0 0 0 2px var(--color-accent);
 }
 
-/* Linear progress bar inside the card's scrim (mirrors the donut). */
+/* Linear progress inside the card: the logo pistachio on a light track. */
 .challenge-card-bar {
-  position: relative;
-  height: 6px;
+  height: 4px;
   margin-top: var(--space-2);
   border-radius: var(--radius-round);
-  background: rgba(var(--color-on-media-rgb), 0.24);
+  background: rgba(var(--color-on-media-rgb), 0.28);
   overflow: hidden;
 }
 
 .challenge-card-bar-fill {
   display: block;
   height: 100%;
-  min-width: 6px;
+  min-width: 4px;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--color-on-media), var(--brand-lavender));
-  box-shadow: 0 0 8px rgba(var(--color-on-media-rgb), 0.55);
+  background: var(--brand-pistachio);
 }
 
-.challenge-card.is-done .challenge-card-bar-fill {
-  background: var(--gradient-success);
-}
-
-/* Difficulty pill: amethyst label text on the light photo pill. */
+/* Difficulty pill: quieter type, sentence case. */
 .view--challenges .challenge-difficulty-badge {
-  color: var(--brand-lavender-deep);
-  box-shadow: 0 4px 12px rgba(var(--feature-scrim-rgb), 0.22);
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
 }
 
-/* Donut badge: thicker amethyst arc on a soft amethyst track. */
+/* Donut badge: leaf-green arc on a white disc. */
 .view--challenges .challenge-progress-badge {
-  filter: drop-shadow(0 3px 8px rgba(var(--feature-scrim-rgb), 0.35));
-}
-
-.view--challenges .challenge-progress-badge-track {
-  stroke: var(--feature-soft);
-  stroke-width: 4;
+  filter: none;
 }
 
 .view--challenges .challenge-progress-badge-arc {
-  stroke: var(--feature);
-  stroke-width: 4;
+  stroke: var(--color-accent);
 }
 
 .view--challenges .challenge-progress-badge-text {
-  fill: var(--feature-deep);
+  font-weight: 600;
 }
 
 /* Challenge detail modal (rendered by challengesView.js). */
@@ -130,197 +97,203 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--gradient-feature-soft);
+  margin-bottom: var(--space-4);
 }
 
 .challenge-detail-progress-track {
   flex: 1;
-  height: 10px;
+  height: 8px;
   border-radius: var(--radius-round);
-  background: rgba(var(--feature-rgb), 0.18);
+  background: var(--color-surface-alt);
   overflow: hidden;
 }
 
 .challenge-detail-progress-fill {
   display: block;
   height: 100%;
-  min-width: 10px;
+  min-width: 8px;
   border-radius: inherit;
-  background: var(--gradient-feature);
+  background: var(--color-accent);
 }
 
 .challenge-detail-progress.is-done .challenge-detail-progress-fill {
-  background: var(--gradient-success);
+  background: var(--color-success-mark);
 }
 
 .challenge-detail-progress-pct {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--feature-deep);
-  min-width: 52px;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent-dark);
+  min-width: 48px;
   text-align: right;
-}
-
-.challenge-detail-progress.is-done .challenge-detail-progress-pct {
-  color: var(--color-success);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .view--challenges .challenge-card:hover {
-    box-shadow: 0 14px 32px rgba(var(--feature-rgb), 0.34), inset 0 0 0 1px rgba(var(--feature-rgb), 0.3);
-  }
 }
 
 /* ---------- Настройки ---------- */
 
-.view--settings {
-  background:
-    radial-gradient(120% 320px at 50% 0%, rgba(var(--feature-rgb), 0.14), rgba(var(--feature-rgb), 0) 70%);
-}
-
-.view--settings .view-header h1 {
-  background: var(--gradient-feature-heading);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-
-/* Gear hero: amethyst gradient tile with a white gear. */
+/* Gear: a small soft-green tile, like the other screens' header art. */
 .view--settings .illustration-frame--accent {
-  background: var(--gradient-feature);
-  box-shadow: var(--shadow-feature);
+  width: 84px;
+  height: 84px;
+  background: var(--color-accent-soft);
+  box-shadow: none;
 }
 
 .view--settings .illustration-gear-glyph {
-  fill: var(--feature-on);
+  fill: var(--color-accent);
 }
 
-/* Section headings: small amethyst caps with a leading accent bar. */
-.view--settings .section-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--feature-deep);
+/* Grouped-list section headers: small, muted, aligned with the cells. */
+.view--settings > .section-heading {
+  margin: var(--space-5) 0 var(--space-2) var(--space-4);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
-.view--settings .section-heading::before {
+/* Top-level rows merge into one rounded group per section. */
+.view--settings > .card.settings-row {
+  position: relative;
+  margin: 0;
+  padding: 12px var(--space-4);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--color-surface);
+}
+
+.view--settings > .section-heading + .card.settings-row {
+  border-top-left-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-md);
+}
+
+.view--settings > .card.settings-row:has(+ :not(.card.settings-row)),
+.view--settings > .card.settings-row:last-child {
+  border-bottom-left-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+}
+
+/* Inset hairline between rows of the same group (starts after the icon). */
+.view--settings > .card.settings-row + .card.settings-row::before {
   content: "";
-  width: 4px;
-  height: 16px;
-  border-radius: var(--radius-round);
-  background: var(--gradient-feature);
+  position: absolute;
+  top: 0;
+  left: 60px;
+  right: 0;
+  height: 1px;
+  background: var(--color-border);
 }
 
-/* Cards: a hairline amethyst edge and softly tinted shadow. */
-.view--settings .card.settings-row {
-  border: 1px solid rgba(var(--feature-rgb), 0.16);
-  box-shadow: var(--shadow-sm), 0 6px 18px rgba(var(--feature-rgb), 0.08);
+.view--settings .settings-row-title {
+  font-size: 15px;
+  font-weight: 500;
 }
 
-.view--settings .card.settings-row-danger {
-  border-color: rgba(var(--color-danger-rgb), 0.35);
+.view--settings .settings-row-desc {
+  font-size: 13px;
+  line-height: 1.35;
 }
 
-/* Icons: solid amethyst gradient tiles with white glyphs. */
+/* Icon tiles: small solid squares with white glyphs. */
 .view--settings .settings-row-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
-  background: var(--gradient-feature);
-  color: var(--feature-on);
-  box-shadow: 0 6px 14px rgba(var(--feature-rgb), 0.32), inset 0 1px 0 rgba(var(--color-on-media-rgb), 0.25);
-}
-
-.view--settings .settings-row-icon--danger {
-  background: linear-gradient(140deg, var(--color-danger), var(--color-danger-dark));
-  color: var(--feature-on);
-  box-shadow: 0 6px 14px rgba(var(--color-danger-rgb), 0.28);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  box-shadow: none;
 }
 
 .view--settings .settings-row-icon-svg {
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
 }
 
-/* Row buttons: soft amethyst chips. */
-.view--settings .settings-row > .btn:not(.btn-danger),
-.view--settings .settings-deleted-habit-actions .btn:not(.btn-danger) {
-  background: var(--feature-soft);
-  color: var(--feature-deep);
-  box-shadow: inset 0 0 0 1px rgba(var(--feature-rgb), 0.22);
+.view--settings .settings-row-icon--danger {
+  background: var(--color-danger);
+  color: var(--color-on-media);
+}
+
+/* «Сбросить аккаунт»: the red lives in the icon and the action only. */
+.view--settings > .card.settings-row-danger {
+  border: none;
+}
+
+/* Row actions: compact tinted buttons. */
+.view--settings .settings-row > .btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--radius-round);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-dark);
+  box-shadow: none;
 }
 
 .view--settings .settings-row > .btn-danger {
   background: rgba(var(--color-danger-rgb), 0.1);
+  color: var(--color-danger);
 }
 
-/* Theme picker: its own full-width line under the label (the three
- * options no longer squeeze the description into a narrow column), with
- * the active option as an amethyst pill. */
+/* Theme picker on its own line under the label. */
 .view--settings .settings-row:has(.settings-theme-picker) {
   flex-wrap: wrap;
 }
 
 .view--settings .settings-theme-picker {
   flex-basis: 100%;
-  background: var(--feature-soft);
-}
-
-.view--settings .settings-theme-picker button.is-active {
-  background: var(--feature-strong);
-  color: var(--feature-on);
-  box-shadow: 0 4px 12px rgba(var(--feature-rgb), 0.35);
 }
 
 /* Unit dropdown. */
 .view--settings .settings-dropdown-trigger {
-  background: var(--feature-soft);
-  border-color: rgba(var(--feature-rgb), 0.25);
-  color: var(--feature-deep);
-}
-
-.view--settings .settings-dropdown-chevron-svg {
-  color: var(--feature);
+  padding: 7px 12px;
+  border-radius: var(--radius-round);
+  border: none;
+  background: var(--color-surface-alt);
+  font-size: 14px;
 }
 
 .view--settings .settings-dropdown-option.is-selected {
-  background: var(--feature-soft);
-  color: var(--feature-deep);
-  box-shadow: inset 3px 0 0 var(--feature);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-dark);
 }
 
-/* Toggle: amethyst gradient track when on, soft track when off. */
+/* iOS-style switch: green when on. */
 .view--settings .settings-toggle {
-  width: 52px;
-  height: 30px;
-  background: rgba(var(--feature-rgb), 0.18);
-  box-shadow: inset 0 0 0 1px rgba(var(--feature-rgb), 0.22);
+  width: 51px;
+  height: 31px;
+  background: var(--color-border);
 }
 
 .view--settings .settings-toggle-knob {
-  width: 24px;
-  height: 24px;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  box-shadow: 0 2px 4px rgba(var(--color-shadow-rgb), 0.2);
 }
 
 .view--settings .settings-toggle.is-on {
-  background: var(--gradient-feature);
-  box-shadow: 0 4px 12px rgba(var(--feature-rgb), 0.35);
+  background: var(--color-accent);
 }
 
 .view--settings .settings-toggle.is-on .settings-toggle-knob {
-  transform: translateX(22px);
+  transform: translateX(20px);
+}
+
+.view--settings .settings-about-text .modal-message {
+  font-size: 14px;
 }
 
 .view--settings .settings-about-credit {
-  color: var(--feature-deep);
-  font-weight: 600;
+  font-size: 13px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .view--settings .settings-row > .btn:not(.btn-danger):hover {
-    background: rgba(var(--feature-rgb), 0.2);
+    background: rgba(var(--color-accent-rgb), 0.16);
   }
 }

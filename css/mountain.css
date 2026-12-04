@@ -306,7 +306,7 @@
 .milestone-label {
   font-family: var(--font-display);
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 600;
   text-anchor: middle;
   fill: var(--mountain-label-fill);
   paint-order: stroke;
@@ -353,7 +353,7 @@
 .milestone-label--success {
   font-family: var(--font-display);
   fill: var(--mountain-success);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 12px;
   text-anchor: end;
   paint-order: stroke;
@@ -390,7 +390,7 @@
   left: var(--space-3);
   background: var(--color-surface-overlay);
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 12px;
   padding: 6px 10px;
   border-radius: var(--radius-round);

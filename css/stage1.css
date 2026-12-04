@@ -80,7 +80,7 @@
   border-radius: var(--radius-sm);
   background: var(--color-surface-alt);
   color: var(--color-text-muted);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
   padding: 10px 0;
 }
@@ -108,7 +108,7 @@
   border: 1px solid var(--color-border);
   background: var(--color-surface-alt);
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 #schedule-field .form-hint {
@@ -168,7 +168,7 @@
 
 .today-group-title {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text-muted);
   margin: 0 0 var(--space-2);
 }
@@ -210,7 +210,7 @@
 
 .today-item-norm {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-accent);
 }
 
@@ -238,7 +238,7 @@
   border: 1px solid var(--color-border);
   background: var(--color-surface-alt);
   color: var(--color-accent-dark);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
   white-space: nowrap;
   transition: transform 150ms ease;
@@ -295,7 +295,7 @@
   border-radius: var(--radius-round);
   background: var(--color-info-soft);
   color: var(--color-info);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
   text-decoration: none;
 }
@@ -340,7 +340,7 @@
 }
 
 .year-month-name {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
 }
 
@@ -414,7 +414,7 @@
 }
 
 .goal-title {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 15px;
   overflow-wrap: anywhere;
 }
@@ -446,7 +446,7 @@
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--color-surface-alt);
   color: var(--color-accent-dark);
   border: 2px solid var(--color-accent);
@@ -482,7 +482,7 @@
   background: var(--color-surface-alt);
   color: var(--color-text-muted);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -534,12 +534,12 @@
 
 .event-card.is-overdue .event-when {
   color: var(--color-danger);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .event-card.is-today .event-when {
   color: var(--color-info);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .event-history {
@@ -567,7 +567,7 @@
   display: inline-block;
   margin-top: var(--space-2);
   color: var(--color-accent-dark);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
   text-decoration: none;
 }
@@ -576,7 +576,7 @@
   flex-shrink: 0;
   min-width: 34px;
   text-align: center;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 12px;
   color: var(--color-accent-dark);
 }

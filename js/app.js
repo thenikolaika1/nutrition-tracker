@@ -169,10 +169,8 @@ function startApp() {
 
 // Registered right away rather than gated on window.load: `register()` is
 // async and doesn't compete with rendering, and waiting for `load` ties SW
-// registration to every subresource on the page finishing — including the
-// non-critical Google Fonts stylesheet (see index.html), which would delay
-// (or on a broken connection, indefinitely stall) this offline-critical
-// step for a purely cosmetic one.
+// registration to every subresource on the page finishing (fonts, images),
+// which would delay this offline-critical step for purely cosmetic ones.
 if ("serviceWorker" in navigator) {
   // Auto-picks-up-updates: sw.js's install/activate handlers already call
   // self.skipWaiting()/self.clients.claim(), so a newly-pushed version

@@ -1,3 +1,22 @@
+/* Inter variable font (weights 100–900), self-hosted — see index.html. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../assets/fonts/inter-cyrillic.woff2") format("woff2-variations"), url("../assets/fonts/inter-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../assets/fonts/inter-latin.woff2") format("woff2-variations"), url("../assets/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 *,
 *::before,
 *::after {
@@ -158,7 +177,9 @@ a:visited {
   gap: var(--space-2);
 }
 
-/* Every screen's header (Испытания/Привычки/Прогресс/Достижения/
+/* V58: every screen title is a plain solid "large title" (no gradient
+ * text) — the old note below is kept for history.
+ * Every screen's header (Испытания/Привычки/Прогресс/Достижения/
  * Настройки — all five wrap their <h1> in .view-header, some additionally
  * in their own .challenges-title/.habits-title div, which is now just a
  * structural wrapper with no styling of its own) shares this same bold,
@@ -169,15 +190,11 @@ a:visited {
  * colors. */
 .view-header h1 {
   font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.024em;
   line-height: 1.15;
-  color: var(--color-text); /* fallback if background-clip: text isn't supported */
-  background: var(--gradient-heading);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-text);
 }
 
 .mountain-month-subtitle {
@@ -203,7 +220,7 @@ a:visited {
  * as the one big heading. */
 .progress-month-nav-label {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-accent-dark);
 }
 

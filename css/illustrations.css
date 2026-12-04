@@ -128,7 +128,7 @@
 .challenge-progress-badge-text {
   font-family: var(--font-sans);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   fill: var(--color-ink);
 }
 
