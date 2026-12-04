@@ -4,7 +4,8 @@ import { computeCurrentStreak } from "../logic/streaks.js";
 import { openModal, closeModal, openConfirm } from "../components/modal.js";
 import { UNITS, UNIT_ICONS } from "../logic/units.js";
 import { loadState } from "../state/storage.js";
-import { sproutIllustration, statusRing, heroIllustrationForHabit, wirePhotoFallback, iconSearch } from "../illustrations.js";
+import { sproutIllustration, heroIllustrationForHabit, wirePhotoFallback, iconSearch, todayAvatarIcon, iconChevronRight } from "../illustrations.js";
+import { icon, streakChip } from "../icons.js";
 import { isDayComplete } from "../logic/completion.js";
 import { todayKey } from "../logic/dateUtils.js";
 import { currentRule, describeSchedule, TIME_OF_DAY } from "../logic/habitRules.js";
@@ -48,7 +49,7 @@ export function renderHabitsView(container) {
       <h3 class="section-heading">Популярные привычки</h3>
       <div class="popular-habits-row">${popularHabitsHtml()}</div>
     </section>
-    <button type="button" class="fab" id="add-habit-fab" aria-label="Добавить привычку">+</button>
+    <button type="button" class="fab" id="add-habit-fab" aria-label="Добавить привычку">${icon("plus")}</button>
   `;
 
   wireHabitsList(container, habits);
@@ -116,7 +117,7 @@ function popularHabitsHtml() {
     (p, i) => `
       <button type="button" class="popular-habit-card" data-index="${i}">
         ${heroIllustrationForHabit(p)}
-        <span class="popular-habit-card-plus" aria-hidden="true">+</span>
+        <span class="popular-habit-card-plus" aria-hidden="true">${icon("plus")}</span>
         <span class="popular-habit-card-scrim">
           <span class="popular-habit-card-name">${escapeHtml(p.name)}</span>
         </span>
@@ -124,6 +125,10 @@ function popularHabitsHtml() {
   ).join("");
 }
 
+// V59: a calm, scannable list in the app's tile language (the same habit
+// pictogram as on «Сегодня»), instead of full-bleed photo banners — the
+// photos stay where they inspire: «Популярные привычки» and the habit's own
+// screen.
 function habitsListHtml(habits) {
   const tKey = todayKey();
   const options = scheduleOptions();
@@ -134,28 +139,26 @@ function habitsListHtml(habits) {
       const scheduler = createScheduler({ [habit.id]: entries }, options);
       const streak = computeCurrentStreak(habit, entries, scheduler);
       const rule = currentRule(habit);
-      const typeText =
-        habit.type === "numeric"
-          ? `Числовая${habit.unit ? " · " + escapeHtml(habit.unit) : ""}${rule.target ? ` · норма ${rule.target}` : ""}`
-          : "Простая";
+      const parts = [describeSchedule(rule.schedule)];
+      if (habit.type === "numeric") parts.push(rule.target ? `норма ${rule.target}${habit.unit ? ` ${escapeHtml(habit.unit)}` : ""}` : escapeHtml(habit.unit || "число"));
       const pause = pauseOn(habit.pauses, tKey) || globalPause;
-      const meta = `${typeText} · ${describeSchedule(rule.schedule)}${pause ? " · на паузе" : ""}`;
       const doneToday = isDayComplete(habit, entries[tKey], tKey);
       return `
         <li>
-          <div class="habit-card media-card" role="button" tabindex="0" data-habit-id="${habit.id}">
-            ${heroIllustrationForHabit(habit)}
-            <button type="button" class="media-card-icon-btn" data-action="edit" aria-label="Изменить привычку">✏️</button>
-            <span class="media-card-badge">${statusRing({ state: doneToday ? "done" : "empty", size: 34 })}</span>
-            <div class="media-card-scrim">
-              <div class="media-card-title">${escapeHtml(habit.name)}</div>
-              <div class="media-card-meta">${meta}${streak > 0 ? ` · 🔥 ${streak}` : ""}</div>
+          <div class="habit-card habit-row ${doneToday ? "is-done" : ""} ${pause ? "is-paused" : ""}" role="button" tabindex="0" data-habit-id="${habit.id}" aria-label="${escapeHtml(habit.name)} — открыть календарь">
+            ${todayAvatarIcon(habit)}
+            <div class="habit-row-body">
+              <div class="habit-row-title">${escapeHtml(habit.name)}</div>
+              <div class="habit-row-meta">${streakChip(streak)}${pause ? `<span class="habit-row-tag">${icon("pause")}На паузе</span>` : ""}<span>${parts.join(" · ")}</span></div>
             </div>
+            <span class="habit-row-status" ${doneToday ? 'role="img" aria-label="Сегодня выполнено"' : 'aria-hidden="true"'}>${icon("check")}</span>
+            <button type="button" class="habit-row-edit" data-action="edit" aria-label="Изменить привычку «${escapeHtml(habit.name)}»">${icon("edit")}</button>
+            <span class="habit-row-chevron" aria-hidden="true">${iconChevronRight()}</span>
           </div>
         </li>`;
     })
     .join("");
-  return `<ul class="habit-list">${items}</ul>`;
+  return `<ul class="habit-list habit-list--rows">${items}</ul>`;
 }
 
 function habitFormHtml(habit) {

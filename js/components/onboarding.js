@@ -118,7 +118,7 @@ function mountWelcome() {
       <p class="onboarding-welcome-emoji">🏔️</p>
       <h1 class="onboarding-welcome-title">Готов покорить вершину?</h1>
       <p class="onboarding-welcome-subtitle">Habit Mountain превращает привычки в настоящее восхождение: выполняй испытания, собирай награды и наблюдай, как растёт твоя гора.</p>
-      <button type="button" class="onboarding-welcome-cta" id="onboarding-start-btn">Начать восхождение 🚀</button>
+      <button type="button" class="onboarding-welcome-cta" id="onboarding-start-btn">Начать восхождение</button>
       <button type="button" class="onboarding-welcome-skip" id="onboarding-welcome-skip-btn">Пропустить обучение</button>
     </div>
   `;

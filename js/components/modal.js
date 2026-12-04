@@ -1,3 +1,4 @@
+import { icon } from "../icons.js";
 // Minimal reusable bottom-sheet modal. No dialog element dependency (wider
 // browser/PWA-webview compatibility) — just a fixed-position backdrop + sheet.
 
@@ -14,7 +15,7 @@ export function openModal({ title, bodyHtml, onMount, onClose }) {
   sheet.innerHTML = `
     <div class="modal-header">
       <h2>${title}</h2>
-      <button type="button" class="modal-close" aria-label="Закрыть">✕</button>
+      <button type="button" class="modal-close" aria-label="Закрыть">${icon("close")}</button>
     </div>
     <div class="modal-body">${bodyHtml}</div>
   `;

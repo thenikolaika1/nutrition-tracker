@@ -9,6 +9,7 @@ import { formatDayMonth, todayKey, addDaysToKey, editableDateRange } from "../lo
 import { openModal, openConfirm } from "../components/modal.js";
 import { renderSectionSwitch } from "../components/sectionSwitch.js";
 import { showToast } from "../components/toast.js";
+import { icon, emptyArt } from "../icons.js";
 
 let showDone = false;
 
@@ -43,7 +44,7 @@ export function renderEventsView(container) {
           : ""
       }
     </section>
-    <button type="button" class="fab" id="add-event-fab" aria-label="Добавить событие">+</button>
+    <button type="button" class="fab" id="add-event-fab" aria-label="Добавить событие">${icon("plus")}</button>
   `;
 
   container.querySelector("#add-event-fab").addEventListener("click", () => openEventModal(null));
@@ -57,7 +58,7 @@ export function renderEventsView(container) {
 function emptyHtml() {
   return `
     <div class="empty-state card">
-      <span class="empty-emoji" aria-hidden="true">📅</span>
+      ${emptyArt("calendar")}
       <p>Добавьте то, что важно не забыть: визит к врачу, анализы, процедуру. Можно один раз или с повтором — например, раз в полгода.</p>
     </div>`;
 }

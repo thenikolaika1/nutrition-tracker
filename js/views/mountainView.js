@@ -18,6 +18,7 @@ import { showToast } from "../components/toast.js";
 import { openDaySummary } from "./daySummaryView.js";
 import { renderAllHabitsMonthSummary } from "../components/monthSummary.js";
 import { todayAvatarIcon, dayProgressRing, iconChevronLeft, iconChevronRight } from "../illustrations.js";
+import { icon, emptyArt, streakChip as chipHtml } from "../icons.js";
 
 // The mountain screen is re-rendered on every state change (subscribe in
 // app.js), which is most of the time just a habit being ticked while the
@@ -122,54 +123,105 @@ export function renderMountainView(container) {
   }
 }
 
+// V59: whether the mountain is shown large (tapped open) or as the compact
+// hero next to the month's figures. UI-only, like viewedMonth above.
+let heroExpanded = false;
+
+const dateFormatter = new Intl.DateTimeFormat("ru", { weekday: "long", day: "numeric", month: "long" });
+
+function todayDateLine() {
+  const text = dateFormatter.format(new Date());
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 5) return "Доброй ночи";
+  if (h < 12) return "Доброе утро";
+  if (h < 18) return "Добрый день";
+  return "Добрый вечер";
+}
+
+/** How many of today's scheduled (not paused, not off-schedule) habits are done. */
+function todayTally(stats, tKey) {
+  let total = 0;
+  let done = 0;
+  for (const { habit, entries } of stats.perHabit) {
+    const r = stats.scheduler.day(habit, tKey);
+    if (r.paused || r.offDay) continue;
+    total++;
+    if (isDayComplete(habit, entries[tKey], tKey)) done++;
+  }
+  return { total, done };
+}
+
+function heroToggleLabel() {
+  return heroExpanded ? "Показать гору компактно" : "Показать гору крупно";
+}
+
 function renderFreshMountainView(container, stats, tKey, vm, viewedData) {
   const stage = stageForProgress(viewedData.overallProgress);
   const progressPct = Math.round(viewedData.overallProgress * 100);
   const atCurrent = isCurrentMonth(vm);
+  const tally = todayTally(stats, tKey);
+  const hasHabits = stats.activeHabits.length > 0;
 
   container.innerHTML = `
-    <section class="view">
-      <div class="view-header">
-        <div>
-          <h1>Прогресс</h1>
-          <div class="progress-month-nav">
-            <button type="button" class="progress-month-nav-btn" data-dir="prev" aria-label="Предыдущий месяц">${iconChevronLeft()}</button>
-            <span class="progress-month-nav-label" id="progress-month-label">Гора за ${monthLabel(vm.year, vm.month)}</span>
-            <button type="button" class="progress-month-nav-btn" data-dir="next" id="progress-month-next-btn" aria-label="Следующий месяц" ${atCurrent ? "disabled" : ""}>${iconChevronRight()}</button>
-            <a class="year-link" href="#/year/${vm.year}" id="progress-year-link" aria-label="Обзор года">Год</a>
+    <section class="view view--home">
+      <header class="home-header">
+        <p class="home-date" id="home-date">${todayDateLine()}</p>
+        <h1 id="home-greeting">${greeting()}</h1>
+      </header>
+
+      <div class="home-hero ${heroExpanded ? "is-expanded" : ""}" id="home-hero">
+        <div class="progress-month-nav">
+          <button type="button" class="progress-month-nav-btn" data-dir="prev" aria-label="Предыдущий месяц">${iconChevronLeft()}</button>
+          <span class="progress-month-nav-label" id="progress-month-label">Гора за ${monthLabel(vm.year, vm.month)}</span>
+          <button type="button" class="progress-month-nav-btn" data-dir="next" id="progress-month-next-btn" aria-label="Следующий месяц" ${atCurrent ? "disabled" : ""}>${iconChevronRight()}</button>
+          <a class="year-link" href="#/year/${vm.year}" id="progress-year-link" aria-label="Обзор года">Год</a>
+        </div>
+
+        <div class="home-hero-body">
+          <div class="home-hero-figures">
+            <div class="home-hero-pct"><span id="stat-progress-pct">${progressPct}%</span></div>
+            <div class="home-hero-stage" id="stat-progress-stage">${stage.label}</div>
+            <p class="mountain-month-subtitle" id="progress-month-subtitle">${monthSubtitle(atCurrent, viewedData.monthStats)}</p>
+            <div class="home-hero-stats">
+              <div class="home-hero-stat">
+                <span class="home-hero-stat-value" id="stat-points">${viewedData.monthPoints}</span>
+                <span class="home-hero-stat-label">Очки</span>
+              </div>
+              <div class="home-hero-stat">
+                <span class="home-hero-stat-value" id="stat-streak">${viewedData.perfectDaysCount}</span>
+                <span class="home-hero-stat-label">Идеальные дни</span>
+              </div>
+            </div>
           </div>
-          <p class="mountain-month-subtitle" id="progress-month-subtitle">${monthSubtitle(atCurrent, viewedData.monthStats)}</p>
+
+          <div class="mountain-wrap">
+            <span class="mountain-progress-caption" id="mountain-caption">${progressPct}% · ${stage.label}</span>
+            ${buildMountainSvg(viewedData.overallProgress)}
+            <button type="button" class="mountain-expand-btn" id="mountain-expand-btn" aria-label="${heroToggleLabel()}" aria-expanded="${heroExpanded}">
+              ${icon("expand", "mountain-expand-icon mountain-expand-icon--open")}${icon("collapse", "mountain-expand-icon mountain-expand-icon--close")}
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="stats-row">
-        <div class="stat-pill">
-          <div class="stat-value" id="stat-points">${viewedData.monthPoints}</div>
-          <div class="stat-label">Очки</div>
-        </div>
-        <div class="stat-pill">
-          <div class="stat-value" id="stat-streak">${viewedData.perfectDaysCount}</div>
-          <div class="stat-label">Идеальные дни</div>
-        </div>
-        <div class="stat-pill">
-          <div class="stat-value" id="stat-progress-pct">${progressPct}%</div>
-          <div class="stat-label" id="stat-progress-stage">${stage.label}</div>
-        </div>
+      <div class="today-head" id="today-head" ${hasHabits ? "" : "hidden"}>
+        <h3 class="section-heading">Сегодня</h3>
+        <span class="today-count" id="today-count" ${tally.total ? "" : "hidden"}>${tally.done} из ${tally.total}</span>
       </div>
-
-      <div class="mountain-wrap">
-        <span class="mountain-progress-caption" id="mountain-caption">${progressPct}% · ${stage.label}</span>
-        ${buildMountainSvg(viewedData.overallProgress)}
+      <div class="today-meter" id="today-meter-track" ${hasHabits && tally.total ? "" : "hidden"}>
+        <span class="today-meter-fill" id="today-meter" style="width:${tally.total ? Math.round((tally.done / tally.total) * 100) : 0}%"></span>
+      </div>
+      <div id="today-section">
+        ${hasHabits ? todayListHtml(stats, tKey, tally) : emptyTodayHtml()}
       </div>
 
       <div id="progress-calendar-section">${progressCalendarHtml(viewedData.monthStats, vm.year, vm.month)}</div>
 
       <div id="progress-habits-summary-section">${renderAllHabitsMonthSummary(stats.historyPerHabit, vm.year, vm.month)}</div>
-
-      <h3 class="section-heading">Сегодня</h3>
-      <div id="today-section">
-        ${stats.activeHabits.length === 0 ? emptyTodayHtml() : todayListHtml(stats, tKey)}
-      </div>
 
       <div id="progress-events-section">${upcomingEventsHtml(getEvents(), tKey)}</div>
       <div id="progress-goals-section">${goalsSummaryHtml(getGoals())}</div>
@@ -184,20 +236,35 @@ function renderFreshMountainView(container, stats, tKey, vm, viewedData) {
   // the header these buttons live in is never rebuilt by patchMountainView,
   // so the listeners attached here simply persist across every later patch.
   wireMonthNav(container);
+  wireHeroToggle(container);
+}
+
+/** Sets a figure's text and, if it changed, plays the soft "bump". */
+function setFigure(el, text) {
+  const next = String(text);
+  if (el.textContent === next) return;
+  el.textContent = next;
+  el.classList.remove("is-bumped");
+  void el.offsetWidth;
+  el.classList.add("is-bumped");
 }
 
 function patchMountainView(container, stats, tKey, vm, viewedData) {
   const stage = stageForProgress(viewedData.overallProgress);
   const progressPct = Math.round(viewedData.overallProgress * 100);
   const atCurrent = isCurrentMonth(vm);
+  const tally = todayTally(stats, tKey);
+  const hasHabits = stats.activeHabits.length > 0;
 
+  container.querySelector("#home-date").textContent = todayDateLine();
+  container.querySelector("#home-greeting").textContent = greeting();
   container.querySelector("#progress-month-label").textContent = `Гора за ${monthLabel(vm.year, vm.month)}`;
   container.querySelector("#progress-month-subtitle").textContent = monthSubtitle(atCurrent, viewedData.monthStats);
   container.querySelector("#progress-month-next-btn").disabled = atCurrent;
 
-  container.querySelector("#stat-points").textContent = viewedData.monthPoints;
-  container.querySelector("#stat-streak").textContent = viewedData.perfectDaysCount;
-  container.querySelector("#stat-progress-pct").textContent = `${progressPct}%`;
+  setFigure(container.querySelector("#stat-points"), viewedData.monthPoints);
+  setFigure(container.querySelector("#stat-streak"), viewedData.perfectDaysCount);
+  setFigure(container.querySelector("#stat-progress-pct"), `${progressPct}%`);
   container.querySelector("#stat-progress-stage").textContent = stage.label;
   container.querySelector("#mountain-caption").textContent = `${progressPct}% · ${stage.label}`;
 
@@ -217,21 +284,49 @@ function patchMountainView(container, stats, tKey, vm, viewedData) {
     if (el) el.classList.toggle("milestone--reached", reached);
   });
 
+  // The day meter lives outside #today-section, so its node persists and
+  // the width change animates (see .today-meter-fill).
+  container.querySelector("#today-head").hidden = !hasHabits;
+  container.querySelector("#today-meter-track").hidden = !(hasHabits && tally.total);
+  const countEl = container.querySelector("#today-count");
+  countEl.hidden = !tally.total;
+  setFigure(countEl, `${tally.done} из ${tally.total}`);
+  container.querySelector("#today-meter").style.width = `${tally.total ? Math.round((tally.done / tally.total) * 100) : 0}%`;
+
+  const todaySection = container.querySelector("#today-section");
+  todaySection.innerHTML = hasHabits ? todayListHtml(stats, tKey, tally) : emptyTodayHtml();
+  wireTodayList(container, stats, tKey);
+
   const calendarSection = container.querySelector("#progress-calendar-section");
   calendarSection.innerHTML = progressCalendarHtml(viewedData.monthStats, vm.year, vm.month);
   wireProgressCalendar(container, stats);
 
   container.querySelector("#progress-habits-summary-section").innerHTML = renderAllHabitsMonthSummary(stats.historyPerHabit, vm.year, vm.month);
 
-  const todaySection = container.querySelector("#today-section");
-  todaySection.innerHTML = stats.activeHabits.length === 0 ? emptyTodayHtml() : todayListHtml(stats, tKey);
-  wireTodayList(container, stats, tKey);
-
   const eventsSection = container.querySelector("#progress-events-section");
   eventsSection.innerHTML = upcomingEventsHtml(getEvents(), tKey);
   wireEventCards(eventsSection);
   container.querySelector("#progress-goals-section").innerHTML = goalsSummaryHtml(getGoals());
   container.querySelector("#progress-year-link").setAttribute("href", `#/year/${vm.year}`);
+}
+
+function wireHeroToggle(container) {
+  const hero = container.querySelector("#home-hero");
+  const btn = container.querySelector("#mountain-expand-btn");
+  const toggle = () => {
+    heroExpanded = !heroExpanded;
+    hero.classList.toggle("is-expanded", heroExpanded);
+    btn.setAttribute("aria-expanded", String(heroExpanded));
+    btn.setAttribute("aria-label", heroToggleLabel());
+  };
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggle();
+  });
+  // The compact mountain itself is also a big, obvious tap target.
+  container.querySelector(".mountain-wrap").addEventListener("click", () => {
+    if (!heroExpanded) toggle();
+  });
 }
 
 /** Opens the Прогресс screen on a given month (from the year overview). */
@@ -322,8 +417,9 @@ function wireProgressCalendar(container, stats) {
 function emptyTodayHtml() {
   return `
     <div class="empty-state card">
-      <span class="empty-emoji">🏔️</span>
-      <p>Пока нет привычек. Добавьте первую на вкладке «Привычки», чтобы начать восхождение.</p>
+      ${emptyArt("mountain")}
+      <p>Пока нет привычек. Добавьте первую — и начнётся восхождение.</p>
+      <a class="btn btn-primary empty-state-cta" href="#/habits">${icon("plus")} Добавить привычку</a>
     </div>`;
 }
 
@@ -348,7 +444,11 @@ let previouslyDoneForKey = null;
 let pendingDoneIds = null;
 let baselineUpdateQueued = false;
 
-function todayListHtml(stats, tKey) {
+// "День выполнен" banner: animates only on the render where the day turns
+// complete (same idea as previouslyDoneToday), not on every later re-render.
+let allDoneShownForKey = null;
+
+function todayListHtml(stats, tKey, tally) {
   if (previouslyDoneForKey !== tKey) {
     previouslyDoneToday = new Set();
     previouslyDoneForKey = tKey;
@@ -382,36 +482,64 @@ function todayListHtml(stats, tKey) {
   const byTime = (a, b) => (a.habit.time || "99:99").localeCompare(b.habit.time || "99:99");
   const renderItems = (list) => list.sort(byTime).map((info) => todayItemHtml(info, tKey, justCompleted)).join("");
 
+  const banner = allDoneBannerHtml(tally, tKey);
+
   // Everyone on "в любое время" and nothing paused/off today: the plain
   // list exactly as before, no headings.
   const onlyAny = groups.any.length === stats.perHabit.length;
-  if (onlyAny) return `<ul class="today-list">${renderItems(groups.any)}</ul>`;
+  if (onlyAny) return `${banner}<ul class="today-list">${renderItems(groups.any)}</ul>`;
 
   const sections = [
-    ["morning", "🌅 Утро"],
-    ["day", "☀️ День"],
-    ["evening", "🌙 Вечер"],
-    ["any", "🕐 В любое время"],
-    ["off", "Сегодня не по расписанию"],
-    ["paused", "На паузе"],
+    ["morning", "sunrise", "Утро"],
+    ["day", "sun", "День"],
+    ["evening", "moon", "Вечер"],
+    ["any", "clock", "В любое время"],
+    ["off", "calendar", "Сегодня не по расписанию"],
+    ["paused", "pause", "На паузе"],
   ];
-  return sections
-    .filter(([key]) => groups[key].length)
-    .map(
-      ([key, title]) => `
+  return (
+    banner +
+    sections
+      .filter(([key]) => groups[key].length)
+      .map(
+        ([key, iconName, title]) => `
         <div class="today-group" data-group="${key}">
-          <h4 class="today-group-title">${title}</h4>
+          <h4 class="today-group-title">${icon(iconName, "today-group-icon")}<span>${title}</span></h4>
           <ul class="today-list ${key === "off" || key === "paused" ? "is-muted" : ""}">${renderItems(groups[key])}</ul>
         </div>`,
-    )
-    .join("");
+      )
+      .join("")
+  );
 }
 
-function todayStatusLine(info, tKey) {
+function allDoneBannerHtml(tally, tKey) {
+  if (!tally || !tally.total || tally.done < tally.total) {
+    if (allDoneShownForKey === tKey) allDoneShownForKey = null;
+    return "";
+  }
+  const fresh = allDoneShownForKey !== tKey;
+  allDoneShownForKey = tKey;
+  return `
+    <div class="today-done-banner ${fresh ? "is-fresh" : ""}" role="status">
+      <span class="today-done-art">${icon("mountain")}</span>
+      <div class="today-done-body">
+        <p class="today-done-title">День выполнен</p>
+        <p class="today-done-text">Все привычки на сегодня отмечены — ещё один шаг к вершине.</p>
+      </div>
+    </div>`;
+}
+
+function streakChip(streak, long) {
+  return chipHtml(streak, long ? "дн. подряд" : "");
+}
+
+/** Status under a habit's name: plain text plus an optional streak chip. */
+function todayStatus(info, tKey) {
   const { habit, currentStreak, day, window: w } = info;
-  if (day.paused) return pauseText(pauseOn(habit.pauses, tKey) || pauseOn(loadState().meta.pauses, tKey));
-  if (day.offDay) return `${describeSchedule(currentRule(habit).schedule)} — отметка по желанию`;
+  if (day.paused) return { text: pauseText(pauseOn(habit.pauses, tKey) || pauseOn(loadState().meta.pauses, tKey)), chip: "" };
+  if (day.offDay) return { text: `${describeSchedule(currentRule(habit).schedule)} — отметка по желанию`, chip: "" };
   const parts = [];
+  let chip = "";
   if (habit.time) parts.push(habit.time);
   if (w) {
     const left = Math.max(0, w.required - w.done);
@@ -422,15 +550,15 @@ function todayStatusLine(info, tKey) {
           ? `Норма выполнена: ${w.done} из ${w.required} ${windowLabel(w.schedule)}`
           : `${w.done} из ${w.required} ${windowLabel(w.schedule)} · осталось ${left}`,
     );
+    chip = streakChip(currentStreak, false);
   } else if (currentStreak > 0) {
-    parts.push(`🔥 ${currentStreak} дн. подряд`);
+    chip = streakChip(currentStreak, true);
   } else if (habit.type === "numeric") {
     parts.push(habit.unit || "Введите число");
   } else {
-    parts.push("Отметьте сегодня");
+    parts.push("Нажмите, чтобы отметить");
   }
-  if (w && currentStreak > 0) parts.push(`🔥 ${currentStreak}`);
-  return parts.join(" · ");
+  return { text: parts.join(" · "), chip };
 }
 
 function todayItemHtml(info, tKey, justCompleted) {
@@ -438,30 +566,36 @@ function todayItemHtml(info, tKey, justCompleted) {
   const value = entries[tKey];
   const done = isDayComplete(habit, value, tKey);
   const checkClass = `today-check${justCompleted.has(habit.id) ? " just-completed" : ""}`;
+  const itemFresh = justCompleted.has(habit.id) ? " just-completed" : "";
   const avatar = todayAvatarIcon(habit);
-  const status = escapeHtml(todayStatusLine(info, tKey));
+  const st = todayStatus(info, tKey);
+  const status = `<div class="today-item-streak">${st.chip}${st.text ? `<span>${escapeHtml(st.text)}</span>` : ""}</div>`;
+  const checkIcon = icon("check", "today-check-icon");
   if (habit.type === "boolean") {
     return `
-      <li class="today-item ${done ? "is-done" : ""}" data-habit-id="${habit.id}" data-type="boolean">
+      <li class="today-item is-tappable ${done ? "is-done" : ""}${itemFresh}" data-habit-id="${habit.id}" data-type="boolean">
         ${avatar}
         <div class="today-item-body">
           <div class="today-item-name">${escapeHtml(habit.name)}</div>
-          <div class="today-item-streak">${status}</div>
+          ${status}
         </div>
-        <button type="button" class="${checkClass}" data-action="toggle" aria-label="${done ? "Снять отметку" : "Отметить выполненной"}">${done ? "✓" : ""}</button>
+        <button type="button" class="${checkClass}" data-action="toggle" aria-pressed="${done}" aria-label="${done ? "Снять отметку" : "Отметить выполненной"}: ${escapeHtml(habit.name)}">${checkIcon}</button>
       </li>`;
   }
   const total = getNumericTotal(value);
   const target = targetForDay(habit, tKey);
   const shown = value === undefined ? "" : formatNumber(total);
   const step = habit.quickStep || 1;
-  const normLine = target ? `<div class="today-item-norm">${formatNumber(total)} / ${formatNumber(target)}${habit.unit ? ` ${escapeHtml(habit.unit)}` : ""}</div>` : "";
+  const pct = target ? Math.min(100, Math.round((total / target) * 100)) : 0;
+  const normLine = target
+    ? `<div class="today-item-norm"><span>${formatNumber(total)} / ${formatNumber(target)}${habit.unit ? ` ${escapeHtml(habit.unit)}` : ""}</span><span class="today-item-meter" aria-hidden="true"><span class="today-item-meter-fill" style="width:${pct}%"></span></span></div>`
+    : "";
   return `
-    <li class="today-item ${done ? "is-done" : ""}" data-habit-id="${habit.id}" data-type="numeric" data-step="${step}">
+    <li class="today-item ${done ? "is-done" : ""}${itemFresh}" data-habit-id="${habit.id}" data-type="numeric" data-step="${step}">
       ${avatar}
       <div class="today-item-body">
         <div class="today-item-name">${escapeHtml(habit.name)}</div>
-        <div class="today-item-streak">${status}</div>
+        ${status}
         ${normLine}
       </div>
       <div class="quick-stepper">
@@ -469,7 +603,7 @@ function todayItemHtml(info, tKey, justCompleted) {
         <input class="today-item-input" type="number" min="0" step="any" inputmode="decimal" data-action="number" value="${shown}" data-initial="${shown}" placeholder="0" aria-label="Значение за сегодня"${Array.isArray(value) ? ` title="Подходы: ${value.join(" + ")}"` : ""} />
         <button type="button" class="quick-btn quick-btn-plus" data-action="plus" aria-label="Добавить ${formatNumber(step)}">+${formatNumber(step)}</button>
       </div>
-      <button type="button" class="${checkClass}" data-action="toggle" aria-hidden="true" tabindex="-1">${done ? "✓" : ""}</button>
+      <button type="button" class="${checkClass}" data-action="toggle" aria-hidden="true" tabindex="-1">${checkIcon}</button>
     </li>`;
 }
 
@@ -498,9 +632,16 @@ function wireTodayList(container, stats, tKey) {
     const type = item.dataset.type;
 
     if (type === "boolean") {
-      item.querySelector('[data-action="toggle"]').addEventListener("click", () => {
-        const currentlyDone = item.classList.contains("is-done");
-        setEntry(habitId, tKey, !currentlyDone);
+      const toggle = () => setEntry(habitId, tKey, !item.classList.contains("is-done"));
+      item.querySelector('[data-action="toggle"]').addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggle();
+      });
+      // V59: the whole card is the tap target — the round check stays the
+      // keyboard / screen-reader control.
+      item.addEventListener("click", (e) => {
+        if (e.target.closest("button, input, a")) return;
+        toggle();
       });
     } else {
       const input = item.querySelector('[data-action="number"]');

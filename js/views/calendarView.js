@@ -10,6 +10,7 @@ import { pauseText } from "../components/pauseModal.js";
 import { renderMonthSummary } from "../components/monthSummary.js";
 import { openDayDetail } from "./dayDetailView.js";
 import { heroIllustrationForHabit, wirePhotoFallback, statusRing } from "../illustrations.js";
+import { icon } from "../icons.js";
 
 const WEEKDAY_SHORT = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"]; // JS Date#getDay(): 0 = Sunday
 
@@ -69,7 +70,7 @@ export function renderCalendarView(container, { habitId }) {
           <div class="habit-hero-badges">
             <span class="habit-hero-badge">${meta}</span>
             <span class="habit-hero-badge">${describeSchedule(rule.schedule)}</span>
-            ${streak > 0 ? `<span class="habit-hero-badge">🔥 ${streak} ${rule.schedule.kind === "period" ? streakUnit : "дн. подряд"}</span>` : ""}
+            ${streak > 0 ? `<span class="habit-hero-badge habit-hero-badge--streak">${icon("flame")}${streak} ${rule.schedule.kind === "period" ? streakUnit : "дн. подряд"}</span>` : ""}
             ${habit.deletedAt ? `<span class="habit-hero-badge">Удалена — доступна только для просмотра</span>` : ""}
             ${habit.archived && !habit.deletedAt ? `<span class="habit-hero-badge">В архиве — только просмотр</span>` : ""}
           </div>

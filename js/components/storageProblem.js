@@ -10,6 +10,7 @@ import { getOriginalSaveText, markOriginalDownloadStarted, startOverFromUnreadab
 import { openConfirm, openModal } from "./modal.js";
 import { showToast } from "./toast.js";
 import { dateKeyFromDate } from "../logic/dateUtils.js";
+import { emptyArt } from "../icons.js";
 
 const TEXT = {
   newer: {
@@ -54,7 +55,7 @@ export function renderStorageProblem(container, problem) {
     <section class="view storage-problem" data-reason="${problem.reason}">
       <div class="view-header"><h1>${text.title}</h1></div>
       <div class="card empty-state">
-        <span class="empty-emoji" aria-hidden="true">🛡️</span>
+        ${emptyArt("shield")}
         ${text.messages.map((m) => `<p class="modal-message">${m}</p>`).join("")}
         <div class="modal-actions">${actions}</div>
         <p class="modal-message" data-role="status" aria-live="polite"></p>

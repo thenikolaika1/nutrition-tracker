@@ -8,6 +8,7 @@ import { goalFraction, periodKeyFor, periodLabel, periodStatus, formatAmount } f
 import { openModal, openConfirm } from "../components/modal.js";
 import { renderSectionSwitch } from "../components/sectionSwitch.js";
 import { showToast } from "../components/toast.js";
+import { icon, emptyArt } from "../icons.js";
 
 let showHistory = false;
 
@@ -42,7 +43,7 @@ export function renderGoalsView(container) {
           : ""
       }
     </section>
-    <button type="button" class="fab" id="add-goal-fab" aria-label="Добавить цель">+</button>
+    <button type="button" class="fab" id="add-goal-fab" aria-label="Добавить цель">${icon("plus")}</button>
   `;
 
   container.querySelector("#add-goal-fab").addEventListener("click", () => openGoalModal(null));
@@ -63,7 +64,7 @@ function sortByPeriod(list) {
 function emptyHtml() {
   return `
     <div class="empty-state card">
-      <span class="empty-emoji" aria-hidden="true">🎯</span>
+      ${emptyArt("target")}
       <p>Целей пока нет. Добавьте цель на месяц или на год — например, «Пройти плановый осмотр» или «Прочитать 3 книги».</p>
     </div>`;
 }
@@ -106,8 +107,8 @@ function goalCardHtml(goal, { readOnly = false, showPeriod = false } = {}) {
       <div class="goal-card-main">
         ${
           readOnly || qty
-            ? `<span class="goal-status" aria-hidden="true">${done ? "✓" : qty ? `${Math.round(fraction * 100)}%` : "—"}</span>`
-            : `<button type="button" class="today-check goal-check" data-action="toggle" aria-label="${done ? "Снять отметку" : "Отметить выполненной"}">${done ? "✓" : ""}</button>`
+            ? `<span class="goal-status" aria-hidden="true">${done ? icon("check") : qty ? `${Math.round(fraction * 100)}%` : "—"}</span>`
+            : `<button type="button" class="today-check goal-check" data-action="toggle" aria-label="${done ? "Снять отметку" : "Отметить выполненной"}">${icon("check", "today-check-icon")}</button>`
         }
         <div class="goal-card-body">
           <div class="goal-title">${escapeHtml(goal.title)}</div>

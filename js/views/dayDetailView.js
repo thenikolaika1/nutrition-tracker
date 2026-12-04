@@ -1,6 +1,7 @@
 import { setEntry } from "../state/entries.js";
 import { openModal } from "../components/modal.js";
 import { getNumericTotal } from "../logic/completion.js";
+import { icon } from "../icons.js";
 
 const MONTH_GENITIVE = [
   "января",
@@ -46,7 +47,7 @@ function booleanBodyHtml(currentValue) {
   const done = currentValue === true;
   return `
     <button type="button" class="check-toggle ${done ? "is-done" : ""}" id="day-toggle">
-      <span class="check-mark">${done ? "✅" : "⬜️"}</span>
+      <span class="check-mark" aria-hidden="true">${icon("check")}</span>
       <span>${done ? "Выполнено" : "Отметить выполненным"}</span>
     </button>`;
 }
@@ -57,7 +58,6 @@ function wireBooleanDayDetail(sheet, close, habit, dateKey, currentValue) {
   toggle.addEventListener("click", () => {
     done = !done;
     toggle.classList.toggle("is-done", done);
-    toggle.querySelector(".check-mark").textContent = done ? "✅" : "⬜️";
     toggle.querySelector("span:last-child").textContent = done ? "Выполнено" : "Отметить выполненным";
   });
   sheet.querySelector("#day-detail-save").addEventListener("click", () => {

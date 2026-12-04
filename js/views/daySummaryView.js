@@ -4,6 +4,7 @@ import { openModal } from "../components/modal.js";
 import { todayAvatarIcon } from "../illustrations.js";
 import { getEvents } from "../state/events.js";
 import { eventsOnDay } from "./eventsView.js";
+import { icon } from "../icons.js";
 
 const MONTH_GENITIVE = [
   "января", "февраля", "марта", "апреля", "мая", "июня",
@@ -53,7 +54,7 @@ export function openDaySummary(dateKey, perHabit, scheduler = null) {
             <div class="today-item-name">${nameLabel}</div>
           </div>
           ${valueLabel ? `<span class="summary-value">${valueLabel}</span>` : ""}
-          <span class="today-check" aria-hidden="true">${done ? "✓" : ""}</span>
+          <span class="today-check" aria-hidden="true">${icon("check", "today-check-icon")}</span>
         </li>`;
     })
     .join("");

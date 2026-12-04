@@ -1,0 +1,869 @@
+/* ==========================================================================
+ * V59 — «Premium experience» layer.
+ *
+ * Loaded last. Holds the new home screen (greeting, mountain hero, the
+ * «Сегодня» checklist right under it), the shared icon system
+ * (js/icons.js), and the app-wide micro-interactions: press feedback,
+ * the drawn check mark, figure "bumps", the day meter and the
+ * «День выполнен» banner. Every colour is a token from variables.css;
+ * every animation is switched off under prefers-reduced-motion.
+ * ========================================================================== */
+
+/* ---------- Icon system ---------- */
+.ui-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.empty-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.empty-art .ui-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.empty-state p {
+  max-width: 300px;
+  margin: 0 auto;
+  line-height: 1.45;
+}
+
+.empty-state-cta {
+  margin-top: var(--space-4);
+  text-decoration: none;
+}
+
+.empty-state-cta .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Modal close and other icon-only buttons drawn from the shared set. */
+.modal-close .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.media-card-icon-btn .ui-icon {
+  width: 17px;
+  height: 17px;
+}
+
+/* ---------- Home: greeting ---------- */
+.home-header {
+  margin: var(--space-1) 0 var(--space-4);
+}
+
+.home-date {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--color-accent-dark);
+}
+
+.home-header h1 {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.024em;
+  line-height: 1.15;
+  color: var(--color-text);
+}
+
+/* ---------- Home: mountain hero ----------
+ * One card: month switcher on top, the month's figures on the left and the
+ * mountain on the right. Tapping the mountain opens it full width (and
+ * back) — the climb is always in sight while habits are being ticked. */
+.home-hero {
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.home-hero .progress-month-nav {
+  margin-bottom: var(--space-3);
+}
+
+.home-hero .progress-month-nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-hero-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56%;
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.home-hero-figures {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: var(--space-2);
+}
+
+.home-hero-pct {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent-dark);
+}
+
+.home-hero-pct span,
+.home-hero-stat-value {
+  display: inline-block;
+}
+
+.home-hero-stage {
+  margin-top: var(--space-2);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.home-hero-figures .mountain-month-subtitle {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.home-hero-stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+.home-hero-stat {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.home-hero-stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.home-hero-stat-label {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.home-hero .mountain-wrap {
+  border-radius: 18px;
+  box-shadow: none;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-hero.is-expanded .mountain-wrap {
+  cursor: default;
+}
+
+/* The figures already say "6% · Подножие" — the caption would repeat it. */
+.home-hero .mountain-progress-caption {
+  display: none;
+}
+
+/* Compact mountain: milestone captions would be unreadably small. */
+.home-hero:not(.is-expanded) .milestone-label,
+.home-hero:not(.is-expanded) .milestone-icon {
+  display: none;
+}
+
+.mountain-expand-btn {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface-overlay);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: transform 160ms ease;
+}
+
+.mountain-expand-btn:active {
+  transform: scale(0.9);
+}
+
+.mountain-expand-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.mountain-expand-icon--close,
+.home-hero.is-expanded .mountain-expand-icon--open {
+  display: none;
+}
+
+.home-hero.is-expanded .mountain-expand-icon--close {
+  display: block;
+}
+
+/* Expanded: figures in one row above a full-width mountain. */
+.home-hero.is-expanded .home-hero-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-hero.is-expanded .home-hero-figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "pct stats"
+    "stage stats"
+    "sub stats";
+  column-gap: var(--space-4);
+  padding: 0 var(--space-1) var(--space-1) 0;
+}
+
+.home-hero.is-expanded .home-hero-pct {
+  grid-area: pct;
+}
+
+.home-hero.is-expanded .home-hero-stage {
+  grid-area: stage;
+}
+
+.home-hero.is-expanded .mountain-month-subtitle {
+  grid-area: sub;
+}
+
+.home-hero.is-expanded .home-hero-stats {
+  grid-area: stats;
+  flex-direction: row;
+  align-self: end;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+}
+
+.home-hero.is-expanded .home-hero-stat {
+  padding-top: 0;
+  border-top: none;
+  text-align: right;
+}
+
+.home-hero.is-expanded .mountain-wrap {
+  animation: hero-open 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes hero-open {
+  from {
+    opacity: 0.4;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Wider screens: the compact mountain doesn't need to get any taller. */
+@media (min-width: 520px) {
+  .home-hero-body {
+    grid-template-columns: minmax(0, 1fr) 46%;
+  }
+}
+
+/* ---------- Home: «Сегодня» ---------- */
+.today-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+.today-head .section-heading {
+  margin: 0;
+}
+
+.today-count {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent-dark);
+}
+
+.today-meter {
+  height: 6px;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-round);
+  background: var(--color-surface-alt);
+  overflow: hidden;
+}
+
+.today-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-success-mark);
+  transition: width 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.today-group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.today-group-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-accent);
+}
+
+.today-group[data-group="paused"] .today-group-icon {
+  color: var(--color-secondary);
+}
+
+/* Cards: larger, calmer, the whole card is the tap target. */
+.today-list {
+  gap: 10px;
+}
+
+.today-item {
+  min-height: 68px;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
+  border-color: transparent;
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 250ms ease, box-shadow 250ms ease, transform 140ms ease;
+}
+
+.today-item.is-tappable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.today-item.is-tappable:active {
+  transform: scale(0.985);
+}
+
+.today-item.is-done {
+  background: var(--color-success-soft);
+  box-shadow: none;
+}
+
+.today-item-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.today-item.is-done .today-item-avatar {
+  background: var(--color-surface);
+}
+
+.today-item-avatar-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.today-item-name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.today-item-streak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px 1px 5px;
+  border-radius: var(--radius-round);
+  background: var(--color-streak-bg);
+  color: var(--color-streak-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.streak-chip-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* The round check: an outline that fills with the logo pistachio, and a
+ * check mark that draws itself in. */
+.today-check {
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(var(--color-accent-rgb), 0.35);
+  background: transparent;
+  color: var(--color-success-contrast);
+}
+
+.today-check-icon {
+  width: 22px;
+  height: 22px;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+}
+
+.today-item.is-done .today-check-icon,
+.goal-card.is-done .today-check-icon {
+  stroke-dashoffset: 0;
+}
+
+.goal-status .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.today-check.just-completed {
+  animation: check-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.today-check.just-completed .today-check-icon {
+  animation: check-draw 360ms ease-out 80ms both;
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 20;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A soft glow passes over the card that just got done. */
+.today-item.just-completed {
+  animation: item-glow 700ms ease-out;
+}
+
+@keyframes item-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--color-success-rgb), 0.35);
+  }
+
+  100% {
+    box-shadow: 0 0 0 10px rgba(var(--color-success-rgb), 0);
+  }
+}
+
+/* Numeric habits: the norm as a figure plus a slim meter. */
+.today-item-norm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.today-item-meter {
+  flex: 1;
+  max-width: 120px;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface-alt);
+  overflow: hidden;
+}
+
+.today-item.is-done .today-item-meter {
+  background: var(--color-surface);
+}
+
+.today-item-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-success-mark);
+}
+
+/* Narrow phones: name + check on the first line, the stepper under them
+ * (the check is wider in V59, so the body's share is recomputed). */
+@media (max-width: 420px) {
+  .today-item[data-type="numeric"] .today-item-body {
+    flex-basis: calc(100% - 40px - 40px - 2 * var(--space-3));
+  }
+}
+
+.quick-btn {
+  min-width: 38px;
+  height: 38px;
+  font-size: 15px;
+}
+
+.quick-stepper .today-item-input {
+  height: 38px;
+  border-radius: var(--radius-round);
+  border-color: transparent;
+}
+
+.quick-btn-plus {
+  padding: 0 12px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+/* «День выполнен» */
+.today-done-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  border-radius: 18px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.today-done-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(var(--color-on-media-rgb), 0.18);
+}
+
+.today-done-art .ui-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.today-done-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.today-done-text {
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0.9;
+}
+
+.today-done-banner.is-fresh {
+  animation: banner-in 520ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Shared icon placements ---------- */
+.fab .ui-icon {
+  width: 26px;
+  height: 26px;
+}
+
+/* The disc is always white over a photo: a fixed deep leaf, both themes. */
+.popular-habit-card-plus {
+  color: var(--brand-pistachio-deep);
+}
+
+.popular-habit-card-plus .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.habit-hero-badge--streak {
+  gap: 4px;
+}
+
+.habit-hero-badge--streak .ui-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Day detail: the big check button draws the same check as «Сегодня». */
+.check-toggle .check-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--color-accent-rgb), 0.35);
+  font-size: 0;
+  color: transparent;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.check-toggle .check-mark .ui-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.check-toggle.is-done .check-mark {
+  border-color: transparent;
+  background: var(--gradient-success);
+  color: var(--color-success-contrast);
+}
+
+/* ---------- «Привычки»: compact rows ---------- */
+.habit-list--rows {
+  gap: 10px;
+}
+
+.habit-card.habit-row {
+  aspect-ratio: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 68px;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease, box-shadow 200ms ease;
+}
+
+.habit-card.habit-row:active {
+  transform: scale(0.985);
+}
+
+.habit-card.habit-row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.habit-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.habit-row-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.habit-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+.habit-row-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px 1px 6px;
+  border-radius: var(--radius-round);
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.habit-row-tag .ui-icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* Done today: a small filled check; otherwise nothing competes. */
+.habit-row-status {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gradient-success);
+  color: var(--color-success-contrast);
+}
+
+.habit-row-status .ui-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.habit-row.is-done .habit-row-status {
+  display: flex;
+}
+
+.habit-row-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  transition: background-color 160ms ease, transform 140ms ease;
+}
+
+.habit-row-edit .ui-icon {
+  width: 19px;
+  height: 19px;
+}
+
+.habit-row-edit:active {
+  transform: scale(0.9);
+  background: var(--color-surface-alt);
+}
+
+.habit-row-chevron {
+  display: flex;
+  margin-left: -6px;
+  color: var(--color-text-muted);
+  opacity: 0.6;
+}
+
+.habit-row-chevron .progress-month-nav-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.habit-row.is-paused .today-item-avatar {
+  background: var(--color-secondary-soft);
+}
+
+.habit-row.is-paused .today-item-avatar-icon {
+  stroke: var(--color-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .habit-card.habit-row:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .habit-row-edit:hover {
+    background: var(--color-surface-alt);
+    color: var(--color-accent-dark);
+  }
+}
+
+/* ---------- Micro-interactions, app-wide ---------- */
+.is-bumped {
+  animation: figure-bump 460ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes figure-bump {
+  0% {
+    transform: none;
+  }
+
+  40% {
+    transform: scale(1.14);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.tab-item:active .tab-icon {
+  transform: scale(0.9);
+}
+
+.tab-item .tab-icon {
+  transition: background-color 180ms ease, transform 140ms ease;
+}
+
+.tab-item.is-active .tab-icon {
+  color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today-check.just-completed,
+  .today-check.just-completed .today-check-icon,
+  .today-item.just-completed,
+  .today-done-banner.is-fresh,
+  .home-hero.is-expanded .mountain-wrap,
+  .is-bumped {
+    animation: none;
+  }
+
+  .today-meter-fill {
+    transition: none;
+  }
+
+  .today-item.is-tappable:active,
+  .habit-card.habit-row:active,
+  .habit-row-edit:active,
+  .btn:active:not(:disabled),
+  .tab-item:active .tab-icon {
+    transform: none;
+  }
+}

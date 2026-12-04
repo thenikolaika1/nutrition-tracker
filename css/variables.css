@@ -97,6 +97,9 @@
   --color-gold-dark: #cf9f36;
   --color-gold-rgb: 233, 191, 92;
   --color-gold-contrast: #3a2a05;
+  /* V59: streak chip (flame + days in a row) — a warm honey tint. */
+  --color-streak-bg: #fbf0d4;
+  --color-streak-text: #7a5310;
   /* The strongest neutral in the current theme. */
   --color-ink: #141a12;
   /* Fixed dark ink for text on always-light surfaces (photo pills). */
@@ -242,6 +245,9 @@
     --color-danger-rgb: 239, 138, 132;
     --color-warning: #e8b05a;
     --color-gold: #f0cb69;
+    /* V59: streak chip (flame + days in a row) — a warm honey tint. */
+    --color-streak-bg: #3a3020;
+    --color-streak-text: #f0cb69;
     --color-gold-dark: #d9ad48;
     --color-gold-rgb: 240, 203, 105;
     --color-ink: #f1f4ee;
@@ -316,6 +322,9 @@
   --color-danger-rgb: 239, 138, 132;
   --color-warning: #e8b05a;
   --color-gold: #f0cb69;
+  /* V59: streak chip (flame + days in a row) — a warm honey tint. */
+  --color-streak-bg: #3a3020;
+  --color-streak-text: #f0cb69;
   --color-gold-dark: #d9ad48;
   --color-gold-rgb: 240, 203, 105;
   --color-ink: #f1f4ee;
