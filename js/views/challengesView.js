@@ -1,4 +1,4 @@
-import { challengeAwardHtml } from "../challengeAwards.js";
+import { assignAwards, challengeAwardHtml } from "../challengeAwards.js";
 import { getAppStats } from "../state/derive.js";
 import { CHALLENGE_POOL, DIFFICULTY_META, DIFFICULTY_RANK, pickMonthlyChallenges, isChallengeDoneThisMonth, getChallengeProgress } from "../logic/challenges.js";
 import { todayParts, monthKey, monthLabel } from "../logic/dateUtils.js";
@@ -26,6 +26,10 @@ export function renderChallengesView(container) {
       : challenge)
     .sort((a, b) => DIFFICULTY_RANK[a.difficulty] - DIFFICULTY_RANK[b.difficulty]);
 
+  // One award per card, by meaning, never the same picture on two
+  // neighbouring cards; depends only on this month's list (stable on reload).
+  const awards = assignAwards(active.map((c) => c.id));
+
   const doneCount = active.filter((c) => isChallengeDoneThisMonth(c.id, currentMonthKey)).length;
 
   container.innerHTML = `
@@ -46,7 +50,7 @@ export function renderChallengesView(container) {
       </div>
 
       <div class="challenge-list">
-        ${active.map((c) => challengeCardHtml(c, isChallengeDoneThisMonth(c.id, currentMonthKey), monthStats)).join("")}
+        ${active.map((c) => challengeCardHtml(c, isChallengeDoneThisMonth(c.id, currentMonthKey), monthStats, awards[c.id])).join("")}
       </div>
     </section>
   `;
@@ -54,7 +58,7 @@ export function renderChallengesView(container) {
   container.querySelectorAll(".challenge-card").forEach((card) => {
     card.addEventListener("click", () => {
       const challenge = active.find((c) => c.id === card.dataset.challengeId);
-      if (challenge) openChallengeDetail(challenge, isChallengeDoneThisMonth(challenge.id, currentMonthKey), monthStats);
+      if (challenge) openChallengeDetail(challenge, isChallengeDoneThisMonth(challenge.id, currentMonthKey), monthStats, awards[challenge.id]);
     });
   });
 }
@@ -66,7 +70,7 @@ function summaryTitle(done, total) {
   return `Пройдено ${done} из ${total}`;
 }
 
-function challengeCardHtml(challenge, done, monthStats) {
+function challengeCardHtml(challenge, done, monthStats, award) {
   // V61 compact card — since V62 the picture on the left is the
   // challenge's award (cup, crown, star, shield, lightning; see
   // challengeAwards.js), with a check once it is done; title + difficulty,
@@ -76,7 +80,7 @@ function challengeCardHtml(challenge, done, monthStats) {
   const pctText = done ? "Выполнено" : `${Math.round(pct * 100)}%`;
   return `
     <div class="card challenge-card ${done ? "is-done" : ""}" data-challenge-id="${challenge.id}" role="button" tabindex="0">
-      <span class="challenge-card-art" aria-hidden="true">${challengeAwardHtml(challenge.id, "card")}${done ? `<span class="challenge-card-done">${icon("check")}</span>` : ""}</span>
+      <span class="challenge-card-art" aria-hidden="true">${challengeAwardHtml(challenge.id, "card", award)}${done ? `<span class="challenge-card-done">${icon("check")}</span>` : ""}</span>
       <div class="challenge-card-main">
         <div class="challenge-card-head">
           <div class="challenge-card-title">${challenge.title}</div>
@@ -91,12 +95,12 @@ function challengeCardHtml(challenge, done, monthStats) {
     </div>`;
 }
 
-function openChallengeDetail(challenge, done, monthStats) {
+function openChallengeDetail(challenge, done, monthStats, award) {
   const pct = Math.round((done ? 1 : getChallengeProgress(challenge, monthStats)) * 100);
   openModal({
     title: challenge.title,
     bodyHtml: `
-      <div class="challenge-detail-art" aria-hidden="true">${challengeAwardHtml(challenge.id, "banner")}</div>
+      <div class="challenge-detail-art" aria-hidden="true">${challengeAwardHtml(challenge.id, "banner", award)}</div>
       <div class="challenge-detail-progress${done ? " is-done" : ""}" aria-hidden="true">
         <div class="challenge-detail-progress-track"><span class="challenge-detail-progress-fill" style="width: ${pct}%"></span></div>
         <span class="challenge-detail-progress-pct">${pct}%</span>
