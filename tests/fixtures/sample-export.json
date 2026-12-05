@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 3,
+  "habits": [
+    {
+      "id": "hb_water",
+      "name": "Пить воду",
+      "type": "boolean",
+      "unit": "",
+      "target": null,
+      "color": "#3a7bd5",
+      "icon": "💧",
+      "createdAt": "2026-10-03T16:16:16.729Z",
+      "archived": false,
+      "description": "",
+      "deletedAt": null,
+      "rules": [
+        {
+          "from": "2026-10-03",
+          "schedule": {
+            "kind": "daily"
+          },
+          "target": null
+        }
+      ],
+      "timeOfDay": "any",
+      "time": "",
+      "quickStep": 1,
+      "pauses": [
+        {
+          "id": "pause_mx7rbqehtx5594bf",
+          "from": "2026-12-03",
+          "to": "2026-12-09"
+        }
+      ],
+      "archivedAt": null
+    },
+    {
+      "id": "hb_steps",
+      "name": "Шаги",
+      "type": "numeric",
+      "unit": "шагов",
+      "target": null,
+      "color": "#2f9e6e",
+      "icon": "👣",
+      "createdAt": "2026-10-03T16:16:16.729Z",
+      "archived": false,
+      "description": "",
+      "deletedAt": null,
+      "rules": [
+        {
+          "from": "2026-10-03",
+          "schedule": {
+            "kind": "daily"
+          },
+          "target": null
+        }
+      ],
+      "timeOfDay": "any",
+      "time": "",
+      "quickStep": 1,
+      "pauses": [],
+      "archivedAt": null
+    },
+    {
+      "id": "hb_mx7rbknp3ucbj61x",
+      "name": "Стаканы воды",
+      "type": "numeric",
+      "unit": "стаканов",
+      "target": null,
+      "color": "#d9822b",
+      "icon": "🎯",
+      "createdAt": "2026-12-03T16:16:20.052Z",
+      "archived": false,
+      "archivedAt": null,
+      "description": "",
+      "deletedAt": null,
+      "rules": [
+        {
+          "from": "2026-12-03",
+          "schedule": {
+            "kind": "daily"
+          },
+          "target": 8
+        }
+      ],
+      "timeOfDay": "morning",
+      "time": "",
+      "quickStep": 2,
+      "pauses": []
+    },
+    {
+      "id": "hb_mx7rbln784f2clp9",
+      "name": "Зал",
+      "type": "boolean",
+      "unit": "",
+      "target": null,
+      "color": "#c1447e",
+      "icon": "☀️",
+      "createdAt": "2026-12-03T16:16:21.331Z",
+      "archived": false,
+      "archivedAt": null,
+      "description": "",
+      "deletedAt": null,
+      "rules": [
+        {
+          "from": "2026-12-03",
+          "schedule": {
+            "kind": "weekdays",
+            "days": [
+              1
+            ]
+          },
+          "target": null
+        }
+      ],
+      "timeOfDay": "evening",
+      "time": "",
+      "quickStep": 1,
+      "pauses": []
+    },
+    {
+      "id": "hb_mx7rbmj6nm5km937",
+      "name": "Бег",
+      "type": "boolean",
+      "unit": "",
+      "target": null,
+      "color": "#7a5cd6",
+      "icon": "🔥",
+      "createdAt": "2026-12-03T16:16:22.482Z",
+      "archived": false,
+      "archivedAt": null,
+      "description": "",
+      "deletedAt": null,
+      "rules": [
+        {
+          "from": "2026-12-03",
+          "schedule": {
+            "kind": "period",
+            "times": 3,
+            "every": 1,
+            "unit": "week"
+          },
+          "target": null
+        }
+      ],
+      "timeOfDay": "day",
+      "time": "",
+      "quickStep": 1,
+      "pauses": []
+    },
+    {
+      "id": "hb_mx7rbne7uvzo3rb5",
+      "name": "Анализы",
+      "type": "boolean",
+      "unit": "",
+      "target": null,
+      "color": "#2aa7a0",
+      "icon": "🎨",
+      "createdAt": "2026-12-03T16:16:23.599Z",
+      "archived": false,
+      "archivedAt": null,
+      "description": "",
+      "deletedAt": null,
+      "rules": [
+        {
+          "from": "2026-12-03",
+          "schedule": {
+            "kind": "period",
+            "times": 1,
+            "every": 6,
+            "unit": "month"
+          },
+          "target": null
+        }
+      ],
+      "timeOfDay": "any",
+      "time": "",
+      "quickStep": 1,
+      "pauses": [],
+      "deletionGaps": []
+    }
+  ],
+  "entries": {
+    "hb_water": {
+      "2026-10-05": true,
+      "2026-10-06": true,
+      "2026-10-07": true,
+      "2026-10-08": true,
+      "2026-10-10": true,
+      "2026-10-11": true,
+      "2026-10-12": true,
+      "2026-10-13": true,
+      "2026-10-15": true,
+      "2026-10-16": true,
+      "2026-10-17": true,
+      "2026-10-18": true,
+      "2026-10-20": true,
+      "2026-10-21": true,
+      "2026-10-22": true,
+      "2026-10-23": true,
+      "2026-10-25": true,
+      "2026-10-26": true,
+      "2026-10-27": true,
+      "2026-10-28": true,
+      "2026-10-30": true,
+      "2026-10-31": true,
+      "2026-11-01": true,
+      "2026-11-02": true,
+      "2026-11-04": true,
+      "2026-11-05": true,
+      "2026-11-06": true,
+      "2026-11-07": true,
+      "2026-11-09": true,
+      "2026-11-10": true,
+      "2026-11-11": true,
+      "2026-11-12": true,
+      "2026-11-14": true,
+      "2026-11-15": true,
+      "2026-11-16": true,
+      "2026-11-17": true,
+      "2026-11-19": true,
+      "2026-11-20": true,
+      "2026-11-21": true,
+      "2026-11-22": true,
+      "2026-11-24": true,
+      "2026-11-25": true,
+      "2026-11-26": true,
+      "2026-11-27": true,
+      "2026-11-29": true,
+      "2026-11-30": true,
+      "2026-12-01": true,
+      "2026-12-02": true
+    },
+    "hb_steps": {
+      "2026-10-05": 3590,
+      "2026-10-06": 3580,
+      "2026-10-08": 3560,
+      "2026-10-09": 3550,
+      "2026-10-11": 3530,
+      "2026-10-12": 3520,
+      "2026-10-14": 3500,
+      "2026-10-15": 3490,
+      "2026-10-17": 3470,
+      "2026-10-18": 3460,
+      "2026-10-20": 3440,
+      "2026-10-21": 3430,
+      "2026-10-23": 3410,
+      "2026-10-24": 3400,
+      "2026-10-26": 3380,
+      "2026-10-27": 3370,
+      "2026-10-29": 3350,
+      "2026-10-30": 3340,
+      "2026-11-01": 3320,
+      "2026-11-02": 3310,
+      "2026-11-04": 3290,
+      "2026-11-05": 3280,
+      "2026-11-07": 3260,
+      "2026-11-08": 3250,
+      "2026-11-10": 3230,
+      "2026-11-11": 3220,
+      "2026-11-13": 3200,
+      "2026-11-14": 3190,
+      "2026-11-16": 3170,
+      "2026-11-17": 3160,
+      "2026-11-19": 3140,
+      "2026-11-20": 3130,
+      "2026-11-22": 3110,
+      "2026-11-23": 3100,
+      "2026-11-25": 3080,
+      "2026-11-26": 3070,
+      "2026-11-28": 3050,
+      "2026-11-29": 3040,
+      "2026-12-01": [
+        1000,
+        2500
+      ],
+      "2026-12-02": 3010
+    },
+    "hb_mx7rbknp3ucbj61x": {
+      "2026-12-03": 8
+    },
+    "hb_mx7rbmj6nm5km937": {
+      "2026-12-03": true
+    }
+  },
+  "goals": [
+    {
+      "id": "goal_mx7rbuk0t2pjb16h",
+      "title": "Пройти плановый осмотр",
+      "note": "",
+      "period": "year",
+      "periodKey": "2026",
+      "kind": "simple",
+      "target": null,
+      "unit": "",
+      "progress": 0,
+      "completedAt": "2026-12-03T16:16:34.396Z",
+      "createdAt": "2026-12-03T16:16:32.880Z"
+    },
+    {
+      "id": "goal_mx7rbv2yx65hm8y7",
+      "title": "Прочитать книги",
+      "note": "",
+      "period": "month",
+      "periodKey": "2026-12",
+      "kind": "quantity",
+      "target": 3,
+      "unit": "книги",
+      "progress": 3,
+      "completedAt": "2026-12-03T16:16:34.012Z",
+      "createdAt": "2026-12-03T16:16:33.562Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "ev_mx7rbwn0ltitcl8v",
+      "title": "Стоматолог",
+      "note": "Профосмотр",
+      "date": "2027-06-03",
+      "anchor": "2026-12-03",
+      "slot": "2027-06-03",
+      "repeat": {
+        "every": 6,
+        "unit": "month"
+      },
+      "history": [
+        {
+          "plannedDate": "2026-12-03",
+          "status": "done",
+          "at": "2026-12-03T16:16:36.852Z",
+          "doneDate": "2026-12-03",
+          "prevDate": "2026-12-03",
+          "prevSlot": "2026-12-03"
+        }
+      ],
+      "completedAt": null,
+      "createdAt": "2026-12-03T16:16:35.580Z"
+    },
+    {
+      "id": "ev_mx7rbx4lxssq534m",
+      "title": "Сдать анализы",
+      "note": "",
+      "date": "2026-12-08",
+      "anchor": "2026-12-06",
+      "slot": "2026-12-06",
+      "repeat": null,
+      "history": [
+        {
+          "plannedDate": "2026-12-06",
+          "status": "moved",
+          "at": "2026-12-03T16:16:37.745Z",
+          "movedTo": "2026-12-08",
+          "prevDate": "2026-12-06",
+          "prevSlot": "2026-12-06"
+        }
+      ],
+      "completedAt": null,
+      "createdAt": "2026-12-03T16:16:36.213Z"
+    }
+  ],
+  "meta": {
+    "firstAscentStart": "2026-10-03",
+    "pauses": [],
+    "unlockedAchievements": {
+      "first_step": {
+        "unlockedAt": "2026-12-03T16:16:17.198Z"
+      },
+      "fifty_marks": {
+        "unlockedAt": "2026-12-03T16:16:17.199Z"
+      },
+      "combo_day": {
+        "unlockedAt": "2026-12-03T16:16:24.544Z"
+      }
+    },
+    "completedChallenges": {},
+    "incompleteChallenges": {},
+    "lastSeenMonth": "2026-12",
+    "summitCelebrationShownMonth": null,
+    "onboardingCompleted": true,
+    "settings": {
+      "theme": "system",
+      "notificationsEnabled": false,
+      "defaultUnit": "раз"
+    }
+  }
+}
