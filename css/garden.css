@@ -1266,3 +1266,211 @@ input[type="search"] {
 .view--settings .settings-row > .btn-danger {
   color: var(--danger-ink);
 }
+
+/* ==========================================================================
+ * V61 — illustrations in the cards (pictures: js/artwork.js, css/artwork.css)
+ * ========================================================================== */
+/* ---------- Испытания: compact card, picture on the left ---------- */
+.view--challenges .challenge-card {
+  aspect-ratio: auto;
+  display: flex;
+  align-items: stretch;
+  gap: 13px;
+  padding: 10px 12px 10px 10px;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+}
+
+/* Done ring: the card's own border plus a thin outer ring. Not
+   "var(--card-shadow), ring" — in the dark theme --card-shadow is `none`,
+   which makes that list invalid and the ring silently disappears. */
+.view--challenges .challenge-card.is-done {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 0.5px var(--color-accent);
+}
+
+.challenge-card-art {
+  position: relative;
+  flex: 0 0 92px;
+  width: 92px;
+  height: 92px;
+  border-radius: 18px;
+  overflow: hidden;
+  align-self: center;
+}
+
+.challenge-card-art .art {
+  width: 100%;
+  height: 100%;
+}
+
+.challenge-card-done {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--gradient-success);
+  color: var(--color-success-contrast);
+  box-shadow: var(--shadow-sm);
+}
+
+.challenge-card-done .ui-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.challenge-card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 3px 0 2px;
+}
+
+.challenge-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.challenge-card-main .challenge-card-title {
+  font-size: 15.5px;
+  line-height: 1.25;
+}
+
+.challenge-card-main .challenge-card-desc {
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+
+.challenge-card-main .challenge-card-progress {
+  margin: auto 0 0;
+  padding-top: 8px;
+}
+
+.challenge-card-main .challenge-difficulty-badge {
+  margin-top: 1px;
+}
+
+/* Narrow phones (iPhone SE 1st gen, 320px): a long first word in the title
+   ("Восхождение", "Безупречный") left no room for the difficulty pill, which
+   was clipped by the card. Smaller picture, and the pill may drop under the
+   title. */
+@media (max-width: 359px) {
+  .view--challenges .challenge-card {
+    gap: 11px;
+  }
+
+  .challenge-card-art {
+    flex-basis: 76px;
+    width: 76px;
+    height: 76px;
+    border-radius: 16px;
+  }
+
+  .challenge-card-head {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .challenge-card-main .challenge-card-title {
+    min-width: 0;
+  }
+}
+
+/* Challenge detail sheet: the same picture as a banner. */
+.challenge-detail-art {
+  aspect-ratio: 16 / 9;
+  margin: 0 0 var(--space-4);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* ---------- Популярные привычки: picture + name on the card ---------- */
+.popular-habit-card {
+  aspect-ratio: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  box-shadow: var(--card-shadow);
+  text-align: left;
+}
+
+.popular-habit-card > .art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 5;
+  border-radius: 21px 21px 0 0;
+}
+
+.popular-habit-card-scrim {
+  position: static;
+  inset: auto;
+  padding: 10px 12px 12px;
+  background: none;
+}
+
+.popular-habit-card-name {
+  color: var(--color-text);
+  text-shadow: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- Экран привычки: picture in the card, text below ---------- */
+.view--habit-detail .habit-hero {
+  aspect-ratio: auto;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
+.view--habit-detail .habit-hero > .art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+
+.view--habit-detail .habit-hero-scrim {
+  position: static;
+  padding: 12px 16px 16px;
+  background: none;
+}
+
+.view--habit-detail .habit-hero-title {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.1;
+  color: var(--color-text);
+  text-shadow: none;
+}
+
+.view--habit-detail .habit-hero-badge {
+  background: var(--color-surface-alt);
+  border: 1px solid var(--card-border);
+  color: var(--color-text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.view--habit-detail .habit-hero-badge--streak {
+  background: var(--color-streak-bg);
+  color: var(--color-streak-text);
+}
+
+.view--habit-detail .habit-hero-back {
+  background: var(--sky-chip-bg);
+  border: 1px solid var(--sky-chip-border);
+  color: var(--sky-ink);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}

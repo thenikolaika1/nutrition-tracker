@@ -1,0 +1,176 @@
+/* V61 — the Natalia Guz illustration collection (js/artwork.js).
+ * Painting only: every colour is an --art-* token from css/variables.css,
+ * so the dark theme relights the pictures instead of dimming them. The
+ * layout of the cards that hold them is in css/garden.css. */
+.art { display: block; width: 100%; height: 100%; }
+.art .a-day { display: var(--art-day); }
+.art .a-night { display: var(--art-night); }
+.art .a-st-sky1 { stop-color: var(--art-sky1); } .art .a-st-sky2 { stop-color: var(--art-sky2); } .art .a-st-sky3 { stop-color: var(--art-sky3); }
+.art .a-st-dusk1 { stop-color: var(--art-dusk1); } .art .a-st-dusk2 { stop-color: var(--art-dusk2); } .art .a-st-dusk3 { stop-color: var(--art-dusk3); }
+.art .a-st-glow { stop-color: var(--art-glow); } .art .a-st-clear { stop-opacity: 0; }
+.art .a-leafset--light .a-leaf-b { fill: var(--art-leaf-l); } .art .a-leafset--light .a-leaf-t { fill: var(--art-leaf-l-d); }
+.art .a-rib { stroke: var(--art-rib); stroke-width: 0.8; fill: none; stroke-linecap: round; }
+.art .a-stem { fill: none; stroke: var(--art-stem); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.art .a-branch { fill: none; stroke: var(--art-branch); stroke-width: 3; stroke-linecap: round; }
+.art .a-pole { stroke: var(--art-pole); stroke-width: 1.6; stroke-linecap: round; }
+.art .a-trail { fill: none; stroke: var(--art-trail); stroke-width: 1.6; stroke-dasharray: 2 4; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.art .a-trail-walked { fill: none; stroke: var(--art-trail-walked); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.art .a-wind { fill: none; stroke: var(--art-wind); stroke-width: 1.6; stroke-linecap: round; }
+.art .a-ray { stroke: var(--art-ray); stroke-width: 2; stroke-linecap: round; }
+.art .a-citrus-seg { stroke: var(--art-citrus-seg); stroke-width: 1.2; }
+.art .a-glass-rim { fill: none; stroke: var(--art-glass-rim); stroke-width: 1.4; }
+.art .a-glass-hl { fill: none; stroke: var(--art-glass-hl); stroke-width: 2.4; stroke-linecap: round; opacity: .8; }
+.art .a-reflect { fill: none; stroke: var(--art-reflect); stroke-width: 1.6; stroke-linecap: round; }
+.art .a-ripple { fill: none; stroke: var(--art-ripple); stroke-width: 1.2; }
+.art .a-text { fill: none; stroke: var(--art-text); stroke-width: 1.4; stroke-linecap: round; }
+.art .a-spine { stroke: var(--art-spine); stroke-width: 1.2; }
+.art .a-lace, .art .a-stripe { fill: none; stroke: var(--art-lace); stroke-width: 1.8; stroke-linecap: round; }
+.art .a-smoke, .art .a-steam { fill: none; stroke: var(--art-steam); stroke-width: 2.4; stroke-linecap: round; }
+.art .a-smoke { stroke: var(--art-smoke); }
+.art .a-frame { stroke: var(--art-frame); stroke-width: 1.6; }
+.art .a-fence { fill: none; stroke: var(--art-fence); stroke-width: 2; stroke-linecap: round; }
+.art .a-handle { fill: none; stroke: var(--art-handle); stroke-width: 4; stroke-linecap: round; }
+.art .a-signal { fill: none; stroke: var(--art-signal); stroke-width: 2.2; stroke-linecap: round; }
+.art .a-box { fill: var(--art-box); stroke: var(--art-box-stroke); stroke-width: 1.2; } .art .a-box.is-done { fill: var(--art-box-done); stroke: none; }
+.art .a-tick { fill: none; stroke: var(--art-tick); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.art .a-label-mark { fill: none; stroke: var(--art-label-mark); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.art .a-always { display: inline; }
+.art .a-cloud { fill: var(--art-cloud); }
+.art .a-sun { fill: var(--art-sun); }
+.art .a-star { fill: var(--art-star); }
+.art .a-far { fill: var(--art-far); }
+.art .a-mid { fill: var(--art-mid); }
+.art .a-near { fill: var(--art-near); }
+.art .a-grass { fill: var(--art-grass); }
+.art .a-leaf-t { fill: var(--art-leaf-d); }
+.art .a-leaf-b { fill: var(--art-leaf); }
+.art .a-shadow { fill: var(--art-shadow); }
+.art .a-rim { fill: var(--art-rim); }
+.art .a-earth { fill: var(--art-earth); }
+.art .a-earth-d { fill: var(--art-earth-d); }
+.art .a-path { fill: var(--art-path); }
+.art .a-stone { fill: var(--art-stone); }
+.art .a-stone-d { fill: var(--art-stone-d); }
+.art .a-mount { fill: var(--art-mount); }
+.art .a-mount-d { fill: var(--art-mount-d); }
+.art .a-snow { fill: var(--art-snow); }
+.art .a-flag { fill: var(--art-flag); }
+.art .a-tent { fill: var(--art-tent); }
+.art .a-tent-d { fill: var(--art-tent-d); }
+.art .a-tent-door { fill: var(--art-tent-door); }
+.art .a-bud { fill: var(--art-bud); }
+.art .a-paper { fill: var(--art-paper); }
+.art .a-paper-d { fill: var(--art-paper-d); }
+.art .a-tape { fill: var(--art-tape); }
+.art .a-label { fill: var(--art-label); }
+.art .a-lav { fill: var(--art-lav); }
+.art .a-wood-d { fill: var(--art-wood-d); }
+.art .a-label-wood { fill: var(--art-label-wood); }
+.art .a-rock { fill: var(--art-rock); }
+.art .a-rock-d { fill: var(--art-rock-d); }
+.art .a-trunk { fill: var(--art-trunk); }
+.art .a-pine { fill: var(--art-pine); }
+.art .a-pine-d { fill: var(--art-pine-d); }
+.art .a-pine-far { fill: var(--art-pine-far); }
+.art .a-medal-sky { fill: var(--art-medal-sky); }
+.art .a-ribbon { fill: var(--art-ribbon); }
+.art .a-glass { fill: var(--art-glass); }
+.art .a-water { fill: var(--art-water); }
+.art .a-water-top { fill: var(--art-water-top); }
+.art .a-drop { fill: var(--art-drop); }
+.art .a-bubble { fill: var(--art-bubble); }
+.art .a-citrus { fill: var(--art-citrus); }
+.art .a-citrus-peel { fill: var(--art-citrus-peel); }
+.art .a-citrus-core { fill: var(--art-citrus-core); }
+.art .a-berry { fill: var(--art-berry); }
+.art .a-berry-hl { fill: var(--art-berry-hl); }
+.art .a-lake { fill: var(--art-lake); }
+.art .a-moon-big { fill: var(--art-moon-big); }
+.art .a-pad { fill: var(--art-pad); }
+.art .a-petal { fill: var(--art-petal); }
+.art .a-petal-d { fill: var(--art-petal-d); }
+.art .a-petal-l { fill: var(--art-petal-l); }
+.art .a-cover { fill: var(--art-cover); }
+.art .a-page { fill: var(--art-page); }
+.art .a-page-d { fill: var(--art-page-d); }
+.art .a-pages { fill: var(--art-pages); }
+.art .a-cover-g { fill: var(--art-cover-g); }
+.art .a-cover-g-d { fill: var(--art-cover-g-d); }
+.art .a-cover-l { fill: var(--art-cover-l); }
+.art .a-cover-l-d { fill: var(--art-cover-l-d); }
+.art .a-cover-b { fill: var(--art-cover-b); }
+.art .a-cover-b-d { fill: var(--art-cover-b-d); }
+.art .a-pencil { fill: var(--art-pencil); }
+.art .a-pencil-tip { fill: var(--art-pencil-tip); }
+.art .a-pencil-end { fill: var(--art-pencil-end); }
+.art .a-ink-dot { fill: var(--art-ink-dot); }
+.art .a-kb { fill: var(--art-kb); }
+.art .a-kb-d { fill: var(--art-kb-d); }
+.art .a-tree { fill: var(--art-tree); }
+.art .a-tree-d { fill: var(--art-tree-d); }
+.art .a-sole { fill: var(--art-sole); }
+.art .a-shoe { fill: var(--art-shoe); }
+.art .a-shoe-d { fill: var(--art-shoe-d); }
+.art .a-shoe-heel { fill: var(--art-shoe-heel); }
+.art .a-avo-skin { fill: var(--art-avo-skin); }
+.art .a-avo { fill: var(--art-avo); }
+.art .a-avo-pit { fill: var(--art-avo-pit); }
+.art .a-bowl { fill: var(--art-bowl); }
+.art .a-bowl-d { fill: var(--art-bowl-d); }
+.art .a-bowl-rim { fill: var(--art-bowl-rim); }
+.art .a-wall { fill: var(--art-wall); }
+.art .a-wall-d { fill: var(--art-wall-d); }
+.art .a-roof { fill: var(--art-roof); }
+.art .a-chimney { fill: var(--art-chimney); }
+.art .a-window { fill: var(--art-window); }
+.art .a-door { fill: var(--art-door); }
+.art .a-glow-win { fill: var(--art-glow-win); }
+.art .a-coin { fill: var(--art-coin); }
+.art .a-coin-top { fill: var(--art-coin-top); }
+.art .a-lid { fill: var(--art-lid); }
+.art .a-env { fill: var(--art-env); }
+.art .a-env-d { fill: var(--art-env-d); }
+.art .a-env-flap { fill: var(--art-env-flap); }
+.art .a-seal { fill: var(--art-seal); }
+.art .a-seal-d { fill: var(--art-seal-d); }
+.art .a-device { fill: var(--art-device); }
+.art .a-device-d { fill: var(--art-device-d); }
+.art .a-screen { fill: var(--art-screen); }
+.art .a-cup { fill: var(--art-cup); }
+.art .a-cup-d { fill: var(--art-cup-d); }
+.art .a-cup-l { fill: var(--art-cup-l); }
+.art .a-cup-l-d { fill: var(--art-cup-l-d); }
+.art .a-tea { fill: var(--art-tea); }
+.art .a-ring { fill: var(--art-ring); }
+.art .a-apple { fill: var(--art-apple); }
+.art .a-apple-d { fill: var(--art-apple-d); }
+.art .a-pot { fill: var(--art-pot); }
+.art .a-pot-d { fill: var(--art-pot-d); }
+.art .a-pot-rim { fill: var(--art-pot-rim); }
+.art .a-me { fill: var(--art-trail-walked); stroke: var(--art-paper); stroke-width: 1.4; }
+.art .a-kb-handle { fill: none; stroke: var(--art-kb); stroke-width: 9; stroke-linecap: round; }
+.art .a-kb-band { fill: var(--art-kb-band); }
+.art .a-tread { fill: none; stroke: var(--art-tread); stroke-width: 2.4; stroke-dasharray: 3 3; }
+.art .a-collar { fill: none; stroke: var(--art-collar); stroke-width: 3; stroke-linecap: round; }
+.art .a-handle--l { stroke: var(--art-cup-l-d); }
+.art .a-stem--wreath { stroke: var(--art-branch); stroke-width: 1.8; }
+.art .a-mask-on { fill: var(--art-mask-on); }
+.art .a-mask-off { fill: var(--art-mask-off); }
+.art .a-forest { fill: var(--art-forest); }
+.art .a-forest-d { fill: var(--art-forest-d); }
+.art .a-row { fill: none; stroke: var(--art-row); stroke-width: 1.6; stroke-linecap: round; }
+.art .a-table { fill: var(--art-table); }
+.art .a-table-edge { fill: var(--art-table-edge); }
+.art .a-table-line { fill: none; stroke: var(--art-table-line); stroke-width: 1.2; }
+.art .a-linen { fill: var(--art-linen); }
+.art .a-linen-stripe { fill: none; stroke: var(--art-linen-stripe); stroke-width: 1.6; }
+.art .a-board { fill: var(--art-board); }
+.art .a-clip { fill: var(--art-clip); }
+.art .a-pulse { fill: none; stroke: var(--art-pulse); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.art .a-tube { fill: var(--art-tube); }
+.art .a-liquid-b { fill: var(--art-liquid-b); }
+.art .a-liquid-l { fill: var(--art-liquid-l); }
+.art .a-liquid-g { fill: var(--art-liquid-g); }
+.art .a-tube-cap { opacity: 0.9; }
+.art .a-rack { fill: var(--art-rack); }
+.art .a-rack-d { fill: none; stroke: var(--art-rack-d); stroke-width: 3; stroke-linecap: round; }

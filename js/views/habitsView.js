@@ -4,7 +4,7 @@ import { computeCurrentStreak } from "../logic/streaks.js";
 import { openModal, closeModal, openConfirm } from "../components/modal.js";
 import { UNITS, UNIT_ICONS } from "../logic/units.js";
 import { loadState } from "../state/storage.js";
-import { sproutIllustration, heroIllustrationForHabit, wirePhotoFallback, iconSearch, todayAvatarIcon, iconChevronRight } from "../illustrations.js";
+import { sproutIllustration, heroIllustrationForHabit, iconSearch, todayAvatarIcon, iconChevronRight } from "../illustrations.js";
 import { icon, streakChip } from "../icons.js";
 import { isDayComplete } from "../logic/completion.js";
 import { todayKey } from "../logic/dateUtils.js";
@@ -53,7 +53,6 @@ export function renderHabitsView(container) {
   `;
 
   wireHabitsList(container, habits);
-  wirePhotoFallback(container);
 
   container.querySelector("#habit-search").addEventListener("input", (e) => {
     const query = e.target.value.trim().toLowerCase();
@@ -66,7 +65,6 @@ export function renderHabitsView(container) {
           : emptyStateHtml()
         : habitsListHtml(filtered);
     wireHabitsList(container, filtered);
-    wirePhotoFallback(listSection);
   });
 
   container.querySelectorAll(".popular-habit-card").forEach((btn) => {
@@ -126,9 +124,9 @@ function popularHabitsHtml() {
 }
 
 // V59: a calm, scannable list in the app's tile language (the same habit
-// pictogram as on «Сегодня»), instead of full-bleed photo banners — the
-// photos stay where they inspire: «Популярные привычки» and the habit's own
-// screen.
+// pictogram as on «Сегодня»), instead of full-bleed banners — the larger
+// pictures (V61: the drawn collection in js/artwork.js) stay where they
+// inspire: «Популярные привычки» and the habit's own screen.
 function habitsListHtml(habits) {
   const tKey = todayKey();
   const options = scheduleOptions();

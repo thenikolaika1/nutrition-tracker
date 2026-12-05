@@ -213,8 +213,11 @@ export function pickMonthlyChallenges(monthKey) {
   ];
 }
 
-// ---------- Medal photo assignment (assets/habits/medal_*.png) ----------
-// 5 real medal photos, one per active challenge each month — every month's
+// ---------- Medal assignment (historical, kept for the golden record) ----------
+// Until V60 each active challenge showed one of 5 medal photos. V61 draws
+// every challenge's own picture (js/artwork.js) and the photo files are
+// gone; this deterministic rotation is no longer shown anywhere but is
+// kept unchanged because tests/golden.test.mjs pins it. One per active challenge each month — every month's
 // active set is exactly 5 (TIER_COUNTS' 2+2+1), so this is a clean
 // bijection, never a many-to-one guess.
 const MEDAL_FILES = ["medal_trophy.png", "medal_shield.png", "medal_crown.png", "medal_lightning.png", "medal_star.png"];

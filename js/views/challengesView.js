@@ -1,10 +1,11 @@
+import { challengeArt } from "../artwork.js";
 import { getAppStats } from "../state/derive.js";
 import { CHALLENGE_POOL, DIFFICULTY_META, DIFFICULTY_RANK, pickMonthlyChallenges, isChallengeDoneThisMonth, getChallengeProgress } from "../logic/challenges.js";
 import { todayParts, monthKey, monthLabel } from "../logic/dateUtils.js";
 import { openModal } from "../components/modal.js";
 import { showToast } from "../components/toast.js";
 import { icon } from "../icons.js";
-import { challengeIconName, challengeRing } from "../badges.js";
+import { challengeRing } from "../badges.js";
 
 export function renderChallengesView(container) {
   const { newlyCompletedChallenges, monthStats } = getAppStats();
@@ -66,24 +67,25 @@ function summaryTitle(done, total) {
 }
 
 function challengeCardHtml(challenge, done, monthStats) {
-  // Same data as before (progress, difficulty, description) — V60 shows it
-  // as a calm card: medallion, text, difficulty tag and a progress line.
+  // V61: a compact card — the challenge's own illustration on the left
+  // (with a check once it is done), title + difficulty, the full
+  // description and the progress line on the right. Same data as V60.
   const pct = done ? 1 : getChallengeProgress(challenge, monthStats);
   const diff = DIFFICULTY_META[challenge.difficulty];
   const pctText = done ? "Выполнено" : `${Math.round(pct * 100)}%`;
   return `
     <div class="card challenge-card ${done ? "is-done" : ""}" data-challenge-id="${challenge.id}" role="button" tabindex="0">
-      <div class="challenge-card-top">
-        <span class="challenge-card-medal">${icon(done ? "check" : challengeIconName(challenge.id))}</span>
-        <div class="challenge-card-body">
+      <span class="challenge-card-art" aria-hidden="true">${challengeArt(challenge.id)}${done ? `<span class="challenge-card-done">${icon("check")}</span>` : ""}</span>
+      <div class="challenge-card-main">
+        <div class="challenge-card-head">
           <div class="challenge-card-title">${challenge.title}</div>
-          <div class="challenge-card-desc">${challenge.description}</div>
+          <span class="challenge-difficulty-badge ${diff.className}"><span class="challenge-difficulty-dot"></span>${diff.label}</span>
         </div>
-        <span class="challenge-difficulty-badge ${diff.className}"><span class="challenge-difficulty-dot"></span>${diff.label}</span>
-      </div>
-      <div class="challenge-card-progress">
-        <span class="challenge-card-bar" aria-hidden="true"><span class="challenge-card-bar-fill" style="width: ${Math.round(pct * 100)}%"></span></span>
-        <span class="challenge-card-pct">${pctText}</span>
+        <div class="challenge-card-desc">${challenge.description}</div>
+        <div class="challenge-card-progress">
+          <span class="challenge-card-bar" aria-hidden="true"><span class="challenge-card-bar-fill" style="width: ${Math.round(pct * 100)}%"></span></span>
+          <span class="challenge-card-pct">${pctText}</span>
+        </div>
       </div>
     </div>`;
 }
@@ -93,6 +95,7 @@ function openChallengeDetail(challenge, done, monthStats) {
   openModal({
     title: challenge.title,
     bodyHtml: `
+      <div class="challenge-detail-art" aria-hidden="true">${challengeArt(challenge.id)}</div>
       <div class="challenge-detail-progress${done ? " is-done" : ""}" aria-hidden="true">
         <div class="challenge-detail-progress-track"><span class="challenge-detail-progress-fill" style="width: ${pct}%"></span></div>
         <span class="challenge-detail-progress-pct">${pct}%</span>

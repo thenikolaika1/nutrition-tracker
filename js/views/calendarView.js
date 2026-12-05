@@ -9,7 +9,7 @@ import { scheduleOptions } from "../state/derive.js";
 import { pauseText } from "../components/pauseModal.js";
 import { renderMonthSummary } from "../components/monthSummary.js";
 import { openDayDetail } from "./dayDetailView.js";
-import { heroIllustrationForHabit, wirePhotoFallback, statusRing } from "../illustrations.js";
+import { heroIllustrationForHabit, statusRing } from "../illustrations.js";
 import { icon } from "../icons.js";
 
 const WEEKDAY_SHORT = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"]; // JS Date#getDay(): 0 = Sunday
@@ -112,7 +112,6 @@ export function renderCalendarView(container, { habitId }) {
   `;
 
   wireEvents(container, habit, entries, habitId);
-  wirePhotoFallback(container);
 
   // Jump straight to today's pill on first open, rather than leaving the
   // user looking at the 1st of the month — only when today actually falls

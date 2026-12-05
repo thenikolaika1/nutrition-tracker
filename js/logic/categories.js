@@ -1,9 +1,7 @@
-// Auto-detected habit categories, driven purely by the habit's name — the
-// replacement for manually picking a photo/icon (see habitsView.js's now-gone
-// emoji picker). Each category pairs a Russian keyword/synonym list with a
-// real photo in assets/habits/; "sport" and "mental_health" deliberately
-// reuse existing habit photos (otzhimaniya.png/meditaciya.png) rather than
-// new dedicated files, since no separate ones were supplied for those two.
+// Auto-detected habit categories, driven purely by the habit's name. Until
+// V60 each category also named a photo in assets/habits/; V61 replaced the
+// photos with the drawn collection in js/artwork.js (chosen by the finer
+// topics of logic/habitIconTopics.js), so categories carry no picture now.
 //
 // The keyword lists are intentionally broad — not just the exact words used
 // by the 50 original preset habit names, but a wide net of everyday Russian
@@ -22,7 +20,6 @@ export const CATEGORIES = [
   {
     id: "sport",
     label: "Спорт",
-    photo: "otzhimaniya.png",
     keywords: [
       "спорт", "бег", "беж", "пробеж", "трениров", "тренаж", "фитнес",
       "качалк", "спортзал", "зал", "кардио", "плаван", "бассейн",
@@ -36,7 +33,6 @@ export const CATEGORIES = [
   {
     id: "mental_health",
     label: "Ментальное здоровье",
-    photo: "meditaciya.png",
     keywords: [
       "медитаци", "медитировать", "дыхани", "осознанност", "майндфулн",
       "психолог", "тревог", "стресс", "благодарност", "релакс", "покой",
@@ -47,7 +43,6 @@ export const CATEGORIES = [
   {
     id: "health",
     label: "Здоровье",
-    photo: "health.png",
     keywords: [
       "здоровь", "витамин", "таблетк", "лекарств", "вода", "пить", "вес",
       "диета", "питани", "врач", "доктор", "зуб", "сон", "спать",
@@ -59,7 +54,6 @@ export const CATEGORIES = [
   {
     id: "productivity",
     label: "Продуктивность",
-    photo: "productivity.png",
     keywords: [
       "продуктивност", "работа", "задач", "план", "дедлайн", "фокус",
       "список дел", "проект", "почта", "тайм-менеджмент", "органайзер",
@@ -70,7 +64,6 @@ export const CATEGORIES = [
   {
     id: "learning",
     label: "Обучение и развитие",
-    photo: "learning.png",
     keywords: [
       "учеб", "учить", "изучен", "курс", "язык", "английск", "испанск",
       "немецк", "французск", "китайск", "урок", "обучени", "развити",
@@ -82,7 +75,6 @@ export const CATEGORIES = [
   {
     id: "finance",
     label: "Финансы",
-    photo: "finance.png",
     keywords: [
       "деньг", "финанс", "бюджет", "накоплен", "трат", "инвестиц",
       "кредит", "экономи", "зарплат", "доход", "расход", "сбережен",
@@ -93,7 +85,6 @@ export const CATEGORIES = [
   {
     id: "home",
     label: "Дом и быт",
-    photo: "home.png",
     keywords: [
       "уборк", "дом", "быт", "стирк", "посуд", "готовк", "кухн",
       "порядок", "растен", "чистот", "полив", "мусор", "пылесос",
@@ -103,7 +94,6 @@ export const CATEGORIES = [
   {
     id: "relationships",
     label: "Отношения",
-    photo: "relationships.png",
     keywords: [
       "семь", "друз", "отношени", "партнер", "свидани", "родител",
       "детьми", "детям", "общени", "позвонить", "звон", "созвон",
@@ -140,10 +130,10 @@ export function detectCategory(name) {
   return best ? best.id : null;
 }
 
-/** Looks up a category's metadata (label/photo/keywords) by id — used wherever the id alone (e.g. from detectCategory()) needs to become a filename. */
+/** Looks up a category's metadata (label/keywords) by id. */
 export function getCategoryById(id) {
   return CATEGORIES.find((c) => c.id === id) || null;
 }
 
-/** Category used when a habit's name doesn't match any category at all — a real, on-theme photo (see illustrations.js's heroIllustrationForHabit()) instead of the generic drawn mountain scene, so an unrecognized name never reads as an obvious visual miss. */
+/** Category used when a habit's name doesn't match any category at all. */
 export const NEUTRAL_CATEGORY_ID = "productivity";

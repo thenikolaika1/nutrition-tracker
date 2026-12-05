@@ -23,11 +23,6 @@
   box-shadow: none;
 }
 
-.view--challenges .illustration-photo {
-  width: 64px;
-  height: 64px;
-}
-
 .view--challenges .challenge-card {
   box-shadow: var(--shadow-sm);
 }

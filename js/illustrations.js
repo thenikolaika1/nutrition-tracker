@@ -4,8 +4,8 @@
 // via CSS classes (styled in css/illustrations.css) rather than baked into
 // the markup, so everything reacts correctly to the light/dark theme.
 
-import { detectCategory, getCategoryById, NEUTRAL_CATEGORY_ID } from "./logic/categories.js";
 import { pickHabitIconTopic } from "./logic/habitIconTopics.js";
+import { habitArt, artTopicForName } from "./artwork.js";
 
 /**
  * Small circular status indicator — done (filled + check) / empty (outline,
@@ -143,12 +143,7 @@ export function medalIllustration() {
     </svg>`;
 }
 
-/** Trophy hero illustration — no longer shown directly on the "Достижения"
- * screen header (replaced by the real-photo achievementsBannerHtml() below),
- * but kept exported and wired as that banner's data-fallback-achievements
- * target in wirePhotoFallback(): the same "always a themed illustration,
- * real photo or drawn" guarantee every other photo call site in this file
- * gets if its file 404s. */
+/** Trophy hero illustration (drawn SVG). */
 export function trophyIllustration() {
   return `
     <svg class="illustration illustration-trophy" viewBox="0 0 120 120" role="img" aria-label="Кубок">
@@ -161,30 +156,6 @@ export function trophyIllustration() {
     </svg>`;
 }
 
-/**
- * Full-width photo banner for the "Достижения" screen header — a real
- * photo of gold trophy/shield/crown/coin/star medals
- * (assets/habits/achievements_banner.jpg), replacing the small
- * trophyIllustration() icon frame that used to sit there (redundant once
- * the banner itself already reads as "achievements/trophies" at a glance).
- * Its own .achievements-banner wrapper (css/illustrations.css), not
- * .habit-hero-photo — that one is built for a full-bleed, cropped 4:5
- * frame; this banner needs the whole photo visible edge to edge across the
- * full width with no crop, so five medals in a row never lose one at the
- * sides. data-fallback-achievements lets wirePhotoFallback() below swap in
- * trophyIllustration() if the photo file 404s.
- *
- * A plain, non-interactive <div> — purely decorative, no click handler.
- */
-export function achievementsBannerHtml() {
-  // filename kept as its own variable (not inlined straight into the
-  // template) so the src="./assets/habits/${filename}" substring matches
-  // the exact pattern build-preview.mjs's Artifact-bundler looks for and
-  // patches into an inlined data: URI — see that script's own comment on
-  // heroPhotoFrame()/categoryPhotoFrame()/medalHeroFrame() for why.
-  const filename = "achievements_banner.jpg";
-  return `<div class="achievements-banner"><img src="./assets/habits/${filename}" alt="" loading="lazy" data-fallback-achievements /></div>`;
-}
 
 /** Sprout-in-a-pot illustration for the "Привычки" empty state. */
 export function sproutIllustration() {
@@ -489,85 +460,15 @@ const HERO_BY_EMOJI = {
   "🎸": heroCreative,
 };
 
-// ---------- Real photos (assets/habits/), where available ----------
-// A small curated set of the "Популярные привычки" presets ships an actual
-// photo instead of a hand-drawn scene — matched by the habit's emoji icon,
-// same lookup pattern as HERO_BY_EMOJI, so both the ready-made presets and
-// any user habit that happens to share the same icon get the photo too.
-// Everything else (including any habit whose photo file hasn't landed in
-// assets/habits/ yet) keeps falling back to the SVG heroXxx() scenes below
-// — there's always a themed illustration, real photo or drawn.
-const PHOTO_BY_EMOJI = {
-  "💧": "pit_vodu.png",
-  "📚": "chtenie.png",
-  "🧘": "meditaciya.png",
-  "💪": "otzhimaniya.png",
-  "🛌": "son.png",
-  "🏃": "progulka.png",
-};
-
 /**
- * Wraps a real photo in the same full-bleed treatment as heroFrame()'s SVG
- * output — an <img>, not an <svg>, but sized/positioned identically by
- * .habit-hero-photo (css/illustrations.css) so every call site (habit
- * list card, popular-habit carousel, habit detail hero) can treat the two
- * interchangeably. The photo's own baked-in caption pill sits in the
- * bottom slice of the frame, which .habit-hero-photo's crop hides — the
- * app draws its own name/scrim on top instead, so there's one consistent
- * label style whether the card ended up with a photo or a drawn scene.
- */
-function heroPhotoFrame(filename, alt, icon) {
-  // data-fallback-icon lets wirePhotoFallback() below rebuild the *same*
-  // themed SVG scene heroIllustrationForHabit() would have picked for this
-  // icon if there were no photo mapping — so a missing/broken photo file
-  // degrades to the matching drawn scene (a wet droplet for 💧, a book for
-  // 📚, ...), not a generic fallback every mapped habit would share.
-  // data-photo carries the bare filename for css/illustrations.css's
-  // per-photo object-position overrides — kept as its own attribute
-  // (not read off `src`) because `src` isn't a stable thing to match on:
-  // a cache-busting query string, a CDN rewrite, or (concretely, in this
-  // project) the Artifact-preview bundler inlining every photo as a
-  // `data:` URI would each silently break a `[src$="filename.png"]`
-  // selector without any error, and did exactly that here once already.
-  return `<img class="habit-hero-photo" src="./assets/habits/${filename}" data-photo="${filename}" alt="${alt}" loading="lazy" data-fallback-icon="${icon}" />`;
-}
-
-/** Same full-bleed treatment as heroPhotoFrame(), for a category-matched photo (logic/categories.js) instead of an emoji-matched one — data-fallback-category lets wirePhotoFallback() below pick the right themed SVG scene (or the generic default) if the file 404s. */
-function categoryPhotoFrame(categoryId, filename, alt) {
-  return `<img class="habit-hero-photo" src="./assets/habits/${filename}" data-photo="${filename}" alt="${alt}" loading="lazy" data-fallback-category="${categoryId}" />`;
-}
-
-// SVG-scene fallback for a category photo that fails to load — only
-// "sport" and "mental_health" have an existing hand-drawn scene that's
-// actually a good thematic match (they already reuse otzhimaniya.png/
-// meditaciya.png, the same photos 💪/🧘 use); the other 6 categories have
-// no dedicated scene, so they fall back to the generic heroDefault().
-const CATEGORY_FALLBACK_BUILD = {
-  sport: heroFitness,
-  mental_health: heroMindfulness,
-};
-
-/**
- * Picks a themed hero illustration for a habit — always a real photo, never
- * the generic drawn mountain/sun scene, as long as *some* photo is mapped.
- * Two tiers, in order: (1) the habit's emoji (PHOTO_BY_EMOJI — mainly
- * catches the 6 "Популярные привычки" presets, which set `icon` directly
- * and never touch the form); (2) a category auto-detected from the habit's
- * *name* (logic/categories.js — the primary path for anything created
- * through the add/edit form, which has no manual photo/icon picker any
- * more), falling back to NEUTRAL_CATEGORY_ID's photo when nothing matched.
- * (A habit's auto-assigned `icon` — round-robin from DEFAULT_ICONS, no
- * longer picked by hand — carries no meaning about the habit itself, so
- * unlike the emoji-mapped photo tier it's never used to pick an SVG scene
- * here; HERO_BY_EMOJI/heroDefault() still exist for wirePhotoFallback()'s
- * broken-photo-file fallback below.)
+ * V61: the habit's picture from the Natalia Guz illustration collection
+ * (js/artwork.js), chosen by the habit's name — medical tests and check-ups
+ * have their own picture, any other name the matching topic of
+ * logic/habitIconTopics.js, and a name that matches nothing the universal
+ * one. Used by «Популярные привычки» and the habit's own screen.
  */
 export function heroIllustrationForHabit(habit) {
-  const photo = PHOTO_BY_EMOJI[habit?.icon];
-  if (photo) return heroPhotoFrame(photo, habit?.name || "", habit?.icon || "");
-  const categoryId = detectCategory(habit?.name) || NEUTRAL_CATEGORY_ID;
-  const category = getCategoryById(categoryId);
-  return categoryPhotoFrame(category.id, category.photo, habit?.name || "");
+  return habitArt(artTopicForName(habit?.name), habit?.name || "");
 }
 
 // Line-icon pictograms for the "Сегодня" checklist avatar (todayAvatarIcon()
@@ -631,43 +532,6 @@ export function todayAvatarIcon(habit) {
     </span>`;
 }
 
-/**
- * Call once after rendering any container that may contain
- * heroIllustrationForHabit() output — swaps a broken/missing photo
- * (assets/habits/*.png not present, e.g. before the real files have
- * landed, or a future rename/typo) for the matching drawn scene instead of
- * leaving a blank/broken-image card. Every call site of
- * heroIllustrationForHabit() should call this right after setting
- * container.innerHTML.
- */
-export function wirePhotoFallback(container) {
-  container
-    .querySelectorAll(
-      "img[data-fallback-icon], img[data-fallback-challenge-id], img[data-fallback-header], img[data-fallback-category], img[data-fallback-achievements]"
-    )
-    .forEach((img) => {
-      img.addEventListener(
-        "error",
-        () => {
-          if (img.dataset.fallbackChallengeId !== undefined) {
-            const build = CHALLENGE_HERO_BY_ID[img.dataset.fallbackChallengeId] || challengeHeroClimbThird;
-            img.outerHTML = build();
-          } else if (img.dataset.fallbackHeader !== undefined) {
-            img.outerHTML = medalIllustration();
-          } else if (img.dataset.fallbackCategory !== undefined) {
-            const build = CATEGORY_FALLBACK_BUILD[img.dataset.fallbackCategory] || heroDefault;
-            img.outerHTML = build();
-          } else if (img.dataset.fallbackAchievements !== undefined) {
-            img.outerHTML = trophyIllustration();
-          } else {
-            const build = HERO_BY_EMOJI[img.dataset.fallbackIcon] || heroDefault;
-            img.outerHTML = build();
-          }
-        },
-        { once: true }
-      );
-    });
-}
 
 // ---------- Challenge / achievement hero illustrations ----------
 // Same heroFrame() photo-banner language as the habit heroes above, reused
@@ -812,30 +676,9 @@ const CHALLENGE_HERO_BY_ID = {
   iron_will: challengeHeroBanner,
 };
 
-// ---------- Real medal photos (assets/habits/), where available ----------
-// Which medal (if any) a given challenge id shows this month is a
-// month-scoped decision (see getMedalForChallenge() in logic/challenges.js
-// — hand-curated for the current month, randomized per month after that) —
-// illustrations.js stays purely presentational and takes the resolved
-// filename (or null) from its caller instead of importing that logic
-// itself. Any id the caller passes null for keeps falling back to its
-// drawn climberFigure() scene via CHALLENGE_HERO_BY_ID, exactly like the
-// habit photos do for an unmapped emoji.
-
-/** Wraps a real medal photo in the same full-bleed absolute-fill treatment as heroPhotoFrame(), sized/cropped for the wide challenge/achievement card instead of the habit hero's taller box (see .challenge-hero-photo). */
-function medalHeroFrame(filename, alt, id) {
-  return `<img class="challenge-hero-photo" src="./assets/habits/${filename}" alt="${alt}" loading="lazy" data-fallback-challenge-id="${id}" />`;
-}
-
-/** Picks a themed hero illustration for a challenge (Испытания/Достижения cards) by its CHALLENGE_POOL id — the real medal photo `medalFilename` (resolved by the caller via getMedalForChallenge()) when given one, otherwise the drawn climber scene, falling back to the climb-a-third scene for any future/unmapped id. */
-export function challengeHeroForId(id, medalFilename) {
-  if (medalFilename) return medalHeroFrame(medalFilename, "Награда", id);
+/** Picks the drawn climber scene for a challenge by its CHALLENGE_POOL id (the V61 cards use js/artwork.js; kept for any older call site). */
+export function challengeHeroForId(id) {
   const build = CHALLENGE_HERO_BY_ID[id] || challengeHeroClimbThird;
   return build();
 }
 
-/** Real flame photo for the "Испытай себя!" header, in the same 72×72 slot medalIllustration()'s SVG used to fill — falls back to medalIllustration() on load failure via wirePhotoFallback(). Not part of MEDAL_FILES/getMedalForChallenge() in logic/challenges.js — this header icon is fixed, not one of the per-card rotating medals. */
-export function medalHeaderPhoto() {
-  const filename = "flame_icon.png";
-  return `<img class="illustration-photo illustration-photo--flame" src="./assets/habits/${filename}" alt="Пламя" loading="lazy" data-fallback-header="medal" />`;
-}
