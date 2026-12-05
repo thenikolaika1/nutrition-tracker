@@ -11,7 +11,7 @@ import { getEvents } from "../state/events.js";
 import { getGoals } from "../state/goals.js";
 import { upcomingEventsHtml, wireEventCards } from "./eventsView.js";
 import { goalsSummaryHtml } from "./goalsView.js";
-import { buildMountainSvg, buildProgressTrailPaths, MILESTONES } from "../mountainSvg.js";
+import { buildPanoramaSvg, patchPanorama } from "../panorama.js";
 import { stageForProgress, computeMonthStats } from "../logic/progress.js";
 import { CHALLENGE_POOL } from "../logic/challenges.js";
 import { showToast } from "../components/toast.js";
@@ -168,12 +168,13 @@ function renderFreshMountainView(container, stats, tKey, vm, viewedData) {
 
   container.innerHTML = `
     <section class="view view--home">
-      <header class="home-header">
-        <p class="home-date" id="home-date">${todayDateLine()}</p>
-        <h1 id="home-greeting">${greeting()}</h1>
-      </header>
-
       <div class="home-hero ${heroExpanded ? "is-expanded" : ""}" id="home-hero">
+        <div class="home-sky">
+        <header class="home-header">
+          <p class="home-date" id="home-date">${todayDateLine()}</p>
+          <h1 id="home-greeting">${greeting()}</h1>
+        </header>
+
         <div class="progress-month-nav">
           <button type="button" class="progress-month-nav-btn" data-dir="prev" aria-label="Предыдущий месяц">${iconChevronLeft()}</button>
           <span class="progress-month-nav-label" id="progress-month-label">Гора за ${monthLabel(vm.year, vm.month)}</span>
@@ -181,29 +182,28 @@ function renderFreshMountainView(container, stats, tKey, vm, viewedData) {
           <a class="year-link" href="#/year/${vm.year}" id="progress-year-link" aria-label="Обзор года">Год</a>
         </div>
 
-        <div class="home-hero-body">
-          <div class="home-hero-figures">
-            <div class="home-hero-pct"><span id="stat-progress-pct">${progressPct}%</span></div>
-            <div class="home-hero-stage" id="stat-progress-stage">${stage.label}</div>
-            <p class="mountain-month-subtitle" id="progress-month-subtitle">${monthSubtitle(atCurrent, viewedData.monthStats)}</p>
-            <div class="home-hero-stats">
-              <div class="home-hero-stat">
-                <span class="home-hero-stat-value" id="stat-points">${viewedData.monthPoints}</span>
-                <span class="home-hero-stat-label">Очки</span>
-              </div>
-              <div class="home-hero-stat">
-                <span class="home-hero-stat-value" id="stat-streak">${viewedData.perfectDaysCount}</span>
-                <span class="home-hero-stat-label">Идеальные дни</span>
-              </div>
-            </div>
-          </div>
+        <div class="home-hero-figures">
+          <div class="home-hero-pct"><span id="stat-progress-pct">${progressPct}%</span></div>
+          <p class="home-hero-kicker">пути к вершине</p>
+          <p class="home-hero-line"><span class="home-hero-stage" id="stat-progress-stage">${stage.label}</span><span class="mountain-month-subtitle" id="progress-month-subtitle">${monthSubtitle(atCurrent, viewedData.monthStats)}</span></p>
+        </div>
 
-          <div class="mountain-wrap">
-            <span class="mountain-progress-caption" id="mountain-caption">${progressPct}% · ${stage.label}</span>
-            ${buildMountainSvg(viewedData.overallProgress)}
-            <button type="button" class="mountain-expand-btn" id="mountain-expand-btn" aria-label="${heroToggleLabel()}" aria-expanded="${heroExpanded}">
-              ${icon("expand", "mountain-expand-icon mountain-expand-icon--open")}${icon("collapse", "mountain-expand-icon mountain-expand-icon--close")}
-            </button>
+        <div class="mountain-wrap">
+          ${buildPanoramaSvg(viewedData.overallProgress, { captionText: `${progressPct}% · ${stage.label}`, captionId: "mountain-caption" })}
+          <button type="button" class="mountain-expand-btn" id="mountain-expand-btn" aria-label="${heroToggleLabel()}" aria-expanded="${heroExpanded}">
+            ${icon("expand", "mountain-expand-icon mountain-expand-icon--open")}${icon("collapse", "mountain-expand-icon mountain-expand-icon--close")}
+          </button>
+        </div>
+        </div>
+
+        <div class="home-hero-stats">
+          <div class="home-hero-stat">
+            <span class="home-hero-stat-value" id="stat-points">${viewedData.monthPoints}</span>
+            <span class="home-hero-stat-label">Очки</span>
+          </div>
+          <div class="home-hero-stat">
+            <span class="home-hero-stat-value" id="stat-streak">${viewedData.perfectDaysCount}</span>
+            <span class="home-hero-stat-label">Идеальные дни</span>
           </div>
         </div>
       </div>
@@ -266,23 +266,7 @@ function patchMountainView(container, stats, tKey, vm, viewedData) {
   setFigure(container.querySelector("#stat-streak"), viewedData.perfectDaysCount);
   setFigure(container.querySelector("#stat-progress-pct"), `${progressPct}%`);
   container.querySelector("#stat-progress-stage").textContent = stage.label;
-  container.querySelector("#mountain-caption").textContent = `${progressPct}% · ${stage.label}`;
-
-  const { walkedD, remainingD } = buildProgressTrailPaths(viewedData.overallProgress);
-  container.querySelector(".mountain-trail-walked").setAttribute("d", walkedD);
-  const remainingEl = container.querySelector(".mountain-trail");
-  if (remainingD) {
-    remainingEl.setAttribute("d", remainingD);
-    remainingEl.style.display = "";
-  } else {
-    remainingEl.style.display = "none";
-  }
-
-  MILESTONES.forEach((m, i) => {
-    const reached = viewedData.overallProgress >= m.p - 0.0001;
-    const el = container.querySelector(`[data-milestone-index="${i}"]`);
-    if (el) el.classList.toggle("milestone--reached", reached);
-  });
+  patchPanorama(container, viewedData.overallProgress, `${progressPct}% · ${stage.label}`);
 
   // The day meter lives outside #today-section, so its node persists and
   // the width change animates (see .today-meter-fill).

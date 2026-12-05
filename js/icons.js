@@ -25,6 +25,10 @@ const PATHS = {
   pause: `<path d="M9 6.5V17.5M15 6.5V17.5" stroke-width="2.4"/>`,
   expand: `<path d="M14 4.5H19.5V10M10 19.5H4.5V14M19.5 4.5 13.5 10.5M4.5 19.5 10.5 13.5"/>`,
   collapse: `<path d="M19.5 10H14V4.5M4.5 14H10V19.5M14 10 20 4M10 14 4 20"/>`,
+  star: `<path d="M12 4.5 14.2 9.2 19.3 9.8 15.5 13.3 16.5 18.4 12 15.9 7.5 18.4 8.5 13.3 4.7 9.8 9.8 9.2Z" fill="currentColor" fill-opacity="0.15"/>`,
+  flag: `<path d="M6 20.5V4"/><path d="M6 4.5C9 3 12 6 15 5S18 4 18.5 4.5V12C18 11.5 17 11.5 15 12.5S9 11 6 12.5" fill="currentColor" fill-opacity="0.15"/>`,
+  steps: `<path d="M8.5 4C10 4 10.8 5.8 10.6 8C10.4 10 9.4 11 8.3 11C7 11 6.3 9.7 6.4 7.8C6.6 5.6 7.3 4 8.5 4Z" fill="currentColor" fill-opacity="0.15"/><path d="M7 13.5H10M15.5 9C17 9 17.8 10.8 17.6 13C17.4 15 16.4 16 15.3 16C14 16 13.3 14.7 13.4 12.8C13.6 10.6 14.3 9 15.5 9Z" fill="currentColor" fill-opacity="0.15"/><path d="M14 18.5H17"/>`,
+  leaf: `<path d="M5 19C5 11 10 5.5 19 5C19 13 14 19 6.5 19Z" fill="currentColor" fill-opacity="0.15"/><path d="M5 19 13 11"/>`,
   sparkle: `<path d="M12 3.5C12.6 8.2 14.3 10.4 19.5 12C14.3 13.6 12.6 15.8 12 20.5C11.4 15.8 9.7 13.6 4.5 12C9.7 10.4 11.4 8.2 12 3.5Z" fill="currentColor" fill-opacity="0.2"/>`,
 };
 

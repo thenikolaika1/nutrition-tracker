@@ -1,9 +1,10 @@
 import { getAppStats } from "../state/derive.js";
-import { CHALLENGE_POOL, DIFFICULTY_META, DIFFICULTY_RANK, pickMonthlyChallenges, isChallengeDoneThisMonth, getChallengeProgress, getMedalForChallenge } from "../logic/challenges.js";
+import { CHALLENGE_POOL, DIFFICULTY_META, DIFFICULTY_RANK, pickMonthlyChallenges, isChallengeDoneThisMonth, getChallengeProgress } from "../logic/challenges.js";
 import { todayParts, monthKey, monthLabel } from "../logic/dateUtils.js";
 import { openModal } from "../components/modal.js";
 import { showToast } from "../components/toast.js";
-import { medalHeaderPhoto, challengeProgressBadge, challengeHeroForId, wirePhotoFallback } from "../illustrations.js";
+import { icon } from "../icons.js";
+import { challengeIconName, challengeRing } from "../badges.js";
 
 export function renderChallengesView(container) {
   const { newlyCompletedChallenges, monthStats } = getAppStats();
@@ -24,6 +25,8 @@ export function renderChallengesView(container) {
       : challenge)
     .sort((a, b) => DIFFICULTY_RANK[a.difficulty] - DIFFICULTY_RANK[b.difficulty]);
 
+  const doneCount = active.filter((c) => isChallengeDoneThisMonth(c.id, currentMonthKey)).length;
+
   container.innerHTML = `
     <section class="view view--challenges">
       <div class="view-header">
@@ -33,15 +36,19 @@ export function renderChallengesView(container) {
         </div>
       </div>
 
-      <div class="illustration-frame">${medalHeaderPhoto()}</div>
+      <div class="card challenge-summary">
+        ${challengeRing(doneCount, active.length)}
+        <div class="challenge-summary-body">
+          <p class="challenge-summary-title">${summaryTitle(doneCount, active.length)}</p>
+          <p class="challenge-summary-text">Выполняйте привычки — испытание засчитается автоматически, как только условие выполнится.</p>
+        </div>
+      </div>
 
       <div class="challenge-list">
-        ${active.map((c) => challengeCardHtml(c, isChallengeDoneThisMonth(c.id, currentMonthKey), monthStats, currentMonthKey)).join("")}
+        ${active.map((c) => challengeCardHtml(c, isChallengeDoneThisMonth(c.id, currentMonthKey), monthStats)).join("")}
       </div>
     </section>
   `;
-
-  wirePhotoFallback(container);
 
   container.querySelectorAll(".challenge-card").forEach((card) => {
     card.addEventListener("click", () => {
@@ -51,20 +58,32 @@ export function renderChallengesView(container) {
   });
 }
 
-function challengeCardHtml(challenge, done, monthStats, activeMonthKey) {
+function summaryTitle(done, total) {
+  if (!total) return "Испытаний пока нет";
+  if (done === total) return "Все испытания месяца пройдены";
+  if (done === 0) return `Пройдено 0 из ${total}`;
+  return `Пройдено ${done} из ${total}`;
+}
+
+function challengeCardHtml(challenge, done, monthStats) {
+  // Same data as before (progress, difficulty, description) — V60 shows it
+  // as a calm card: medallion, text, difficulty tag and a progress line.
   const pct = done ? 1 : getChallengeProgress(challenge, monthStats);
   const diff = DIFFICULTY_META[challenge.difficulty];
+  const pctText = done ? "Выполнено" : `${Math.round(pct * 100)}%`;
   return `
-    <div class="challenge-card media-card ${done ? "is-done" : ""}" data-challenge-id="${challenge.id}" role="button" tabindex="0">
-      ${challengeHeroForId(challenge.id, getMedalForChallenge(challenge.id, activeMonthKey))}
-      <span class="media-card-badge">${challengeProgressBadge({ pct, done })}</span>
-      <span class="media-card-badge media-card-badge--left challenge-difficulty-badge ${diff.className}">
-        <span class="challenge-difficulty-dot"></span>${diff.label}
-      </span>
-      <div class="media-card-scrim">
-        <div class="media-card-title">${challenge.title}</div>
-        <div class="media-card-meta">${challenge.description}</div>
-        <div class="challenge-card-bar" aria-hidden="true"><span class="challenge-card-bar-fill" style="width: ${Math.round(pct * 100)}%"></span></div>
+    <div class="card challenge-card ${done ? "is-done" : ""}" data-challenge-id="${challenge.id}" role="button" tabindex="0">
+      <div class="challenge-card-top">
+        <span class="challenge-card-medal">${icon(done ? "check" : challengeIconName(challenge.id))}</span>
+        <div class="challenge-card-body">
+          <div class="challenge-card-title">${challenge.title}</div>
+          <div class="challenge-card-desc">${challenge.description}</div>
+        </div>
+        <span class="challenge-difficulty-badge ${diff.className}"><span class="challenge-difficulty-dot"></span>${diff.label}</span>
+      </div>
+      <div class="challenge-card-progress">
+        <span class="challenge-card-bar" aria-hidden="true"><span class="challenge-card-bar-fill" style="width: ${Math.round(pct * 100)}%"></span></span>
+        <span class="challenge-card-pct">${pctText}</span>
       </div>
     </div>`;
 }

@@ -31,57 +31,57 @@
   /* The logo's own fade (pistachio roof into lavender) — decorative only. */
   --gradient-brand: linear-gradient(135deg, var(--brand-pistachio), var(--brand-lavender));
   /* Onboarding welcome: a calm deep-leaf backdrop for white text. */
-  --gradient-hero: linear-gradient(170deg, #5b8a36 0%, #3f6a24 100%);
+  --gradient-hero: linear-gradient(180deg, #e6e1f6 0%, #f4efe6 52%, #e2edcc 100%);
 
   /* ---- surfaces: warm sage neutrals ---- */
-  --color-bg: #f4f6f0;
-  --app-background: #f4f6f0;
-  --color-surface: #ffffff;
-  --color-surface-alt: #eef1e8;
-  --color-border: #e3e7dc;
-  --color-text: #1c2419;
-  --color-text-muted: #646d60;
+  --color-bg: #f6f1e7;
+  --app-background: #f6f1e7;
+  --color-surface: #fffdf8;
+  --color-surface-alt: #f1eadb;
+  --color-border: #ebe3d3;
+  --color-text: #1e2a19;
+  --color-text-muted: #665f50;
 
   /* ---- primary: leaf green (selection, links, active states) ---- */
-  --color-accent: #4f7f2a;
-  --color-accent-dark: #3e6620;
+  --color-accent: #3f6a26;
+  --color-accent-dark: #2f5419;
   --color-accent-contrast: #ffffff;
-  --color-accent-rgb: 79, 127, 42;
-  --color-accent-soft: #eaf3dc;
-  --gradient-accent: #4f7f2a;
+  --color-accent-rgb: 63, 106, 38;
+  --color-accent-soft: #e6efd6;
+  --gradient-accent: #3f6a26;
   /* "Today": the logo lavender as a quiet secondary marker. */
   --color-today-bg: #eeebfa;
   --color-today-text: #4b4485;
   --gradient-today: #eeebfa;
 
   /* ---- primary call-to-action: solid leaf green, white label ---- */
-  --gradient-primary: #4f7f2a;
+  --gradient-primary: #3f6a26;
   --color-on-primary: #ffffff;
   --shadow-primary: 0 1px 2px rgba(31, 52, 18, 0.16);
 
   /* Headings and big numbers are plain solid colours (no gradient text). */
-  --gradient-heading: #1c2419;
-  --gradient-stat: #3e6620;
-  --color-stat: #3e6620;
+  --gradient-heading: #1e2a19;
+  --gradient-stat: #2b4a1c;
+  --color-stat: #2b4a1c;
   /* Soft tinted tile (icon tiles, active tab, decorative frames). */
-  --gradient-brand-soft: #eaf3dc;
+  --gradient-brand-soft: #e6efd6;
   /* Progress bars: solid fresh green. */
-  --gradient-progress: #7fae45;
+  --gradient-progress: linear-gradient(90deg, #b9d587, #6f9e45);
 
   /* ---- success: the same green family ---- */
-  --color-success: #4f7f2a;
-  --color-success-rgb: 79, 127, 42;
-  --color-success-fill: #b9d985;
+  --color-success: #3f6a26;
+  --color-success-rgb: 63, 106, 38;
+  --color-success-fill: #b9d587;
   /* Mid green for thin success graphics (rings, arcs). */
-  --color-success-mark: #7fae45;
+  --color-success-mark: #6f9e45;
   /* Done day / done badge fill: the logo pistachio itself. */
-  --gradient-success: #c8df98;
-  --color-success-contrast: #2a4210;
-  --color-success-soft: #eff6e3;
+  --gradient-success: #5b8a36;
+  --color-success-contrast: #ffffff;
+  --color-success-soft: #eef4e2;
 
   /* ---- pause / rest: neutral grey ---- */
   --color-secondary: #5f665c;
-  --color-secondary-soft: #eff1ec;
+  --color-secondary-soft: #f0ebe0;
   --color-secondary-rgb: 95, 102, 92;
 
   /* ---- info: sky blue ---- */
@@ -98,8 +98,8 @@
   --color-gold-rgb: 233, 191, 92;
   --color-gold-contrast: #3a2a05;
   /* V59: streak chip (flame + days in a row) — a warm honey tint. */
-  --color-streak-bg: #fbf0d4;
-  --color-streak-text: #7a5310;
+  --color-streak-bg: #fbf1d8;
+  --color-streak-text: #8a5f08;
   /* The strongest neutral in the current theme. */
   --color-ink: #141a12;
   /* Fixed dark ink for text on always-light surfaces (photo pills). */
@@ -113,7 +113,7 @@
   --color-shadow-rgb: 28, 38, 24;
   --color-knob: #ffffff;
   /* Frosted surfaces floating over content (tab bar, mountain caption). */
-  --color-surface-overlay: rgba(255, 255, 255, 0.86);
+  --color-surface-overlay: rgba(255, 253, 248, 0.94);
   --illustration-light: #ffffff;
 
   /* ---- decorative stage palette (theme-aware: medal disc, habit hero
@@ -156,7 +156,7 @@
   --mountain-flag-dark: #3f6a24;
   --mountain-ink: #2f3a2a;
   --mountain-label-fill: #1c2419;
-  --mountain-label-halo: #f4f6f0;
+  --mountain-label-halo: #f6f1e7;
   --mountain-label-shadow: rgba(28, 38, 24, 0.22);
   --mountain-success: #d9aa3a;
 
@@ -171,7 +171,7 @@
   /* Apple-like rhythm: 10 controls, 14 cells/cards, 20 large cards/sheets. */
   --radius-sm: 10px;
   --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-lg: 24px;
   --radius-round: 999px;
 
   /* Restrained, neutral depth: a hairline plus a soft lift. */
@@ -196,6 +196,84 @@
      moment, including with a modal already open (e.g. mid day-detail
      edit), and should always read as the topmost thing on screen. */
   --z-celebration: 110;
+  /* ---- V60 «Утренний сад» / «Ночная вершина» ---- */
+  /* Cormorant Garamond (SIL OFL 1.1, self-hosted in assets/fonts) is the
+   * brand and heading voice; Inter stays the interface voice. */
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-heading: var(--font-serif);
+  --font-hero-number: var(--font-serif);
+  --hero-number-weight: 600;
+  --hero-number-spacing: 0;
+  /* The logo always sits on a white plaque, in both themes. */
+  --color-plaque: #ffffff;
+  --shadow-plaque: 0 1px 2px rgba(20, 30, 15, 0.06), 0 6px 16px rgba(60, 55, 110, 0.1);
+  /* Morning sky in the logo colours (lavender into cream into pistachio). */
+  --sky-gradient: linear-gradient(180deg, #e6e1f6 0%, #f4efe6 52%, #e2edcc 100%);
+  --sky-ink: #25361c;
+  --sky-ink-soft: #57604c;
+  --sky-kicker: #5b5480;
+  --sky-chip-bg: rgba(255, 253, 248, 0.72);
+  --sky-chip-border: rgba(255, 255, 255, 0.8);
+  /* Cards: soft separate tiles. */
+  --card-bg: #fffdf8;
+  --card-border: #ebe3d3;
+  --card-shadow: 0 2px 10px rgba(110, 95, 60, 0.06);
+  --card-radius: 24px;
+  --check-ring: #dcd3bf;
+  --check-glow: none;
+  --danger-ink: var(--color-danger-dark);
+  --tile-icon-bg: #e6efd6;
+  --tile-icon-ink: #3f6a26;
+  /* Floating navigation capsule. */
+  --tabbar-float-bg: rgba(255, 253, 248, 0.94);
+  --tabbar-float-border: #ebe3d3;
+  --tabbar-float-shadow: 0 10px 30px rgba(110, 95, 60, 0.14);
+  --tab-ink: #6b6556;
+  --tab-active-ink: #2f5419;
+  --tab-active-bg: #e6efd6;
+  /* Laurel wreaths on achievements. */
+  --laurel: #7fae4f;
+  --laurel-muted: #ddd5c4;
+  --medal-disc-top: #f2f7e6;
+  --medal-disc-bottom: #d9eab8;
+  --medal-ink: #3f6a26;
+  /* Panorama mountain (js/panorama.js). */
+  --pano-glow: #fff3cf;
+  --pano-far-top: #d9d3f2;
+  --pano-far-bottom: #ebe8f7;
+  --pano-top: #fbfaff;
+  --pano-lavender: #d6cff0;
+  --pano-pistachio: #c3dc96;
+  --pano-green: #8db862;
+  --pano-shade: #4a3f8c;
+  --pano-shade-opacity: 0.13;
+  --pano-snow: #ffffff;
+  --pano-hill-top: #b5d38a;
+  --pano-hill-bottom: #9cc46e;
+  --pano-tree-1: #5d8d3b;
+  --pano-tree-2: #6e9f48;
+  --pano-tree-3: #4c7b2e;
+  --pano-meadow: #cfe4a8;
+  --pano-route: #e2ae3c;
+  --pano-route-under: #ffffff;
+  --pano-rest: #ffffff;
+  --pano-rest-opacity: 0.9;
+  --pano-flag: #4f7f2a;
+  --pano-pole: #6b7466;
+  --pano-label-bg: #ffffff;
+  --pano-label-ink: #2d3f22;
+  --pano-cloud: #ffffff;
+  --pano-bird: #7b7499;
+  --pano-sprig: #7aa553;
+  --pano-sprig-light: #a8c97f;
+  --pano-moon: #f4f1e2;
+  --pano-star: #ffffff;
+  --pano-day: inline;
+  --pano-night: none;
+  --pano-route-filter: none;
+  /* Inner-screen header band. */
+  --band-ridge: #b9d48f;
+  --band-ridge-opacity: 0.55;
 }
 
 /* Dark tokens are defined twice on purpose: the media query covers the
@@ -204,39 +282,39 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-bg: #10130f;
-    --app-background: #10130f;
-    --color-surface: #1a1e18;
-    --color-surface-alt: #232821;
-    --color-border: #2e342b;
-    --color-text: #eef1ea;
-    --color-text-muted: #a3ab9e;
-    --color-accent: #9fcb64;
-    --color-accent-dark: #b8dc8c;
-    --color-accent-contrast: #12200a;
-    --color-accent-rgb: 159, 203, 100;
-    --color-accent-soft: #24301b;
-    --gradient-accent: #9fcb64;
-    --color-today-bg: #2a2840;
-    --color-today-text: #d6d0f6;
-    --gradient-today: #2a2840;
-    --gradient-primary: #9fcb64;
-    --color-on-primary: #12200a;
+    --color-bg: #0b130f;
+    --app-background: #0b130f;
+    --color-surface: #161e19;
+    --color-surface-alt: #1d2620;
+    --color-border: rgba(255, 255, 255, 0.08);
+    --color-text: #eef2ea;
+    --color-text-muted: #a6b1a1;
+    --color-accent: #c8df98;
+    --color-accent-dark: #d3e8a6;
+    --color-accent-contrast: #15230c;
+    --color-accent-rgb: 200, 223, 152;
+    --color-accent-soft: rgba(200, 223, 152, 0.12);
+    --gradient-accent: #c8df98;
+    --color-today-bg: rgba(205, 198, 238, 0.12);
+    --color-today-text: #cdc6ee;
+    --gradient-today: rgba(205, 198, 238, 0.12);
+    --gradient-primary: #c8df98;
+    --color-on-primary: #15230c;
     --shadow-primary: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --gradient-heading: #eef1ea;
-    --gradient-stat: #b8dc8c;
-    --color-stat: #b8dc8c;
-    --gradient-brand-soft: #24301b;
-    --gradient-progress: #9fcb64;
-    --color-success: #b0d57c;
-    --color-success-rgb: 176, 213, 124;
-    --color-success-fill: #8db955;
-    --color-success-mark: #9fcb64;
-    --gradient-success: #a9cf73;
-    --color-success-contrast: #172708;
-    --color-success-soft: #212b19;
+    --gradient-heading: #eef2ea;
+    --gradient-stat: #eef2ea;
+    --color-stat: #eef2ea;
+    --gradient-brand-soft: rgba(200, 223, 152, 0.12);
+    --gradient-progress: linear-gradient(90deg, #8fb862, #d3e8a6);
+    --color-success: #c8df98;
+    --color-success-rgb: 200, 223, 152;
+    --color-success-fill: #a9cf73;
+    --color-success-mark: #c8df98;
+    --gradient-success: #c8df98;
+    --color-success-contrast: #15230c;
+    --color-success-soft: rgba(200, 223, 152, 0.1);
     --color-secondary: #a8aea4;
-    --color-secondary-soft: #23271f;
+    --color-secondary-soft: rgba(255, 255, 255, 0.06);
     --color-secondary-rgb: 168, 174, 164;
     --color-info: #7cc3ee;
     --color-info-soft: #17303f;
@@ -246,15 +324,15 @@
     --color-warning: #e8b05a;
     --color-gold: #f0cb69;
     /* V59: streak chip (flame + days in a row) — a warm honey tint. */
-    --color-streak-bg: #3a3020;
-    --color-streak-text: #f0cb69;
+    --color-streak-bg: rgba(240, 200, 105, 0.13);
+    --color-streak-text: #f0c869;
     --color-gold-dark: #d9ad48;
     --color-gold-rgb: 240, 203, 105;
     --color-ink: #f1f4ee;
     --color-scrim-rgb: 4, 6, 4;
     --color-shadow-rgb: 0, 0, 0;
     --color-knob: #f1f4ee;
-    --color-surface-overlay: rgba(26, 30, 24, 0.86);
+    --color-surface-overlay: rgba(11, 19, 15, 0.88);
     --illustration-light: #f1f4ee;
 
     --stage-base: #3a4a2b;
@@ -276,44 +354,101 @@
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2);
     --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.45);
     --shadow-accent: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --sky-gradient: radial-gradient(ellipse 90% 70% at 75% 0%, #21362c 0%, #13201a 50%, #0b130f 100%);
+    --sky-ink: #eef2ea;
+    --sky-ink-soft: #a6b1a1;
+    --sky-kicker: #c3bbf2;
+    --sky-chip-bg: rgba(255, 255, 255, 0.06);
+    --sky-chip-border: rgba(255, 255, 255, 0.1);
+    --font-hero-number: var(--font-sans);
+    --hero-number-weight: 300;
+    --hero-number-spacing: -0.05em;
+    --card-bg: rgba(255, 255, 255, 0.055);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --card-shadow: none;
+    --check-ring: rgba(200, 223, 152, 0.35);
+    --check-glow: 0 0 18px rgba(200, 223, 152, 0.45);
+  --danger-ink: var(--color-danger);
+    --tile-icon-bg: rgba(200, 223, 152, 0.12);
+    --tile-icon-ink: #c8df98;
+    --tabbar-float-bg: rgba(14, 22, 18, 0.9);
+    --tabbar-float-border: rgba(255, 255, 255, 0.08);
+    --tabbar-float-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    --tab-ink: #8a9586;
+    --tab-active-ink: #c8df98;
+    --tab-active-bg: rgba(200, 223, 152, 0.12);
+    --laurel: #c8df98;
+    --laurel-muted: rgba(255, 255, 255, 0.16);
+    --medal-disc-top: #2e4a2a;
+    --medal-disc-bottom: #1c3020;
+    --medal-ink: #c8df98;
+    --pano-glow: #2a3d36;
+    --pano-far-top: #1b2b27;
+    --pano-far-bottom: #16231f;
+    --pano-top: #e6e6f2;
+    --pano-lavender: #58607e;
+    --pano-pistachio: #2f4a36;
+    --pano-green: #1c2f22;
+    --pano-shade: #000000;
+    --pano-shade-opacity: 0.32;
+    --pano-snow: #e9ebf6;
+    --pano-hill-top: #15261b;
+    --pano-hill-bottom: #102017;
+    --pano-tree-1: #0c1a11;
+    --pano-tree-2: #112418;
+    --pano-tree-3: #0a160e;
+    --pano-meadow: #0f1d15;
+    --pano-route: #c8df98;
+    --pano-route-under: #0b130f;
+    --pano-rest: #ffffff;
+    --pano-rest-opacity: 0.38;
+    --pano-flag: #c8df98;
+    --pano-pole: #aab3c4;
+    --pano-label-bg: #1b2a21;
+    --pano-label-ink: #eef2ea;
+    --pano-day: none;
+    --pano-night: inline;
+    --pano-route-filter: url(#pano-glow-filter);
+    --band-ridge: #2b4034;
+    --band-ridge-opacity: 0.9;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #10130f;
-  --app-background: #10130f;
-  --color-surface: #1a1e18;
-  --color-surface-alt: #232821;
-  --color-border: #2e342b;
-  --color-text: #eef1ea;
-  --color-text-muted: #a3ab9e;
-  --color-accent: #9fcb64;
-  --color-accent-dark: #b8dc8c;
-  --color-accent-contrast: #12200a;
-  --color-accent-rgb: 159, 203, 100;
-  --color-accent-soft: #24301b;
-  --gradient-accent: #9fcb64;
-  --color-today-bg: #2a2840;
-  --color-today-text: #d6d0f6;
-  --gradient-today: #2a2840;
-  --gradient-primary: #9fcb64;
-  --color-on-primary: #12200a;
+  --color-bg: #0b130f;
+  --app-background: #0b130f;
+  --color-surface: #161e19;
+  --color-surface-alt: #1d2620;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-text: #eef2ea;
+  --color-text-muted: #a6b1a1;
+  --color-accent: #c8df98;
+  --color-accent-dark: #d3e8a6;
+  --color-accent-contrast: #15230c;
+  --color-accent-rgb: 200, 223, 152;
+  --color-accent-soft: rgba(200, 223, 152, 0.12);
+  --gradient-accent: #c8df98;
+  --color-today-bg: rgba(205, 198, 238, 0.12);
+  --color-today-text: #cdc6ee;
+  --gradient-today: rgba(205, 198, 238, 0.12);
+  --gradient-primary: #c8df98;
+  --color-on-primary: #15230c;
   --shadow-primary: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --gradient-heading: #eef1ea;
-  --gradient-stat: #b8dc8c;
-  --color-stat: #b8dc8c;
-  --gradient-brand-soft: #24301b;
-  --gradient-progress: #9fcb64;
-  --color-success: #b0d57c;
-  --color-success-rgb: 176, 213, 124;
-  --color-success-fill: #8db955;
-  --color-success-mark: #9fcb64;
-  --gradient-success: #a9cf73;
-  --color-success-contrast: #172708;
-  --color-success-soft: #212b19;
+  --gradient-heading: #eef2ea;
+  --gradient-stat: #eef2ea;
+  --color-stat: #eef2ea;
+  --gradient-brand-soft: rgba(200, 223, 152, 0.12);
+  --gradient-progress: linear-gradient(90deg, #8fb862, #d3e8a6);
+  --color-success: #c8df98;
+  --color-success-rgb: 200, 223, 152;
+  --color-success-fill: #a9cf73;
+  --color-success-mark: #c8df98;
+  --gradient-success: #c8df98;
+  --color-success-contrast: #15230c;
+  --color-success-soft: rgba(200, 223, 152, 0.1);
   --color-secondary: #a8aea4;
-  --color-secondary-soft: #23271f;
+  --color-secondary-soft: rgba(255, 255, 255, 0.06);
   --color-secondary-rgb: 168, 174, 164;
   --color-info: #7cc3ee;
   --color-info-soft: #17303f;
@@ -323,15 +458,15 @@
   --color-warning: #e8b05a;
   --color-gold: #f0cb69;
   /* V59: streak chip (flame + days in a row) — a warm honey tint. */
-  --color-streak-bg: #3a3020;
-  --color-streak-text: #f0cb69;
+  --color-streak-bg: rgba(240, 200, 105, 0.13);
+  --color-streak-text: #f0c869;
   --color-gold-dark: #d9ad48;
   --color-gold-rgb: 240, 203, 105;
   --color-ink: #f1f4ee;
   --color-scrim-rgb: 4, 6, 4;
   --color-shadow-rgb: 0, 0, 0;
   --color-knob: #f1f4ee;
-  --color-surface-overlay: rgba(26, 30, 24, 0.86);
+  --color-surface-overlay: rgba(11, 19, 15, 0.88);
   --illustration-light: #f1f4ee;
 
   --stage-base: #3a4a2b;
@@ -353,4 +488,61 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.45);
   --shadow-accent: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sky-gradient: radial-gradient(ellipse 90% 70% at 75% 0%, #21362c 0%, #13201a 50%, #0b130f 100%);
+  --sky-ink: #eef2ea;
+  --sky-ink-soft: #a6b1a1;
+  --sky-kicker: #c3bbf2;
+  --sky-chip-bg: rgba(255, 255, 255, 0.06);
+  --sky-chip-border: rgba(255, 255, 255, 0.1);
+  --font-hero-number: var(--font-sans);
+  --hero-number-weight: 300;
+  --hero-number-spacing: -0.05em;
+  --card-bg: rgba(255, 255, 255, 0.055);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-shadow: none;
+  --check-ring: rgba(200, 223, 152, 0.35);
+  --check-glow: 0 0 18px rgba(200, 223, 152, 0.45);
+  --danger-ink: var(--color-danger);
+  --tile-icon-bg: rgba(200, 223, 152, 0.12);
+  --tile-icon-ink: #c8df98;
+  --tabbar-float-bg: rgba(14, 22, 18, 0.9);
+  --tabbar-float-border: rgba(255, 255, 255, 0.08);
+  --tabbar-float-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --tab-ink: #8a9586;
+  --tab-active-ink: #c8df98;
+  --tab-active-bg: rgba(200, 223, 152, 0.12);
+  --laurel: #c8df98;
+  --laurel-muted: rgba(255, 255, 255, 0.16);
+  --medal-disc-top: #2e4a2a;
+  --medal-disc-bottom: #1c3020;
+  --medal-ink: #c8df98;
+  --pano-glow: #2a3d36;
+  --pano-far-top: #1b2b27;
+  --pano-far-bottom: #16231f;
+  --pano-top: #e6e6f2;
+  --pano-lavender: #58607e;
+  --pano-pistachio: #2f4a36;
+  --pano-green: #1c2f22;
+  --pano-shade: #000000;
+  --pano-shade-opacity: 0.32;
+  --pano-snow: #e9ebf6;
+  --pano-hill-top: #15261b;
+  --pano-hill-bottom: #102017;
+  --pano-tree-1: #0c1a11;
+  --pano-tree-2: #112418;
+  --pano-tree-3: #0a160e;
+  --pano-meadow: #0f1d15;
+  --pano-route: #c8df98;
+  --pano-route-under: #0b130f;
+  --pano-rest: #ffffff;
+  --pano-rest-opacity: 0.38;
+  --pano-flag: #c8df98;
+  --pano-pole: #aab3c4;
+  --pano-label-bg: #1b2a21;
+  --pano-label-ink: #eef2ea;
+  --pano-day: none;
+  --pano-night: inline;
+  --pano-route-filter: url(#pano-glow-filter);
+  --band-ridge: #2b4034;
+  --band-ridge-opacity: 0.9;
 }

@@ -1,9 +1,10 @@
 import { getAppStats } from "../state/derive.js";
-import { CHALLENGE_POOL, DIFFICULTY_META, getCompletedChallengesMap, getIncompleteChallengesMap, getMedalForChallenge } from "../logic/challenges.js";
+import { CHALLENGE_POOL, DIFFICULTY_META, getCompletedChallengesMap, getIncompleteChallengesMap } from "../logic/challenges.js";
 import { ACHIEVEMENTS, getUnlockedMap } from "../logic/achievements.js";
 import { monthLabel } from "../logic/dateUtils.js";
 import { openModal } from "../components/modal.js";
-import { achievementsBannerHtml, challengeHeroForId, challengeProgressBadge, wirePhotoFallback } from "../illustrations.js";
+import { achievementBadge, challengeBadge } from "../badges.js";
+import { laurelMarkup } from "../panorama.js";
 
 export function renderAchievementsView(container) {
   // Called only for its side effect (evaluateAndUnlock()/
@@ -41,7 +42,13 @@ export function renderAchievementsView(container) {
         <h1>Достижения</h1>
       </div>
 
-      ${achievementsBannerHtml()}
+      <div class="card achievements-summary">
+        <span class="achievements-summary-art" aria-hidden="true"><svg class="medal-laurel" viewBox="0 0 88 88">${laurelMarkup(44, 45, 33)}</svg><span class="achievements-summary-count">${earnedAchievements.length + passedChallenges.length}</span></span>
+        <div>
+          <p class="achievements-summary-title">${earnedAchievements.length + passedChallenges.length === 0 ? "Первая награда впереди" : "Ваши награды"}</p>
+          <p class="achievements-summary-text">Особых достижений: ${earnedAchievements.length} · испытаний пройдено: ${passedChallenges.length}</p>
+        </div>
+      </div>
 
       <h3 class="section-heading">Особые достижения</h3>
       ${
@@ -60,13 +67,11 @@ export function renderAchievementsView(container) {
       ${
         unfinishedChallenges.length > 0
           ? `<h3 class="section-heading">Незавершённые попытки</h3>
-             <div class="achievements-grid">${unfinishedCards}</div>`
+             <div class="achievements-incomplete">${unfinishedCards}</div>`
           : ""
       }
     </section>
   `;
-
-  wirePhotoFallback(container);
 
   container.querySelectorAll(".achievement-tile[data-achievement-id]").forEach((tile) => {
     const achievement = ACHIEVEMENTS.find((a) => a.id === tile.dataset.achievementId);
@@ -90,7 +95,7 @@ function longTermTileHtml(a, info) {
   const date = formatShortDate(info.unlockedAt);
   return `
     <button type="button" class="achievement-tile" data-achievement-id="${a.id}">
-      <div class="achievement-tile-medal achievement-tile-medal--icon">${a.icon}</div>
+      <div class="achievement-tile-medal">${achievementBadge(a.id)}</div>
       <div class="achievement-tile-body">
         <div class="settings-row-title">${a.title}</div>
         <div class="settings-row-desc">Получено ${date}</div>
@@ -105,7 +110,7 @@ function openLongTermAchievementDetail(achievement, info) {
   openModal({
     title: achievement.title,
     bodyHtml: `
-      <div class="achievement-detail-medal achievement-detail-medal--icon">${achievement.icon}</div>
+      <div class="achievement-detail-medal">${achievementBadge(achievement.id, { size: "lg" })}</div>
       <p class="modal-message">${achievement.description}</p>
       <p class="modal-message"><span class="summary-value">Получено ${formatShortDate(info.unlockedAt)}</span></p>
     `,
@@ -128,7 +133,7 @@ function achievementTileHtml(a, info) {
   const date = formatShortDate(info.unlockedAt);
   return `
     <button type="button" class="achievement-tile" data-challenge-id="${a.id}">
-      <div class="achievement-tile-medal">${challengeHeroForId(a.id, getMedalForChallenge(a.id, info.monthKey))}</div>
+      <div class="achievement-tile-medal">${challengeBadge(a.id)}</div>
       <div class="achievement-tile-body">
         <div class="settings-row-title">${a.title}</div>
         <div class="settings-row-desc">Получено ${date}</div>
@@ -147,7 +152,7 @@ function openAchievementDetail(challenge, info) {
   openModal({
     title: challenge.title,
     bodyHtml: `
-      <div class="achievement-detail-medal">${challengeHeroForId(challenge.id, getMedalForChallenge(challenge.id, info.monthKey))}</div>
+      <div class="achievement-detail-medal">${challengeBadge(challenge.id, { size: "lg" })}</div>
       <p class="modal-message">${challenge.description}</p>
       <div class="achievement-detail-meta">
         <span class="challenge-difficulty-badge challenge-difficulty-badge--standalone ${diff.className}">
@@ -164,15 +169,18 @@ function incompleteCardHtml(challenge, info) {
   const diff = DIFFICULTY_META[challenge.difficulty];
   const pct = Math.round(info.progress * 100);
   return `
-    <div class="achievement-card achievement-card--incomplete media-card">
-      ${challengeHeroForId(challenge.id, getMedalForChallenge(challenge.id, info.monthKey))}
-      <span class="media-card-badge">${challengeProgressBadge({ pct: info.progress, done: false })}</span>
-      <span class="media-card-badge media-card-badge--left challenge-difficulty-badge ${diff.className}">
-        <span class="challenge-difficulty-dot"></span>${diff.label}
-      </span>
-      <div class="media-card-scrim">
-        <div class="media-card-title">${challenge.title}</div>
-        <div class="media-card-meta">Не завершено — прогресс ${pct}% (${monthLabelFromKey(info.monthKey)})</div>
+    <div class="card challenge-card achievement-card--incomplete">
+      <div class="challenge-card-top">
+        <span class="achievement-tile-medal">${challengeBadge(challenge.id, { earned: false })}</span>
+        <div class="challenge-card-body">
+          <div class="challenge-card-title">${challenge.title}</div>
+          <div class="challenge-card-desc">Не завершено — прогресс ${pct}% (${monthLabelFromKey(info.monthKey)})</div>
+        </div>
+        <span class="challenge-difficulty-badge ${diff.className}"><span class="challenge-difficulty-dot"></span>${diff.label}</span>
+      </div>
+      <div class="challenge-card-progress">
+        <span class="challenge-card-bar" aria-hidden="true"><span class="challenge-card-bar-fill" style="width: ${pct}%"></span></span>
+        <span class="challenge-card-pct">${pct}%</span>
       </div>
     </div>`;
 }

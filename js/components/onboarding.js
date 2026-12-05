@@ -17,6 +17,7 @@
 //    not a clip-path cutout — the cutout region simply has no element
 //    over it, so a real click reaches the real target natively, no
 //    pointer-events trickery needed.
+import { buildPanoramaSvg } from "../panorama.js";
 import { loadState, saveState } from "../state/storage.js";
 import { openModal } from "./modal.js";
 
@@ -115,7 +116,8 @@ function mountWelcome() {
   if (!root) return;
   root.innerHTML = `
     <div class="onboarding-welcome">
-      <p class="onboarding-welcome-emoji">🏔️</p>
+      <div class="onboarding-welcome-scene" aria-hidden="true">${buildPanoramaSvg(0.46, { trail: false, idPrefix: "welcome-pano" })}</div>
+      <div class="onboarding-welcome-brand"><span class="brand-plaque"><img src="./assets/brand/logo-mark.png" alt="" width="44" height="44" /></span><span class="brand-wordmark"><span class="brand-name">Natalia Guz</span><span class="brand-role">Нутрициолог</span></span></div>
       <h1 class="onboarding-welcome-title">Готов покорить вершину?</h1>
       <p class="onboarding-welcome-subtitle">Habit Mountain превращает привычки в настоящее восхождение: выполняй испытания, собирай награды и наблюдай, как растёт твоя гора.</p>
       <button type="button" class="onboarding-welcome-cta" id="onboarding-start-btn">Начать восхождение</button>

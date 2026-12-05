@@ -15,8 +15,14 @@ import { checkSummitCelebration } from "./components/summitCelebration.js";
 import { applyTheme } from "./logic/theme.js";
 import { showToast } from "./components/toast.js";
 import { renderStorageProblem } from "./components/storageProblem.js";
+import { brandShellHtml } from "./components/brand.js";
 
 const viewContainer = document.getElementById("view-container");
+// V60: the brand lockup and its decorative header band sit above every view
+// inside the scrolling container (so they scroll away with the content);
+// each view renders into #view-root below them.
+viewContainer.innerHTML = brandShellHtml();
+const viewRoot = viewContainer.querySelector("#view-root");
 const tabbarContainer = document.getElementById("tabbar-container");
 
 function parseRoute(hash) {
@@ -49,36 +55,37 @@ function render() {
   const hash = location.hash || "#/progress";
   const route = parseRoute(hash);
   const routeKey = route.name + (route.habitId || "") + (route.year || "");
+  viewContainer.dataset.route = route.name;
 
   tabbarContainer.innerHTML = renderTabBar(hash.startsWith("#") ? hash : `#${hash}`);
 
   switch (route.name) {
     case "challenges":
-      renderChallengesView(viewContainer);
+      renderChallengesView(viewRoot);
       break;
     case "habits":
-      renderHabitsView(viewContainer);
+      renderHabitsView(viewRoot);
       break;
     case "habit-detail":
-      renderCalendarView(viewContainer, { habitId: route.habitId });
+      renderCalendarView(viewRoot, { habitId: route.habitId });
       break;
     case "achievements":
-      renderAchievementsView(viewContainer);
+      renderAchievementsView(viewRoot);
       break;
     case "settings":
-      renderSettingsView(viewContainer);
+      renderSettingsView(viewRoot);
       break;
     case "goals":
-      renderGoalsView(viewContainer);
+      renderGoalsView(viewRoot);
       break;
     case "events":
-      renderEventsView(viewContainer);
+      renderEventsView(viewRoot);
       break;
     case "year":
-      renderYearView(viewContainer, route.year);
+      renderYearView(viewRoot, route.year);
       break;
     default:
-      renderMountainView(viewContainer);
+      renderMountainView(viewRoot);
   }
 
   if (routeKey !== lastRouteKey) {
@@ -131,7 +138,8 @@ const storageProblem = getStorageProblem();
 if (storageProblem) {
   applyTheme(loadState());
   tabbarContainer.innerHTML = "";
-  renderStorageProblem(viewContainer, storageProblem);
+  viewContainer.dataset.route = "problem";
+  renderStorageProblem(viewRoot, storageProblem);
 } else {
   startApp();
 }

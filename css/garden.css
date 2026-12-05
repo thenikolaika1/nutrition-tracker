@@ -1,0 +1,1268 @@
+/* ==========================================================================
+ * V60 — «Утренний сад» (light) and «Ночная вершина» (dark).
+ *
+ * Loaded last. One layout for both themes; the themes differ only by the
+ * tokens in css/variables.css (sky, cards, panorama, navigation, type).
+ *   • the brand lockup (logo plaque + Natalia Guz · Нутрициолог) on top of
+ *     every screen, over a decorative header band;
+ *   • «Прогресс»: the sky and the panoramic mountain, then «Сегодня»;
+ *   • soft separate cards, Cormorant headings, a floating navigation pill.
+ * No colours here — tokens only (tests/palette.test.mjs).
+ * ========================================================================== */
+
+:root {
+  --brand-bar-h: 72px;
+  --view-top-gap: 14px;
+  --tabbar-float-h: 64px;
+  --tabbar-float-gap: 12px;
+  /* Room the floating navigation takes at the bottom of the screen. */
+  --tabbar-clearance: calc(var(--tabbar-float-h) + var(--tabbar-float-gap) + env(safe-area-inset-bottom) + 20px);
+}
+
+/* ---------- Shell ---------- */
+/* z-index 0 makes the scroller its own stacking context, so the layers
+ * inside it (brand bar over the band) can never rise above the fixed
+ * onboarding / modal roots that follow #app in the document. */
+#view-container {
+  position: relative;
+  z-index: 0;
+}
+
+#view-root {
+  position: relative;
+  z-index: 1;
+}
+
+.brand-bar {
+  position: relative;
+  z-index: 2;
+}
+
+.view {
+  padding-top: var(--view-top-gap);
+  padding-bottom: var(--tabbar-clearance);
+}
+
+/* ---------- Brand lockup ---------- */
+.brand-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: calc(var(--brand-bar-h) + env(safe-area-inset-top));
+  padding: calc(env(safe-area-inset-top) + 14px) 20px 6px;
+}
+
+.brand-plaque {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--color-plaque);
+  box-shadow: var(--shadow-plaque);
+}
+
+.brand-plaque img {
+  display: block;
+  width: 38px;
+  height: 38px;
+}
+
+#view-container[data-route="progress"] .brand-plaque {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+}
+
+#view-container[data-route="progress"] .brand-plaque img {
+  width: 44px;
+  height: 44px;
+}
+
+.brand-wordmark {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-name {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  color: var(--sky-ink);
+}
+
+.brand-role {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sky-ink-soft);
+}
+
+/* ---------- Header band behind the brand (inner screens) ---------- */
+.brand-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  height: calc(env(safe-area-inset-top) + 124px);
+  overflow: hidden;
+  background: var(--sky-gradient);
+  border-radius: 0 0 46% 54% / 0 0 22% 26%;
+  pointer-events: none;
+}
+
+#view-container[data-route="progress"] .brand-band {
+  display: none;
+}
+
+.band-ridge {
+  position: absolute;
+  right: -6px;
+  bottom: 0;
+  width: 170px;
+  height: 34px;
+}
+
+.band-ridge path {
+  fill: var(--band-ridge);
+  opacity: var(--band-ridge-opacity);
+}
+
+.band-sprigs {
+  position: absolute;
+  right: 0;
+  top: calc(env(safe-area-inset-top) + 58px);
+  width: 66px;
+  height: 66px;
+  display: var(--pano-day);
+}
+
+.band-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: var(--pano-night);
+}
+
+.band-stars circle {
+  fill: var(--pano-star);
+}
+
+.sprig,
+.sprig .sprig-stem {
+  fill: var(--pano-sprig);
+  stroke: var(--pano-sprig);
+}
+
+.sprig path:not(.sprig-stem) {
+  stroke: none;
+}
+
+.sprig .sprig-stem {
+  fill: none;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.sprig--light,
+.sprig--light .sprig-stem {
+  fill: var(--pano-sprig-light);
+  stroke: var(--pano-sprig-light);
+}
+
+.sprig--light .sprig-stem {
+  fill: none;
+}
+
+/* ---------- Titles: Cormorant ---------- */
+.view-header h1,
+.home-header h1,
+.habit-hero-title,
+.modal-title,
+.modal h2,
+.onboarding-welcome-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.view-header h1 {
+  font-size: 36px;
+  line-height: 1.05;
+  color: var(--sky-ink);
+}
+
+.section-heading {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--color-text);
+}
+
+/* ---------- Floating navigation ---------- */
+#tabbar-container {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-tabbar);
+  padding: 0 14px calc(env(safe-area-inset-bottom) + var(--tabbar-float-gap));
+  pointer-events: none;
+}
+
+.tabbar {
+  pointer-events: auto;
+  max-width: 452px;
+  margin: 0 auto;
+  border: 1px solid var(--tabbar-float-border);
+  border-radius: 32px;
+  background: var(--tabbar-float-bg);
+  box-shadow: var(--tabbar-float-shadow);
+  padding: 0 6px;
+}
+
+.tabbar-inner {
+  height: var(--tabbar-float-h);
+}
+
+.tab-item {
+  padding: 0 1px;
+  color: var(--tab-ink);
+  font-size: 10px;
+  font-weight: 600;
+  min-height: 48px;
+}
+
+.tab-item.is-active {
+  color: var(--tab-active-ink);
+}
+
+.tab-item .tab-icon {
+  padding: 4px 12px;
+}
+
+.tab-item.is-active .tab-icon {
+  background: var(--tab-active-bg);
+}
+
+.fab {
+  bottom: calc(var(--tabbar-clearance) - 4px);
+}
+
+/* ==========================================================================
+ * «Прогресс»: sky, panorama, figures
+ * ========================================================================== */
+.view--home {
+  padding-top: 0;
+}
+
+.home-hero {
+  position: relative;
+  margin: calc(-1 * (var(--brand-bar-h) + env(safe-area-inset-top))) calc(-1 * var(--space-4)) 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.home-sky {
+  padding-top: calc(var(--brand-bar-h) + env(safe-area-inset-top) + 10px);
+  background: var(--sky-gradient);
+}
+
+.home-hero > * {
+  position: relative;
+}
+
+.home-header {
+  margin: 0;
+  padding: 0 24px;
+}
+
+.home-date {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--sky-kicker);
+}
+
+.home-header h1 {
+  margin-top: 2px;
+  font-size: 40px;
+  line-height: 1.05;
+  color: var(--sky-ink);
+}
+
+.home-hero .progress-month-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 12px 24px 0;
+  padding: 3px 4px 3px 3px;
+  border-radius: 99px;
+  background: var(--sky-chip-bg);
+  border: 1px solid var(--sky-chip-border);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.home-hero .progress-month-nav-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sky-ink);
+  padding: 0 4px;
+}
+
+.home-hero .progress-month-nav-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.home-hero .year-link {
+  margin-left: 4px;
+}
+
+.home-hero-figures {
+  display: block;
+  padding: 10px 24px 0;
+  max-width: 62%;
+}
+
+.home-hero-pct {
+  font-family: var(--font-hero-number);
+  font-size: 76px;
+  font-weight: var(--hero-number-weight);
+  line-height: 0.9;
+  letter-spacing: var(--hero-number-spacing);
+  color: var(--sky-ink);
+  font-variant-numeric: lining-nums;
+}
+
+.home-hero-kicker {
+  margin-top: 2px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--sky-ink);
+}
+
+.home-hero-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 6px;
+}
+
+.home-hero-stage {
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tile-icon-ink);
+  background: var(--tile-icon-bg);
+}
+
+.home-hero-figures .mountain-month-subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--sky-ink-soft);
+}
+
+.home-hero .mountain-wrap {
+  position: relative;
+  margin-top: -118px;
+  aspect-ratio: 390 / 300;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.home-hero .mountain-wrap > * {
+  pointer-events: auto;
+}
+
+.home-hero.is-expanded .mountain-wrap {
+  aspect-ratio: 390 / 340;
+  margin-top: -84px;
+}
+
+.pano-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The sky glow reaches above the scene and fades into the sky behind the
+   * figures; .home-sky clips everything at the screen edges. */
+  overflow: visible;
+}
+
+/* Decoration only: the glow reaches up behind the month switcher and must
+ * never take its taps. */
+.pano-glow {
+  pointer-events: none;
+}
+
+.mountain-expand-btn {
+  top: auto;
+  bottom: 40px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  color: var(--sky-ink);
+  background: var(--sky-chip-bg);
+  border: 1px solid var(--sky-chip-border);
+  box-shadow: none;
+}
+
+.home-hero-stats {
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  margin: -18px 16px 0;
+  padding: 12px 4px;
+  border-radius: 22px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.home-hero.is-expanded .home-hero-stats {
+  flex-direction: row;
+  margin: -18px 16px 0;
+  padding: 12px 4px;
+}
+
+.home-hero-stat,
+.home-hero.is-expanded .home-hero-stat {
+  flex: 1;
+  align-items: center;
+  text-align: center;
+  padding: 0;
+  border: none;
+}
+
+.home-hero-stat + .home-hero-stat {
+  border-left: 1px solid var(--card-border);
+}
+
+.home-hero-stat-value {
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.home-hero-stat-label {
+  font-size: 11.5px;
+}
+
+/* ---------- Panorama colours ---------- */
+.pano-s-glow { stop-color: var(--pano-glow); stop-opacity: 0.95; }
+.pano-s-moon { stop-color: var(--pano-moon); stop-opacity: 0.35; }
+.pano-s-clear { stop-opacity: 0; }
+.pano-s-far-top { stop-color: var(--pano-far-top); }
+.pano-s-far-bottom { stop-color: var(--pano-far-bottom); }
+.pano-s-top { stop-color: var(--pano-top); }
+.pano-s-lavender { stop-color: var(--pano-lavender); }
+.pano-s-pistachio { stop-color: var(--pano-pistachio); }
+.pano-s-green { stop-color: var(--pano-green); }
+.pano-s-shade { stop-color: var(--pano-shade); stop-opacity: var(--pano-shade-opacity); }
+.pano-s-shade.pano-s-clear { stop-opacity: 0; }
+.pano-s-hill-top { stop-color: var(--pano-hill-top); }
+.pano-s-hill-bottom { stop-color: var(--pano-hill-bottom); }
+.pano-s-glow.pano-s-clear,
+.pano-s-moon.pano-s-clear { stop-opacity: 0; }
+
+.pano-day { display: var(--pano-day); }
+.pano-night { display: var(--pano-night); }
+.pano-stars { fill: var(--pano-star); }
+.pano-moon { fill: var(--pano-moon); }
+.pano-clouds { fill: var(--pano-cloud); opacity: 0.75; }
+
+.pano-birds {
+  fill: none;
+  stroke: var(--pano-bird);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.pano-snow { fill: var(--pano-snow); opacity: 0.92; }
+.pano-tree--1 { fill: var(--pano-tree-1); }
+.pano-tree--2 { fill: var(--pano-tree-2); }
+.pano-tree--3 { fill: var(--pano-tree-3); }
+.pano-meadow { fill: var(--pano-meadow); }
+.pano-ground { fill: var(--color-bg); }
+.pano-pole { stroke: var(--pano-pole); stroke-width: 1.6; stroke-linecap: round; }
+.pano-flag { fill: var(--pano-flag); }
+
+.pano-svg .mountain-trail {
+  fill: none;
+  stroke: var(--pano-rest);
+  stroke-opacity: var(--pano-rest-opacity);
+  stroke-width: 2;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+
+.pano-walked-under {
+  fill: none;
+  stroke: var(--pano-route-under);
+  stroke-opacity: 0.85;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pano-svg .mountain-trail-walked {
+  fill: none;
+  stroke: var(--pano-route);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: var(--pano-route-filter);
+}
+
+.pano-stage { fill: var(--pano-route-under); opacity: 0.95; }
+.pano-stage.is-reached { display: none; }
+.pano-me-halo { fill: var(--pano-route); opacity: 0.28; }
+
+.pano-me-dot {
+  fill: var(--pano-snow);
+  stroke: var(--pano-route);
+  stroke-width: 3;
+  filter: var(--pano-route-filter);
+}
+
+.pano-label rect { fill: var(--pano-label-bg); opacity: 0.96; }
+
+.pano-label text {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--pano-label-ink);
+}
+
+/* ==========================================================================
+ * «Сегодня» and soft cards
+ * ========================================================================== */
+.today-head {
+  margin-top: 22px;
+  align-items: baseline;
+}
+
+.today-count {
+  color: var(--color-accent);
+}
+
+.today-item,
+.habit-card.habit-row {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+
+.today-item.is-done {
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+.today-item-avatar,
+.today-item.is-done .today-item-avatar,
+.habit-row .today-item-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50% 50% 50% 12%;
+  background: var(--tile-icon-bg);
+  color: var(--tile-icon-ink);
+}
+
+.today-check {
+  border-color: var(--check-ring);
+}
+
+.today-item.is-done .today-check,
+.goal-card.is-done .today-check {
+  background: var(--gradient-success);
+  border-color: transparent;
+  color: var(--color-success-contrast);
+  box-shadow: var(--check-glow);
+}
+
+/* ==========================================================================
+ * Cards, controls and sheets — every screen
+ * ========================================================================== */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+
+/* Settings group labels stay small capitals in Inter. */
+.view--settings > .section-heading {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.btn {
+  border-radius: 16px;
+}
+
+/* Deeper red text on the danger tint keeps «Сбросить» at AA contrast on
+ * the warmer V60 surfaces. */
+.btn-danger {
+  color: var(--danger-ink);
+}
+
+/* The panorama is wider than very small screens (slice) — keep it inside
+ * the sky so nothing scrolls sideways. */
+.home-sky {
+  overflow: hidden;
+}
+
+.btn-primary,
+.fab {
+  background: var(--gradient-primary);
+  color: var(--color-on-primary);
+}
+
+.segmented {
+  background: var(--color-surface-alt);
+  border: 1px solid var(--card-border);
+}
+
+.segmented button.is-active {
+  background: var(--card-bg);
+  color: var(--color-accent);
+}
+
+.field input[type="text"],
+.field input[type="number"],
+.field input[type="time"],
+.field input[type="date"],
+.field textarea,
+.field-select,
+input[type="search"] {
+  border-radius: 16px;
+  border-color: var(--card-border);
+  background: var(--card-bg);
+}
+
+.modal-backdrop {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.modal-sheet {
+  background: var(--color-bg);
+  border-top: 1px solid var(--card-border);
+  border-radius: 30px 30px 0 0;
+}
+
+@media (min-width: 640px) {
+  .modal-sheet {
+    border: 1px solid var(--card-border);
+    border-radius: 30px;
+  }
+}
+
+.modal-header h2 {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+.modal-close {
+  width: 36px;
+  height: 36px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+}
+
+.modal-sheet .card,
+.modal-sheet .day-summary-item,
+.modal-sheet .today-item {
+  background: var(--card-bg);
+}
+
+/* ---------- Empty states ---------- */
+.empty-art {
+  border-radius: 50% 50% 50% 16%;
+  background: var(--tile-icon-bg);
+  color: var(--tile-icon-ink);
+}
+
+/* ---------- Habit detail: the photo becomes a rounded card ---------- */
+.view--habit-detail .habit-hero {
+  margin: 0 0 var(--space-4);
+  aspect-ratio: 4 / 3;
+  border-radius: var(--card-radius);
+}
+
+.view--habit-detail .habit-hero-back {
+  top: var(--space-3);
+}
+
+/* ==========================================================================
+ * Испытания
+ * ========================================================================== */
+.challenge-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 4px 0 var(--space-4);
+  padding: 16px;
+}
+
+.challenge-ring {
+  position: relative;
+  flex-shrink: 0;
+  width: 86px;
+  height: 86px;
+}
+
+.challenge-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.challenge-ring circle {
+  fill: none;
+  stroke-width: 8;
+}
+
+.challenge-ring-track {
+  stroke: var(--color-surface-alt);
+}
+
+.challenge-ring-fill {
+  stroke: var(--gradient-success);
+  stroke-linecap: round;
+}
+
+.challenge-ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.challenge-ring-text b {
+  font-size: 23px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.challenge-summary-title,
+.achievements-summary-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.challenge-summary-text,
+.achievements-summary-text {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.challenge-list,
+.achievements-incomplete {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.challenge-card {
+  padding: 14px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease;
+}
+
+.challenge-card:active {
+  transform: scale(0.985);
+}
+
+.challenge-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.challenge-card-medal {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--tile-icon-bg);
+  color: var(--tile-icon-ink);
+}
+
+.challenge-card-medal .ui-icon {
+  width: 21px;
+  height: 21px;
+}
+
+.challenge-card.is-done .challenge-card-medal {
+  background: var(--gradient-success);
+  color: var(--color-success-contrast);
+  box-shadow: var(--check-glow);
+}
+
+.challenge-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.challenge-card-title {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.challenge-card-desc {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+.challenge-card .challenge-difficulty-badge {
+  position: static;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.challenge-difficulty-badge.is-easy {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.challenge-difficulty-badge.is-medium {
+  background: var(--color-today-bg);
+  color: var(--color-today-text);
+}
+
+.challenge-difficulty-badge.is-hard {
+  background: var(--color-streak-bg);
+  color: var(--color-streak-text);
+}
+
+.challenge-card .challenge-difficulty-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.challenge-card-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 0 54px;
+}
+
+.challenge-card-bar {
+  position: static;
+  flex: 1;
+  height: 5px;
+  margin: 0;
+  border-radius: 9px;
+  background: var(--color-surface-alt);
+  overflow: hidden;
+}
+
+.challenge-card-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--gradient-progress);
+}
+
+.challenge-card-pct {
+  min-width: 46px;
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.challenge-card.is-done .challenge-card-pct {
+  color: var(--color-accent);
+}
+
+.achievement-card--incomplete {
+  cursor: default;
+}
+
+.achievement-card--incomplete .challenge-card-progress {
+  margin-left: 70px;
+}
+
+/* ==========================================================================
+ * Достижения: laurel medallions
+ * ========================================================================== */
+.medal-badge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  color: var(--color-text-muted);
+}
+
+.medal-badge--lg {
+  width: 120px;
+  height: 120px;
+}
+
+.medal-laurel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.medal-laurel .laurel {
+  fill: var(--laurel-muted);
+}
+
+.medal-laurel .laurel-stem {
+  fill: none;
+  stroke: var(--laurel-muted);
+  stroke-width: 1.2;
+}
+
+.medal-badge.is-earned .medal-laurel .laurel,
+.achievements-summary-art .laurel {
+  fill: var(--laurel);
+}
+
+.medal-badge.is-earned .medal-laurel .laurel-stem,
+.achievements-summary-art .laurel-stem {
+  fill: none;
+  stroke: var(--laurel);
+  stroke-width: 1.2;
+}
+
+.medal-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56%;
+  height: 56%;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+}
+
+.medal-badge.is-earned {
+  color: var(--medal-ink);
+}
+
+.medal-badge.is-earned .medal-disc {
+  border: none;
+  background: linear-gradient(135deg, var(--medal-disc-top), var(--medal-disc-bottom));
+}
+
+.medal-disc .ui-icon {
+  width: 46%;
+  height: 46%;
+}
+
+.medal-number {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.medal-badge--lg .medal-number {
+  font-size: 24px;
+}
+
+.achievements-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 0;
+  padding: 14px 16px;
+}
+
+.achievements-summary-art {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+}
+
+.achievements-summary-count {
+  position: relative;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--medal-ink);
+}
+
+.achievements-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.achievement-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px 12px;
+  text-align: center;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  box-shadow: var(--card-shadow);
+  color: var(--color-text);
+}
+
+.achievement-tile .achievement-tile-medal {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.achievement-tile-body {
+  min-width: 0;
+}
+
+.achievement-tile .settings-row-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.achievement-tile .settings-row-desc {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.achievement-detail-medal {
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  margin: 0 auto var(--space-3);
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.achievement-card--incomplete .achievement-tile-medal {
+  margin: -8px -4px -8px -6px;
+}
+
+/* ==========================================================================
+ * Настройки: «Ваша программа»
+ * ========================================================================== */
+.brand-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 0;
+  padding: 14px;
+}
+
+.brand-card-logo {
+  flex-shrink: 0;
+  width: 88px;
+  height: 86px;
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--color-plaque);
+  padding: 2px;
+}
+
+.brand-card-kicker {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.brand-card-name {
+  margin-top: 3px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--color-text);
+}
+
+.brand-card-text {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+.brand-card-text .ui-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--color-accent);
+}
+
+.settings-row-icon {
+  border-radius: 50% 50% 50% 14%;
+  background: var(--tile-icon-bg);
+  color: var(--tile-icon-ink);
+}
+
+/* The floating tab bar is positioned (z --z-tabbar); lift the onboarding
+ * root itself to the onboarding layer so the welcome and completion screens
+ * cover it, exactly as they covered the in-flow V59 tab bar. */
+#onboarding-root {
+  z-index: var(--z-onboarding);
+}
+
+/* ==========================================================================
+ * Обучение: the welcome screen is a morning (or night) sky
+ * ========================================================================== */
+.onboarding-welcome {
+  justify-content: flex-start;
+  padding: calc(env(safe-area-inset-top) + 64px) 28px calc(env(safe-area-inset-bottom) + 24px);
+  background: var(--sky-gradient);
+  overflow: hidden;
+}
+
+.onboarding-welcome > * {
+  position: relative;
+}
+
+.onboarding-welcome-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46%;
+  pointer-events: none;
+}
+
+.onboarding-welcome-scene .pano-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.onboarding-welcome-scene .pano-ground {
+  fill: var(--sky-chip-bg);
+  opacity: 0;
+}
+
+.onboarding-welcome-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+  text-align: left;
+}
+
+.onboarding-welcome-title {
+  font-size: 40px;
+  line-height: 1.05;
+  color: var(--sky-ink);
+}
+
+.onboarding-welcome-subtitle {
+  font-weight: 500;
+  color: var(--sky-ink-soft);
+}
+
+.onboarding-welcome-cta {
+  min-height: 52px;
+  background: var(--gradient-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--tabbar-float-shadow);
+}
+
+.onboarding-welcome-skip {
+  min-height: 44px;
+  color: var(--sky-ink-soft);
+}
+
+.onboarding-tooltip,
+.onboarding-completion {
+  background: var(--color-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+}
+
+.onboarding-completion-title {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+/* The welcome sky is the screen itself: no second glow box inside the scene. */
+.onboarding-welcome-scene .pano-glow {
+  display: none;
+}
+
+.view--settings .settings-row > .btn-danger {
+  color: var(--danger-ink);
+}

@@ -3,7 +3,7 @@
 // app therefore only ever creates, reads and deletes caches named with its
 // own prefix (plus removing its own entries from a legacy cache, below).
 const CACHE_PREFIX = "nutrition-tracker-v";
-const CACHE_NAME = `${CACHE_PREFIX}59`;
+const CACHE_NAME = `${CACHE_PREFIX}60`;
 // The name this codebase used before it got its own prefix. Such a cache can
 // belong to Habit Mountain — or hold both apps' files at once, since both
 // builds were "habit-mountain-v49" — so it is never deleted as a whole.
@@ -24,12 +24,24 @@ const APP_SHELL = [
   "./css/stage1.css",
   "./css/sections.css",
   "./css/experience.css",
+  "./css/garden.css",
   "./assets/fonts/inter-cyrillic.woff2",
   "./assets/fonts/inter-latin.woff2",
+  "./assets/fonts/cormorant-garamond-cyrillic-500-normal.woff2",
+  "./assets/fonts/cormorant-garamond-latin-500-normal.woff2",
+  "./assets/fonts/cormorant-garamond-cyrillic-600-normal.woff2",
+  "./assets/fonts/cormorant-garamond-latin-600-normal.woff2",
+  "./assets/fonts/cormorant-garamond-cyrillic-500-italic.woff2",
+  "./assets/fonts/cormorant-garamond-latin-500-italic.woff2",
+  "./assets/brand/logo-mark.png",
+  "./assets/brand/logo-full.jpg",
   "./js/app.js",
   "./js/illustrations.js",
   "./js/icons.js",
   "./js/mountainSvg.js",
+  "./js/panorama.js",
+  "./js/badges.js",
+  "./js/components/brand.js",
   "./js/state/storage.js",
   "./js/state/habits.js",
   "./js/state/entries.js",
