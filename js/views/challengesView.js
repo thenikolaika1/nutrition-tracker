@@ -1,4 +1,4 @@
-import { challengeArt } from "../artwork.js";
+import { challengeAwardHtml } from "../challengeAwards.js";
 import { getAppStats } from "../state/derive.js";
 import { CHALLENGE_POOL, DIFFICULTY_META, DIFFICULTY_RANK, pickMonthlyChallenges, isChallengeDoneThisMonth, getChallengeProgress } from "../logic/challenges.js";
 import { todayParts, monthKey, monthLabel } from "../logic/dateUtils.js";
@@ -67,15 +67,16 @@ function summaryTitle(done, total) {
 }
 
 function challengeCardHtml(challenge, done, monthStats) {
-  // V61: a compact card — the challenge's own illustration on the left
-  // (with a check once it is done), title + difficulty, the full
-  // description and the progress line on the right. Same data as V60.
+  // V61 compact card — since V62 the picture on the left is the
+  // challenge's award (cup, crown, star, shield, lightning; see
+  // challengeAwards.js), with a check once it is done; title + difficulty,
+  // the full description and the progress line on the right.
   const pct = done ? 1 : getChallengeProgress(challenge, monthStats);
   const diff = DIFFICULTY_META[challenge.difficulty];
   const pctText = done ? "Выполнено" : `${Math.round(pct * 100)}%`;
   return `
     <div class="card challenge-card ${done ? "is-done" : ""}" data-challenge-id="${challenge.id}" role="button" tabindex="0">
-      <span class="challenge-card-art" aria-hidden="true">${challengeArt(challenge.id)}${done ? `<span class="challenge-card-done">${icon("check")}</span>` : ""}</span>
+      <span class="challenge-card-art" aria-hidden="true">${challengeAwardHtml(challenge.id, "card")}${done ? `<span class="challenge-card-done">${icon("check")}</span>` : ""}</span>
       <div class="challenge-card-main">
         <div class="challenge-card-head">
           <div class="challenge-card-title">${challenge.title}</div>
@@ -95,7 +96,7 @@ function openChallengeDetail(challenge, done, monthStats) {
   openModal({
     title: challenge.title,
     bodyHtml: `
-      <div class="challenge-detail-art" aria-hidden="true">${challengeArt(challenge.id)}</div>
+      <div class="challenge-detail-art" aria-hidden="true">${challengeAwardHtml(challenge.id, "banner")}</div>
       <div class="challenge-detail-progress${done ? " is-done" : ""}" aria-hidden="true">
         <div class="challenge-detail-progress-track"><span class="challenge-detail-progress-fill" style="width: ${pct}%"></span></div>
         <span class="challenge-detail-progress-pct">${pct}%</span>

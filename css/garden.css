@@ -1299,9 +1299,25 @@ input[type="search"] {
   align-self: center;
 }
 
-.challenge-card-art .art {
+.challenge-card-art .art,
+.challenge-award {
   width: 100%;
   height: 100%;
+}
+
+/* V62: award photos (challengeAwards.js) — the same files in both themes,
+   filling the frame; a calm surface shows while a picture is loading. */
+.challenge-card-art,
+.challenge-detail-art {
+  background: var(--color-surface-alt);
+}
+
+.challenge-award {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .challenge-card-done {
