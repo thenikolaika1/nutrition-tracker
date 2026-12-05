@@ -11,6 +11,7 @@ import { renderMonthSummary } from "../components/monthSummary.js";
 import { openDayDetail } from "./dayDetailView.js";
 import { heroIllustrationForHabit, statusRing } from "../illustrations.js";
 import { icon } from "../icons.js";
+import { escapeHtml } from "../logic/escape.js";
 
 const WEEKDAY_SHORT = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"]; // JS Date#getDay(): 0 = Sunday
 
@@ -102,7 +103,7 @@ export function renderCalendarView(container, { habitId }) {
         <button type="button" class="calendar-nav-btn" id="cal-next" aria-label="Следующий месяц">›</button>
       </div>
 
-      <div class="day-pill-list" id="day-pill-list" data-habit-id="${habitId}">
+      <div class="day-pill-list" id="day-pill-list" data-habit-id="${escapeHtml(habitId)}">
         ${days.map((cell) => dayPillHtml(habit, entries, cell, scheduler, readOnly)).join("")}
       </div>
       <p class="calendar-swipe-hint">Свайп или стрелки — соседний месяц</p>
@@ -243,8 +244,3 @@ function wireSwipe(el, { onSwipeLeft, onSwipeRight }) {
   );
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

@@ -6,6 +6,7 @@ import { openModal } from "../components/modal.js";
 import { showToast } from "../components/toast.js";
 import { icon } from "../icons.js";
 import { challengeRing } from "../badges.js";
+import { escapeHtml } from "../logic/escape.js";
 
 export function renderChallengesView(container) {
   const { newlyCompletedChallenges, monthStats } = getAppStats();
@@ -79,7 +80,7 @@ function challengeCardHtml(challenge, done, monthStats, award) {
   const diff = DIFFICULTY_META[challenge.difficulty];
   const pctText = done ? "Выполнено" : `${Math.round(pct * 100)}%`;
   return `
-    <div class="card challenge-card ${done ? "is-done" : ""}" data-challenge-id="${challenge.id}" role="button" tabindex="0">
+    <div class="card challenge-card ${done ? "is-done" : ""}" data-challenge-id="${escapeHtml(challenge.id)}" role="button" tabindex="0">
       <span class="challenge-card-art" aria-hidden="true">${challengeAwardHtml(challenge.id, "card", award)}${done ? `<span class="challenge-card-done">${icon("check")}</span>` : ""}</span>
       <div class="challenge-card-main">
         <div class="challenge-card-head">

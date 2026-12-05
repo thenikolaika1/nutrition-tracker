@@ -1,4 +1,5 @@
-import { subscribe, loadState, onSaveError, requestPersistentStorage, getStorageProblem } from "./state/storage.js";
+import { subscribe, loadState, onSaveError, requestPersistentStorage, getStorageProblem, startCrossTabSync, onExternalChange } from "./state/storage.js";
+import { todayKey } from "./logic/dateUtils.js";
 import { renderTabBar } from "./components/tabBar.js";
 import { renderMountainView } from "./views/mountainView.js";
 import { renderHabitsView } from "./views/habitsView.js";
@@ -30,7 +31,16 @@ function parseRoute(hash) {
   const parts = clean.split("/").filter(Boolean); // e.g. ['habits', 'hb_123']
 
   if (parts[0] === "habits" && parts[1]) {
-    return { name: "habit-detail", habitId: parts[1] };
+    // Habit ids are written into the address with encodeURIComponent (V64),
+    // so ids with any characters round-trip; a malformed address falls back
+    // to the raw text (which then simply matches no habit).
+    let habitId = parts.slice(1).join("/");
+    try {
+      habitId = decodeURIComponent(habitId);
+    } catch {
+      // keep the raw text
+    }
+    return { name: "habit-detail", habitId };
   }
   if (parts[0] === "habits") return { name: "habits" };
   if (parts[0] === "challenges") return { name: "challenges" };
@@ -49,7 +59,11 @@ function parseRoute(hash) {
 let lastRouteKey = null;
 let viewTransitionTimer = null;
 
+// The day the screen was last drawn for (V64): see watchTheDate() below.
+let renderedDay = null;
+
 function render() {
+  renderedDay = todayKey();
   applyTheme(loadState());
 
   const hash = location.hash || "#/progress";
@@ -134,6 +148,20 @@ function render() {
 // and an explanation screen with the user's options is shown instead (see
 // js/components/storageProblem.js). The service worker below is still
 // registered: "Обновить приложение" depends on it.
+// V64: several tabs / windows of the app stay in step (js/state/storage.js).
+// A save from another tab re-renders this one through subscribe(render). If
+// the other tab reset the app, left a save this version can't open, or fixed
+// one this tab could not open, this tab restarts so the right screen
+// (onboarding, protection screen, the app) is shown.
+startCrossTabSync();
+onExternalChange(({ conflict, removed, problem }) => {
+  if (removed || problem) {
+    location.reload();
+    return;
+  }
+  if (conflict) showToast("Данные изменились в другой вкладке. Последнее действие не сохранено — повторите его");
+});
+
 const storageProblem = getStorageProblem();
 if (storageProblem) {
   applyTheme(loadState());
@@ -162,6 +190,7 @@ function startApp() {
 
   if (!location.hash) location.hash = "#/progress";
   render();
+  watchTheDate();
 
   // Runs once per app boot (not on every re-render) — shows a one-time recap
   // of last month's mountain the first time the app is opened in a new
@@ -173,6 +202,35 @@ function startApp() {
   // storage.js's meta.onboardingCompleted). Placed after the initial
   // render() call so the tab bar (step 1's target) already exists in the DOM.
   startOnboarding();
+}
+
+/**
+ * V64: "today" must follow the real date while the app stays open — past
+ * midnight, after the phone slept for hours (timers do not run then), and
+ * after a time-zone change. Whenever the date may have moved on, the screen
+ * is redrawn for the new day. The capture-phase pointerdown / keydown check
+ * runs BEFORE a tap or key press reaches the screen, so the first tap after
+ * waking up can never mark the stale day.
+ */
+function watchTheDate() {
+  let lastMonth = todayKey().slice(0, 7);
+  const check = () => {
+    const day = todayKey();
+    if (day === renderedDay) return;
+    render();
+    if (day.slice(0, 7) !== lastMonth) {
+      lastMonth = day.slice(0, 7);
+      maybeShowMonthRecap();
+    }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") check();
+  });
+  window.addEventListener("focus", check);
+  window.addEventListener("pageshow", check);
+  document.addEventListener("pointerdown", check, true);
+  document.addEventListener("keydown", check, true);
+  setInterval(check, 30 * 1000);
 }
 
 // Registered right away rather than gated on window.load: `register()` is

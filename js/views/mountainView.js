@@ -19,6 +19,7 @@ import { openDaySummary } from "./daySummaryView.js";
 import { renderAllHabitsMonthSummary } from "../components/monthSummary.js";
 import { todayAvatarIcon, dayProgressRing, iconChevronLeft, iconChevronRight } from "../illustrations.js";
 import { icon, emptyArt, streakChip as chipHtml } from "../icons.js";
+import { escapeHtml } from "../logic/escape.js";
 
 // The mountain screen is re-rendered on every state change (subscribe in
 // app.js), which is most of the time just a habit being ticked while the
@@ -127,10 +128,11 @@ export function renderMountainView(container) {
 // hero next to the month's figures. UI-only, like viewedMonth above.
 let heroExpanded = false;
 
-const dateFormatter = new Intl.DateTimeFormat("ru", { weekday: "long", day: "numeric", month: "long" });
-
+// Built on every call (V64): an Intl formatter keeps the time zone it was
+// created in, so a module-level one kept showing the old day after the
+// phone's time zone changed while the app was open.
 function todayDateLine() {
-  const text = dateFormatter.format(new Date());
+  const text = new Intl.DateTimeFormat("ru", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
@@ -557,7 +559,7 @@ function todayItemHtml(info, tKey, justCompleted) {
   const checkIcon = icon("check", "today-check-icon");
   if (habit.type === "boolean") {
     return `
-      <li class="today-item is-tappable ${done ? "is-done" : ""}${itemFresh}" data-habit-id="${habit.id}" data-type="boolean">
+      <li class="today-item is-tappable ${done ? "is-done" : ""}${itemFresh}" data-habit-id="${escapeHtml(habit.id)}" data-type="boolean">
         ${avatar}
         <div class="today-item-body">
           <div class="today-item-name">${escapeHtml(habit.name)}</div>
@@ -575,7 +577,7 @@ function todayItemHtml(info, tKey, justCompleted) {
     ? `<div class="today-item-norm"><span>${formatNumber(total)} / ${formatNumber(target)}${habit.unit ? ` ${escapeHtml(habit.unit)}` : ""}</span><span class="today-item-meter" aria-hidden="true"><span class="today-item-meter-fill" style="width:${pct}%"></span></span></div>`
     : "";
   return `
-    <li class="today-item ${done ? "is-done" : ""}${itemFresh}" data-habit-id="${habit.id}" data-type="numeric" data-step="${step}">
+    <li class="today-item ${done ? "is-done" : ""}${itemFresh}" data-habit-id="${escapeHtml(habit.id)}" data-type="numeric" data-step="${step}">
       ${avatar}
       <div class="today-item-body">
         <div class="today-item-name">${escapeHtml(habit.name)}</div>
@@ -584,7 +586,7 @@ function todayItemHtml(info, tKey, justCompleted) {
       </div>
       <div class="quick-stepper">
         <button type="button" class="quick-btn" data-action="minus" aria-label="Уменьшить на ${formatNumber(step)}" ${total > 0 ? "" : "disabled"}>−</button>
-        <input class="today-item-input" type="number" min="0" step="any" inputmode="decimal" data-action="number" value="${shown}" data-initial="${shown}" placeholder="0" aria-label="Значение за сегодня"${Array.isArray(value) ? ` title="Подходы: ${value.join(" + ")}"` : ""} />
+        <input class="today-item-input" type="number" min="0" step="any" inputmode="decimal" data-action="number" value="${escapeHtml(shown)}" data-initial="${escapeHtml(shown)}" placeholder="0" aria-label="Значение за сегодня"${Array.isArray(value) ? ` title="Подходы: ${escapeHtml(value.join(" + "))}"` : ""} />
         <button type="button" class="quick-btn quick-btn-plus" data-action="plus" aria-label="Добавить ${formatNumber(step)}">+${formatNumber(step)}</button>
       </div>
       <button type="button" class="${checkClass}" data-action="toggle" aria-hidden="true" tabindex="-1">${checkIcon}</button>
@@ -658,8 +660,3 @@ function wireTodayList(container, stats, tKey) {
   });
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

@@ -2,6 +2,7 @@ import { allKeysInMonth, habitDayFilter } from "../logic/dateUtils.js";
 import { isDayComplete, getNumericTotal } from "../logic/completion.js";
 import { ruleForDay, pluralRu } from "../logic/habitRules.js";
 import { todayAvatarIcon } from "../illustrations.js";
+import { escapeHtml } from "../logic/escape.js";
 
 /**
  * "29 из 31 дней" (boolean) or "5000 раз" (numeric) for one habit over one
@@ -24,7 +25,7 @@ function monthSummaryValueText(habit, entries, year, month) {
 
   if (habit.type === "numeric") {
     const sum = keys.reduce((acc, key) => acc + getNumericTotal(entries[key]), 0);
-    const unit = habit.unit ? ` ${habit.unit}` : "";
+    const unit = habit.unit ? ` ${escapeHtml(habit.unit)}` : "";
     return `${sum}${unit}`;
   }
   const done = keys.filter((key) => isDayComplete(habit, entries[key], key)).length;
@@ -86,8 +87,3 @@ export function renderAllHabitsMonthSummary(perHabit, year, month) {
     </div>`;
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

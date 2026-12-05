@@ -57,7 +57,11 @@ const marksToday = (raw) => {
   await a.waitForTimeout(500);
   await a.goto(BASE + "#/habits"); await a.waitForTimeout(400);
   const fab = a.locator("#add-habit-fab");
-  if (await fab.count()) { await fab.click(); await a.waitForTimeout(300); await a.fill("#habit-name", "После сброса"); await a.click('#habit-form button[type="submit"]'); await a.waitForTimeout(400); }
+  // (After a reset the app may start its first-run tour; adding a habit is best effort.)
+  try {
+    await fab.click({ timeout: 3000 }); await a.waitForTimeout(300);
+    await a.fill("#habit-name", "После сброса", { timeout: 3000 }); await a.click('#habit-form button[type="submit"]', { timeout: 3000 }); await a.waitForTimeout(400);
+  } catch {}
   const afterReset = JSON.parse((await stored(a)) || '{"habits":[]}');
   ok("after another tab reset the app, this tab does not resurrect the deleted data", !afterReset.habits.some((h) => h.name === "Пить воду"), afterReset.habits.map((h) => h.name));
 

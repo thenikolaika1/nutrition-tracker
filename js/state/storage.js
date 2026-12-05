@@ -192,10 +192,23 @@ const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
  * fields are kept as they are. A habit that isn't even an object makes the
  * whole save unreadable (as before): guessing would risk losing data.
  */
+/** name / unit / description as strings; only fields that are present and not strings are touched. */
+function textFields(h) {
+  const out = {};
+  for (const key of ["name", "unit", "description"]) {
+    if (key in h && typeof h[key] !== "string") out[key] = h[key] === null || typeof h[key] === "object" ? "" : String(h[key]);
+  }
+  return out;
+}
+
 function normalizeHabit(h, i) {
   if (!h || typeof h !== "object" || Array.isArray(h)) throw new Error("Habit is not an object");
   return {
     ...h,
+    // V64: text fields must be text. A file (or an old save) with a number or
+    // an object here would crash the screens; ordinary saves already hold
+    // strings and pass through unchanged.
+    ...textFields(h),
     icon: typeof h.icon === "string" && h.icon ? h.icon : DEFAULT_ICONS[i % DEFAULT_ICONS.length],
     // Schedule + daily norm history; see js/logic/habitRules.js.
     rules: normalizeRules(h.rules, h),
@@ -225,12 +238,20 @@ let storageProblem = null;
 // app then runs on an empty in-memory state, and writes are refused too:
 // whatever is stored there may well be the user's real data.
 let storageUnreadable = false;
+// V64, several tabs / windows: the exact text this tab last read from or
+// wrote to storage. A save first checks that storage still holds exactly
+// this; if another tab has saved in between, this tab's (stale) state is
+// dropped and reloaded instead of overwriting the other tab's changes.
+// `undefined` = nothing read yet.
+let knownRaw;
+const externalChangeListeners = new Set();
 
 export function loadState() {
   if (cachedState) return cachedState;
   let rawText;
   try {
     rawText = localStorage.getItem(STORAGE_KEY);
+    knownRaw = rawText;
   } catch (err) {
     console.warn("Habit Mountain: storage could not be read; saving is disabled for this session.", err);
     storageUnreadable = true;
@@ -345,6 +366,7 @@ export function startOverFromUnreadableSave({ withoutBackup = false } = {}) {
   localStorage.removeItem(STORAGE_KEY);
   storageProblem = null;
   cachedState = null;
+  knownRaw = undefined;
   return { ok: true, backupKey };
 }
 
@@ -385,8 +407,10 @@ export function replaceStateFromImport(imported) {
       return { ok: false, reason: "backup-failed" };
     }
   }
+  // The copy just made is of exactly `current`; the import replaces that.
+  knownRaw = current;
   const error = persistState(imported);
-  if (error) return { ok: false, reason: "save-failed", backupKey };
+  if (error) return { ok: false, reason: error.conflict ? "conflict" : "save-failed", backupKey };
   cachedState = imported;
   notifySubscribers();
   return { ok: true, backupKey };
@@ -405,8 +429,56 @@ function unusedKey(base) {
 export function saveState(state) {
   cachedState = state;
   const error = persistState(state);
+  if (error && error.conflict) {
+    // Another tab saved since this tab last read storage: never overwrite
+    // it. Drop this tab's stale copy (and the change just made on it),
+    // reload what is stored, and tell the user to repeat the action.
+    reloadFromStorage();
+    notifySubscribers();
+    notifyExternalChange({ conflict: true });
+    return;
+  }
   notifySubscribers();
   if (error) notifySaveError(error);
+}
+
+function reloadFromStorage() {
+  cachedState = null;
+  storageProblem = null;
+  storageUnreadable = false;
+  loadState();
+}
+
+/**
+ * Keeps this tab in step with saves made by other tabs / windows of the app
+ * (the browser fires "storage" only in the OTHER tabs). Call once at start.
+ * Listeners get { conflict?, removed?, problem? }.
+ */
+export function startCrossTabSync() {
+  if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+  window.addEventListener("storage", (e) => {
+    if (e.key !== null && e.key !== STORAGE_KEY) return;
+    if (e.key === STORAGE_KEY && e.newValue === knownRaw) return;
+    const hadProblem = !!storageProblem || storageUnreadable;
+    reloadFromStorage();
+    notifySubscribers();
+    notifyExternalChange({ removed: e.key === null || e.newValue === null, problem: hadProblem || !!storageProblem });
+  });
+}
+
+export function onExternalChange(fn) {
+  externalChangeListeners.add(fn);
+  return () => externalChangeListeners.delete(fn);
+}
+
+function notifyExternalChange(info) {
+  for (const fn of externalChangeListeners) {
+    try {
+      fn(info);
+    } catch (err) {
+      console.error("Nutrition Tracker: external-change listener failed", err);
+    }
+  }
 }
 
 /** Writes the state; returns null on success or the error it failed with. */
@@ -420,7 +492,14 @@ function persistState(state) {
     return new Error("Storage could not be read, so saving is disabled to protect existing data");
   }
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const text = JSON.stringify(state);
+    if (knownRaw !== undefined && localStorage.getItem(STORAGE_KEY) !== knownRaw) {
+      const conflict = new Error("Stored data was changed by another tab");
+      conflict.conflict = true;
+      return conflict;
+    }
+    localStorage.setItem(STORAGE_KEY, text);
+    knownRaw = text;
     return null;
   } catch (err) {
     console.warn("Habit Mountain: failed to save state (quota exceeded?).", err);
@@ -475,11 +554,13 @@ export function resetAppData() {
   }
   ownKeys.forEach((key) => localStorage.removeItem(key));
   cachedState = null;
+  knownRaw = undefined;
 }
 
 /** Drops the in-memory copy so the next loadState() re-reads storage (used by tests). */
 export function invalidateStateCache() {
   cachedState = null;
+  knownRaw = undefined;
   storageProblem = null;
   storageUnreadable = false;
   originalDownloadStarted = false;

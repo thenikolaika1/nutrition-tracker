@@ -10,6 +10,7 @@ import { openModal, openConfirm } from "../components/modal.js";
 import { renderSectionSwitch } from "../components/sectionSwitch.js";
 import { showToast } from "../components/toast.js";
 import { icon, emptyArt } from "../icons.js";
+import { escapeHtml } from "../logic/escape.js";
 
 let showDone = false;
 
@@ -74,7 +75,7 @@ export function eventCardHtml(event, { compact = false } = {}) {
   const status = eventStatus(event);
   const when = `${formatDayMonth(event.date, event.date.slice(0, 4) !== todayKey().slice(0, 4))} · ${relativeDayText(event.date)}`;
   return `
-    <li class="card goal-card event-card is-${status}" data-event-id="${event.id}">
+    <li class="card goal-card event-card is-${status}" data-event-id="${escapeHtml(event.id)}">
       <div class="goal-card-main">
         <button type="button" class="today-check goal-check" data-action="done" aria-label="Отметить выполненным"></button>
         <div class="goal-card-body">
@@ -343,8 +344,3 @@ export function eventsOnDay(events, dateKey) {
   return events.filter((e) => (!e.completedAt && e.date === dateKey) || e.history.some((h) => h.status === "done" && h.doneDate === dateKey));
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

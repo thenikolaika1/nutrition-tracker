@@ -15,8 +15,12 @@ const mark = (name) => `[data-action="toggle"][aria-label$=": ${name}"]`;
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ timezoneId: "Europe/Moscow", viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  // The time zone is set through CDP (not newContext's timezoneId) so it can
+  // be changed later while the page stays open.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   const page = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send("Emulation.setTimezoneOverride", { timezoneId: "Europe/Moscow" });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.clock.install({ time: new Date("2026-12-05T20:50:00Z") }); // Sat 5 Dec, 23:50 Moscow
@@ -53,7 +57,6 @@ const mark = (name) => `[data-action="toggle"][aria-label$=": ${name}"]`;
   await page.clock.setSystemTime(new Date("2026-12-09T03:00:00Z")); // Wed 06:00 Moscow = Tue 22:00 New York
   await wake(page); await page.waitForTimeout(200);
   const beforeTz = JSON.stringify(await marks(page));
-  const cdp = await ctx.newCDPSession(page);
   await cdp.send("Emulation.setTimezoneOverride", { timezoneId: "America/New_York" });
   await wake(page); await page.waitForTimeout(200);
   ok("after switching to New York time the app shows the local day (Tuesday 22:00)", (await header(page)) === "Вторник, 8 декабря", await header(page));

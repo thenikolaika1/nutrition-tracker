@@ -5,6 +5,7 @@ import { todayAvatarIcon } from "../illustrations.js";
 import { getEvents } from "../state/events.js";
 import { eventsOnDay } from "./eventsView.js";
 import { icon } from "../icons.js";
+import { escapeHtml } from "../logic/escape.js";
 
 const MONTH_GENITIVE = [
   "января", "февраля", "марта", "апреля", "мая", "июня",
@@ -85,8 +86,3 @@ function eventsHtml(dateKey) {
     </ul>`;
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

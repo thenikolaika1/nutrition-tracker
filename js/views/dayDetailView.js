@@ -2,6 +2,7 @@ import { setEntry } from "../state/entries.js";
 import { openModal } from "../components/modal.js";
 import { getNumericTotal } from "../logic/completion.js";
 import { icon } from "../icons.js";
+import { escapeHtml } from "../logic/escape.js";
 
 const MONTH_GENITIVE = [
   "января",
@@ -28,7 +29,7 @@ export function openDayDetail(habit, dateKey, currentValue) {
     habit.type === "boolean" ? booleanBodyHtml(currentValue) : numericBodyHtml(habit, currentValue);
 
   openModal({
-    title: habit.name,
+    title: escapeHtml(habit.name),
     bodyHtml: `
       <p class="day-detail-date">${formatDateLong(dateKey)}</p>
       ${bodyHtml}
@@ -103,7 +104,8 @@ function wireNumericDayDetail(sheet, close, habit, dateKey, currentValue) {
   const singleValue = typeof currentValue === "number" ? currentValue : 0;
   let mode = Array.isArray(currentValue) ? "sets" : "single";
   let sets = Array.isArray(currentValue) ? currentValue.slice() : singleValue > 0 ? [singleValue] : [];
-  const unitSuffix = habit.unit ? ` ${habit.unit}` : "";
+  // Plain text (used with textContent only), so it must NOT be HTML-escaped.
+  const unitSuffix = habit.unit ? " " + habit.unit : "";
 
   const modeButtons = [...sheet.querySelectorAll("#numeric-mode button")];
   const singleBody = sheet.querySelector("#single-mode-body");
@@ -124,7 +126,7 @@ function wireNumericDayDetail(sheet, close, habit, dateKey, currentValue) {
         (val, i) => `
         <div class="set-row">
           <span class="set-row-label">Подход ${i + 1}</span>
-          <input type="number" min="0" inputmode="numeric" class="set-row-input" data-index="${i}" value="${val}" />
+          <input type="number" min="0" inputmode="numeric" class="set-row-input" data-index="${i}" value="${escapeHtml(val)}" />
           <button type="button" class="set-row-remove" data-index="${i}" aria-label="Удалить подход ${i + 1}">✕</button>
         </div>`
       )
@@ -196,8 +198,3 @@ function wireNumericDayDetail(sheet, close, habit, dateKey, currentValue) {
   });
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

@@ -15,6 +15,7 @@ import { scheduleFieldsHtml, wireScheduleFields } from "../components/scheduleFi
 import { openPauseModal, pauseText } from "../components/pauseModal.js";
 import { showToast } from "../components/toast.js";
 import { renderSectionSwitch } from "../components/sectionSwitch.js";
+import { escapeHtml } from "../logic/escape.js";
 
 const TIME_OF_DAY_SHORT = { morning: "Утро", day: "День", evening: "Вечер", any: "Любое" };
 
@@ -80,7 +81,7 @@ export function renderHabitsView(container) {
 function wireHabitsList(container, habits) {
   container.querySelectorAll(".habit-card").forEach((card) => {
     const open = () => {
-      location.hash = `#/habits/${card.dataset.habitId}`;
+      location.hash = `#/habits/${encodeURIComponent(card.dataset.habitId)}`;
     };
     card.addEventListener("click", (e) => {
       if (e.target.closest("[data-action='edit']")) return;
@@ -143,7 +144,7 @@ function habitsListHtml(habits) {
       const doneToday = isDayComplete(habit, entries[tKey], tKey);
       return `
         <li>
-          <div class="habit-card habit-row ${doneToday ? "is-done" : ""} ${pause ? "is-paused" : ""}" role="button" tabindex="0" data-habit-id="${habit.id}" aria-label="${escapeHtml(habit.name)} — открыть календарь">
+          <div class="habit-card habit-row ${doneToday ? "is-done" : ""} ${pause ? "is-paused" : ""}" role="button" tabindex="0" data-habit-id="${escapeHtml(habit.id)}" aria-label="${escapeHtml(habit.name)} — открыть календарь">
             ${todayAvatarIcon(habit)}
             <div class="habit-row-body">
               <div class="habit-row-title">${escapeHtml(habit.name)}</div>
@@ -234,7 +235,7 @@ function habitFormHtml(habit) {
               <div class="modal-actions">
                 ${
                   pause
-                    ? `<button type="button" id="habit-pause-end" class="btn btn-block" data-pause-id="${pause.id}">${pause.from <= todayKey() ? "Завершить паузу сейчас" : "Отменить паузу"}</button>`
+                    ? `<button type="button" id="habit-pause-end" class="btn btn-block" data-pause-id="${escapeHtml(pause.id)}">${pause.from <= todayKey() ? "Завершить паузу сейчас" : "Отменить паузу"}</button>`
                     : `<button type="button" id="habit-pause" class="btn btn-block">Поставить на паузу</button>`
                 }
               </div>
@@ -389,8 +390,3 @@ function openEditHabitModal(habitId) {
   });
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

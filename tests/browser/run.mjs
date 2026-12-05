@@ -43,8 +43,9 @@ const SUITES = [
   { name: "v63-ill-checks", file: "v63-ill-checks.cjs", expected: 48 },
   { name: "v63-photos", file: "v63-photos.cjs", expected: 102 },
   { name: "v63-mobile", file: "v63-mobile.cjs", expected: 48 },
-  // 62 checks of V63's update suite + 13 for V63 -> NEW and rollback NEW -> V63.
-  { name: "update", file: "update.cjs", expected: siteCache > 63 ? 75 : 62, kind: "update" },
+  // 62 checks of V63's update suite + 24 new: the full 20-check upgrade
+  // V63 -> NEW and 4 checks of the rollback NEW -> V63.
+  { name: "update", file: "update.cjs", expected: siteCache > 63 ? 86 : 62, kind: "update" },
   // V64 regression suites for the audit's P0 / P1 findings and data safety.
   { name: "xss", file: "xss.cjs", expected: 38 },
   { name: "quotes", file: "quotes.cjs", expected: 12 },

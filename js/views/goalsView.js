@@ -9,6 +9,7 @@ import { openModal, openConfirm } from "../components/modal.js";
 import { renderSectionSwitch } from "../components/sectionSwitch.js";
 import { showToast } from "../components/toast.js";
 import { icon, emptyArt } from "../icons.js";
+import { escapeHtml } from "../logic/escape.js";
 
 let showHistory = false;
 
@@ -103,7 +104,7 @@ function goalCardHtml(goal, { readOnly = false, showPeriod = false } = {}) {
   const qty = goal.kind === "quantity";
   const amount = qty ? `${formatAmount(goal.progress)} из ${formatAmount(goal.target || 0)}${goal.unit ? ` ${escapeHtml(goal.unit)}` : ""}` : "";
   return `
-    <li class="card goal-card ${done ? "is-done" : ""}" data-goal-id="${goal.id}">
+    <li class="card goal-card ${done ? "is-done" : ""}" data-goal-id="${escapeHtml(goal.id)}">
       <div class="goal-card-main">
         ${
           readOnly || qty
@@ -343,8 +344,3 @@ export function goalsSummaryHtml(goals, now = new Date()) {
     </a>`;
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

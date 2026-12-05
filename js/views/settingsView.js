@@ -9,6 +9,7 @@ import { startOnboarding } from "../components/onboarding.js";
 import { UNITS, UNIT_ICONS } from "../logic/units.js";
 import { icon } from "../icons.js";
 import { iconTheme, iconUnit, iconBell, iconDownload, iconUpload, iconTrash, iconInfo, iconChevronDown, iconHelp, todayAvatarIcon } from "../illustrations.js";
+import { escapeHtml } from "../logic/escape.js";
 
 const APP_VERSION = "2.0";
 
@@ -69,7 +70,7 @@ export function renderSettingsView(container) {
         <div class="settings-dropdown" id="default-unit-dropdown">
           <button type="button" class="settings-dropdown-trigger" id="default-unit-trigger" aria-haspopup="listbox" aria-expanded="false">
             <span class="settings-dropdown-trigger-icon">${UNIT_ICONS[settings.defaultUnit] || ""}</span>
-            <span class="settings-dropdown-trigger-label">${settings.defaultUnit}</span>
+            <span class="settings-dropdown-trigger-label">${escapeHtml(settings.defaultUnit)}</span>
             <span class="settings-dropdown-chevron">${iconChevronDown()}</span>
           </button>
           <div class="settings-dropdown-menu" id="default-unit-menu" role="listbox" hidden>
@@ -92,7 +93,7 @@ export function renderSettingsView(container) {
         </div>
         ${
           globalPause
-            ? `<button type="button" class="btn" id="global-pause-end" data-pause-id="${globalPause.id}">${globalPause.from <= todayKey() ? "Завершить" : "Отменить"}</button>`
+            ? `<button type="button" class="btn" id="global-pause-end" data-pause-id="${escapeHtml(globalPause.id)}">${globalPause.from <= todayKey() ? "Завершить" : "Отменить"}</button>`
             : `<button type="button" class="btn" id="global-pause-btn">Пауза</button>`
         }
       </div>
@@ -178,7 +179,7 @@ function deletedHabitsSectionHtml(deletedHabits) {
   const rows = deletedHabits
     .map(
       (habit) => `
-      <div class="card settings-deleted-habit-row" data-habit-id="${habit.id}">
+      <div class="card settings-deleted-habit-row" data-habit-id="${escapeHtml(habit.id)}">
         <div class="settings-row" style="margin-bottom: var(--space-3)">
           ${todayAvatarIcon(habit)}
           <div class="settings-row-label">
@@ -203,7 +204,7 @@ function archivedHabitsSectionHtml(habits) {
   const rows = habits
     .map(
       (habit) => `
-      <div class="card settings-archived-habit-row" data-habit-id="${habit.id}">
+      <div class="card settings-archived-habit-row" data-habit-id="${escapeHtml(habit.id)}">
         <div class="settings-row" style="margin-bottom: 0">
           ${todayAvatarIcon(habit)}
           <div class="settings-row-label">
@@ -348,7 +349,7 @@ function wireSettings(container) {
     row.querySelector('[data-action="delete-forever"]').addEventListener("click", () => {
       openConfirm({
         title: "Удалить навсегда?",
-        message: `Привычка «${name}» и вся её история будут удалены безвозвратно. Это нельзя отменить.`,
+        message: `Привычка «${escapeHtml(name)}» и вся её история будут удалены безвозвратно. Это нельзя отменить.`,
         confirmLabel: "Удалить навсегда",
         danger: true,
         onConfirm: () => {
@@ -436,8 +437,3 @@ function wireUnitDropdown(container) {
   });
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

@@ -5,6 +5,7 @@ import { monthLabel } from "../logic/dateUtils.js";
 import { openModal } from "../components/modal.js";
 import { achievementBadge, challengeBadge } from "../badges.js";
 import { laurelMarkup } from "../panorama.js";
+import { escapeHtml } from "../logic/escape.js";
 
 export function renderAchievementsView(container) {
   // Called only for its side effect (evaluateAndUnlock()/
@@ -94,7 +95,7 @@ export function renderAchievementsView(container) {
 function longTermTileHtml(a, info) {
   const date = formatShortDate(info.unlockedAt);
   return `
-    <button type="button" class="achievement-tile" data-achievement-id="${a.id}">
+    <button type="button" class="achievement-tile" data-achievement-id="${escapeHtml(a.id)}">
       <div class="achievement-tile-medal">${achievementBadge(a.id)}</div>
       <div class="achievement-tile-body">
         <div class="settings-row-title">${a.title}</div>
@@ -132,7 +133,7 @@ function openLongTermAchievementDetail(achievement, info) {
 function achievementTileHtml(a, info) {
   const date = formatShortDate(info.unlockedAt);
   return `
-    <button type="button" class="achievement-tile" data-challenge-id="${a.id}">
+    <button type="button" class="achievement-tile" data-challenge-id="${escapeHtml(a.id)}">
       <div class="achievement-tile-medal">${challengeBadge(a.id)}</div>
       <div class="achievement-tile-body">
         <div class="settings-row-title">${a.title}</div>
