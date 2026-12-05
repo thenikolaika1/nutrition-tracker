@@ -5,7 +5,7 @@
 // the markup, so everything reacts correctly to the light/dark theme.
 
 import { pickHabitIconTopic } from "./logic/habitIconTopics.js";
-import { habitArt, artTopicForName } from "./artwork.js";
+import { habitPhotoHtml } from "./habitPhotos.js";
 
 /**
  * Small circular status indicator — done (filled + check) / empty (outline,
@@ -461,14 +461,13 @@ const HERO_BY_EMOJI = {
 };
 
 /**
- * V61: the habit's picture from the Natalia Guz illustration collection
- * (js/artwork.js), chosen by the habit's name — medical tests and check-ups
- * have their own picture, any other name the matching topic of
- * logic/habitIconTopics.js, and a name that matches nothing the universal
- * one. Used by «Популярные привычки» and the habit's own screen.
+ * V63: the habit's photo from the Natalia Guz collection (js/habitPhotos.js),
+ * chosen by the habit's name (logic/photoTopics.js). `kind` is "card" for the
+ * «Популярные привычки» card (6:5) or "hero" for the habit's screen (16:10).
+ * The V61 drawings (js/artwork.js) stay as the challenges' fallback only.
  */
-export function heroIllustrationForHabit(habit) {
-  return habitArt(artTopicForName(habit?.name), habit?.name || "");
+export function heroIllustrationForHabit(habit, kind = "hero") {
+  return habitPhotoHtml(habit?.name, kind);
 }
 
 // Line-icon pictograms for the "Сегодня" checklist avatar (todayAvatarIcon()

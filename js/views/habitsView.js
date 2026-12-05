@@ -114,7 +114,7 @@ function popularHabitsHtml() {
   return POPULAR_HABITS.map(
     (p, i) => `
       <button type="button" class="popular-habit-card" data-index="${i}">
-        ${heroIllustrationForHabit(p)}
+        ${heroIllustrationForHabit(p, "card")}
         <span class="popular-habit-card-plus" aria-hidden="true">${icon("plus")}</span>
         <span class="popular-habit-card-scrim">
           <span class="popular-habit-card-name">${escapeHtml(p.name)}</span>

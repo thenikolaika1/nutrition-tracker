@@ -1426,6 +1426,16 @@ input[type="search"] {
   border-radius: 21px 21px 0 0;
 }
 
+/* V63: habit photos (js/habitPhotos.js) — the same file in both themes,
+ * shown as it is: no filter, no blending; cropped to the frame. */
+.art--photo {
+  object-fit: cover;
+  object-position: center;
+  background: var(--color-surface-alt);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 .popular-habit-card-scrim {
   position: static;
   inset: auto;

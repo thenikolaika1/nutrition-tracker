@@ -1,7 +1,7 @@
 // Auto-detected habit categories, driven purely by the habit's name. Until
 // V60 each category also named a photo in assets/habits/; V61 replaced the
-// photos with the drawn collection in js/artwork.js (chosen by the finer
-// topics of logic/habitIconTopics.js), so categories carry no picture now.
+// photos with the drawn collection in js/artwork.js, and V63 with the photo
+// collection picked by logic/photoTopics.js, so categories carry no picture.
 //
 // The keyword lists are intentionally broad — not just the exact words used
 // by the 50 original preset habit names, but a wide net of everyday Russian
